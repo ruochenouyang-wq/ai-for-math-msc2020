@@ -6,6 +6,7 @@ import MathlibEven.V4.EventualStochMonotonePA
 import MathlibEven.V4.FrobeniusWfaDefect
 import MathlibEven.V4.KeiGossipConsensus
 import MathlibEven.V4.LatticeOrbitMinkowski
+import MathlibEven.V4.LeibnizFeedbackLinearization
 import MathlibEven.V4.MalcevSubshifts
 import MathlibEven.V4.MinimaxEulerAdjunction
 import MathlibEven.V4.RibbonPartialDualLandscape
