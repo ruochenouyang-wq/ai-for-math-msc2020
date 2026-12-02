@@ -1,0 +1,92 @@
+import MathlibEven.V4.ChebyshevKoopmanEquivariance
+
+open MathlibEven.V4.ChebyshevKoopmanEquivariance
+
+-- 100% Axiom Audit for P4-08 (41-2, ChebyshevKoopmanEquivariance)
+-- Public theorems/lemmas: 71
+-- Public defs/instances: 9
+-- Total audited declarations: 80
+
+-- Key definitions & instances
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.polyIter
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.muCheb
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.isProbabilityMeasure_muCheb
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.lpNormCheb
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApproxLp
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.nonautonomousComp
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.logisticPoly
+
+-- All public theorems & lemmas
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bddAbove_abs_image_Icc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.abs_image_Icc_nonempty
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.abs_le_supNormIcc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_nonneg
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_le_iff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_eq_zero_iff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_smul
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_neg
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_comp_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_comp_eq_of_surj
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.supNormIcc_T_eval
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.T_real_mapsTo_Icc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.T_real_surjOn_Icc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_set_nonempty
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_set_bddBelow
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_nonneg
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.le_bestApprox_iff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_antitone
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_comp_neg
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.polyIter_zero
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.polyIter_succ
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.eval_polyIter
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.polyIter_mapsTo_Icc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.natDegree_polyIter_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.natDegree_polyIter
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.polyIter_T
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_comp_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_comp_iter_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.dihedralAvg_cos
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.dihedralAvg_T_real_cos
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_span_poly_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.dihedralAvg_poly_eq_comp_T
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_koopman_plateau_Linf
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_koopman_plateau_Linf_iter
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_bestApprox_transfer_iff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.muCheb_univ
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.integral_muCheb_eq_integral_cos
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.integral_muCheb_eq_inv_pi_mul_measureT
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.integral_muCheb_eq_integral_two_pi
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.integral_two_pi_cos_shift
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.integral_muCheb_comp_T
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.lpNormCheb_eq_integral_rpow
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.lpNormCheb_nonneg
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.lpNormCheb_comp_T
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApproxLp_set_nonempty
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApproxLp_set_bddBelow
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApproxLp_le
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.le_bestApproxLp_iff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_koopman_plateau_Lp
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_koopman_plateau_Lp_iter
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_top_eq_leadingCoeff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_top_eq_leadingCoeff_zpow
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_top_unique
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_top_comp
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_nonautonomous_comp
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_nonautonomous_comp_fin
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.sub_one_dvd_pow_sub_one
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.geom_exp_succ
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_iterated_self_exact
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_iterated_poly_exact
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.bestApprox_selfMap_le_one_and_eq_iff
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.chebyshev_dynamical_zero_one_dichotomy
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.nonChebyshev_doubly_exponential_collapse
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.natDegree_logisticPoly
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.leadingCoeff_logisticPoly
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.logisticPoly_mapsTo_Icc
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.logisticPoly_two_eq_neg_T2
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.logistic_zero_one_transition
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.cubic_surjective_collapse
+#print axioms MathlibEven.V4.ChebyshevKoopmanEquivariance.nonautonomous_logistic_cubic_witness

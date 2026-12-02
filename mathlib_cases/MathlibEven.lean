@@ -2,6 +2,7 @@ import MathlibEven.V4.CSLHyperreflexivity
 import MathlibEven.V4.CaratheodorySplitDefectMetric
 import MathlibEven.V4.CartanSorHecke
 import MathlibEven.V4.CechRegularizationDynamics
+import MathlibEven.V4.ChebyshevKoopmanEquivariance
 import MathlibEven.V4.CompleteArcGame
 import MathlibEven.V4.EventualStochMonotonePA
 import MathlibEven.V4.FrobeniusWfaDefect
