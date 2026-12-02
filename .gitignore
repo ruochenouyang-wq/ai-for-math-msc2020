@@ -1,0 +1,11 @@
+# Lean 4 / Lake build artifacts
+mathlib_cases/.lake/
+.lake/
+*.olean
+*.ilean
+*.c
+*.o
+
+# OS & Editor files
+.DS_Store
+*~
