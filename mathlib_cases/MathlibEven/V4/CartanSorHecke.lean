@@ -13,7 +13,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Case 65-1 (v4.0): Cartan-Screened Coordinate SOR as a Faithful Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers
+# Case 65-1 (v4.0): Cartan-Screened Coordinate SOR as an Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers
 
 MSC2020 Cross-Domain Bridge: `65F10` (Iterative numerical methods for linear systems / SOR)
 → `20C08` (Hecke algebras and their representations).

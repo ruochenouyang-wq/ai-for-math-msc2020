@@ -1,7 +1,7 @@
 # Independent Peer-AI Stage-3 Verification & Originality Audit (v4.0) — R14 (Case `65-1`)
 
 - **Case ID / Redo Slot**: `65-1` / `R14` (Even Track, R&D Window #2)
-- **Title**: Cartan-Screened Coordinate SOR as a Faithful Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers (`65F10 -> 20C08`)
+- **Title**: Cartan-Screened Coordinate SOR as an Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers (`65F10 -> 20C08`)
 - **Review Date**: 2026-12-01
 - **Reviewed Deliverables**:
   - Lean source: `mathlib_project_rd2/MathlibEven/V4/CartanSorHecke.lean` (`1,808` lines)

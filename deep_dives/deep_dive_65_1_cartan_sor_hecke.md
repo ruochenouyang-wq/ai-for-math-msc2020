@@ -1,4 +1,4 @@
-# Deep Dive v4.0 — Case `65-1` (`65F10 → 20C08`): Cartan-Screened Coordinate SOR as a Faithful Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers
+# Deep Dive v4.0 — Case `65-1` (`65F10 → 20C08`): Cartan-Screened Coordinate SOR as an Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers
 
 - **MSC2020 Cross-Domain Bridge**: `65F10` (Iterative numerical methods for linear systems / Successive Over-Relaxation) → `20C08` (Hecke algebras and their representations).
 - **Lean 4 / Mathlib Formalization**: `MathlibEven/V4/CartanSorHecke.lean` (1,808 lines, 105 declarations — 10 main theorems, 53 supporting lemmas, 42 definitions/structures/inductives/instances; Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`).
