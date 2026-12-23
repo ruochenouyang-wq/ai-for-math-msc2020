@@ -1,5 +1,10 @@
 # Deep Dive (v4.0 — Case `06-1`: `06A06/06C05 → 91A06/91A10`): Supermodular Game Equilibrium Lattices, 2-Fold Order Dimension, and Asymptotic Player-Overhead Collapse
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `06-1` (`06A06/06C05 → 91A06/91A10`)**
+> - **Current Audit Tier / Status**: **Disputed: Conditional Tier 1 vs. Prior Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Earlier backfill review calibrated this case at **Tier 2** (strict cross-check pending before any unconditional Tier 1 claim); prose claims general $n_{\min}(L)\le 2\dim(L)$ and unformalized `[Python-Verified]` illustrations not proved in Lean; `M4` ($n_{\min}(2^d)=2d$) follows from Brightwell–Scheinerman (1992) + `M3`; missing citations to Etessami–Papadimitriou–Rubinstein–Yannakakis (2020) and related supermodular-game literature. **Prior art**: Topkis (1978/1979), Milgrom–Roberts (1990), Zhou (1994), Brightwell–Scheinerman (1992), Baker (1961), Graham–Sloane (1980). **Formalized scope**: $n_{\min}(L) = t(2)(L)$ bridge, $n_{\min}(2^d)=2d$, $n=4 \iff \dim(L)\le 2$, $k$-fold Dedekind–MacNeille invariance $t(k)(\mathrm{DM}(P))=t(k)(P)$, and $\liminf n_{\min}(L)/\dim(L)=1$.
+
 - **MSC2020 Cross-Domain Route**: `06A06` (Partial orders, general) / `06C05` (Modular lattices, lattice completions) $\longrightarrow$ `91A06` ($n$-person games) / `91A10` (Noncooperative games)
 - **Lean 4 + Mathlib Module (`v4.37.0-rc1`)**: [`MathlibProject/V4/SupermodularOrderDim.lean`](../mathlib_cases/MathlibProject/V4/SupermodularOrderDim.lean) (`4,175` LOC, `210` declarations, `0` errors, `0` warnings, `0` `sorry`, `0` `admit`, `0` `native_decide`, `0` dead definitions)
 - **Axiom Audit Script**: [`VerifyV4_06_1.lean`](../mathlib_cases/VerifyV4_06_1.lean) (`50` audited main theorems and supporting key lemmas, all strictly within `[propext, Classical.choice, Quot.sound]`)

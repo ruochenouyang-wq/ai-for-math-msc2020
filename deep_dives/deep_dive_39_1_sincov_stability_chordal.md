@@ -1,11 +1,16 @@
 # Deep Dive v4.0 (Mathlib-Native): Hyers–Ulam Stability of Sincov's Functional Equation on Graphs
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `39-1` (`39B82 → 91B06`)**
+> - **Current Audit Tier / Status**: **Tier 3 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Locked at **Tier 3** (auto-downgraded under v5.1 non-double-counting; `M1–M2` overlap classical Bellman–Ford / Karp 1978 / Butkovič 2010 / Krivulin 2015–2023 tropical cycle-mean duality and `M6` is standard finite-dimensional linear algebra); missing closer prior art including Gershuni (`2612.11522`), Dolha–Popa–Rus–Todea (`2612.04404`), Chambers–Dotterrer–Manin–Weinberger (2018), Dirac (1961), Elsner–van den Driessche (2004), and Lim (2020); correctness/prose remediation pending. **Prior art**: Sincov (1903), Dirac (1961), Karp (1978), Schrijver (2003), Butkovič (2010), Krivulin (2015–2023), Măduţa–Popa–Sîngeorzan (2026), Furtado–Johnson (2026). **Formalized scope**: Graph Sincov Hyers–Ulam stability, chordality–subunity dichotomy, and staircase witness.
+
 - **Case ID / Track**: `R23` — Case `39-1` (Parallel-Finish Cross-Assignment, v4.0 Mathlib-Native Redo Campaign)
 - **MSC2020 Bridge**: `39B82` (Stability, separation, extension, and related topics for functional equations) $\to$ `91B06` (Decision theory: pairwise comparison matrices and triad inconsistency)
 - **Formalization Module**: `MathlibEven/V4/SincovStabilityChordal.lean` (`2,422` lines; `41` proved `theorem`/`lemma` declarations; `31` definitions/structures with `0` dead defs; `0` `sorry`, `0` `admit`, `0` `native_decide`, `0` custom axioms, `0` warnings)
 - **Axiom Audit Script**: `VerifyV4_39_1.lean` (`41 / 41` declarations audited via `#print axioms`; every single declaration strictly $\subseteq \{\text{propext}, \text{Classical.choice}, \text{Quot.sound}\}$)
 - **Toolchain**: Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1` (`module` + `public import` + `@[expose] public section`)
-- **Positioning**: **Strong Flagship Original (v4.0 Mathlib-Native)** — establishing the first complete graph-topological characterization of the $L_\infty$ Hyers–Ulam stability constant $C_{\mathrm{HU}}(G)$ of the graph-restricted Sincov functional equation, including constructive Bellman–Ford potential duality over arbitrary linearly ordered fields, the exact chordal circumference formula $C_{\mathrm{HU}}(G) = 1 - 2/c(G)$, the sharp **Chordality–Subunity Dichotomy** ($G$ chordal $\iff C_{\mathrm{HU}}(G) < 1$), the pure linear-algebraic **Clique-Complex Cohomological Finiteness Criterion** ($C_{\mathrm{HU}}(G) < \infty \iff H^1(\mathrm{Cl}(G); F) = 0$), and three sharp critical / super-unity boundaries ($W_k$, $K_{2,2,2}$, and $\mathrm{Disk}_6$).
+- **Scope Summary** *(legacy v4.0 self-rating retired; see v5.1 notice above)*: establishing the first complete graph-topological characterization of the $L_\infty$ Hyers–Ulam stability constant $C_{\mathrm{HU}}(G)$ of the graph-restricted Sincov functional equation, including constructive Bellman–Ford potential duality over arbitrary linearly ordered fields, the exact chordal circumference formula $C_{\mathrm{HU}}(G) = 1 - 2/c(G)$, the sharp **Chordality–Subunity Dichotomy** ($G$ chordal $\iff C_{\mathrm{HU}}(G) < 1$), the pure linear-algebraic **Clique-Complex Cohomological Finiteness Criterion** ($C_{\mathrm{HU}}(G) < \infty \iff H^1(\mathrm{Cl}(G); F) = 0$), and three sharp critical / super-unity boundaries ($W_k$, $K_{2,2,2}$, and $\mathrm{Disk}_6$).
 
 ---
 
@@ -119,7 +124,7 @@ Every declaration below resides in `MathlibEven/V4/SincovStabilityChordal.lean` 
 
 ## 8. Originality & Positioning Input Packet (For Stage-3 Independent Review)
 
-- **Requested Classification**: **Tier 1 Verified Flagship Original (v4.0 Mathlib-Native)**.
+- **v5.1 Audit Tier**: **Tier 3 (Locked Conditional — Remediation Pending)** *(legacy v4.0 self-rating retired)*.
 - **Genuine Cross-Domain Contribution (`39B82 → 91B06`)**:
   1. First exact graph-topological characterization of the $L_\infty$ Hyers–Ulam stability constant $C_{\mathrm{HU}}(G)$ of the graph-restricted Sincov equation, unifying functional-equation stability (`39B82`) with pairwise-comparison inconsistency theory (`91B06`).
   2. Exact chordal circumference formula $C_{\mathrm{HU}}(G) = 1 - 2/c(G)$ (bridging finite $K_n$ to Măduţa–Popa–Sîngeorzan 2026's full-domain constant $K_S = 1$), exact **Chordality–Subunity Dichotomy** ($\mathrm{IsChordal}(G) \iff C_{\mathrm{HU}}(G) < 1$), and pure linear-algebraic **Cohomological Finiteness Criterion** ($C_{\mathrm{HU}}(G) < \infty \iff H^1(\mathrm{Cl}(G); F) = 0$) valid over every linearly ordered field $F$.

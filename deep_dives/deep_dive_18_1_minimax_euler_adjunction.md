@@ -1,5 +1,10 @@
 # Deep Dive (v4.0 Mathlib-Native): Minimax Euler Characteristic of Finite Categories, Unconditional Strong LP Duality, and Directed Southeast Obstructions for Adjunctions
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `18-1` (`18A40 → 91A05`)**
+> - **Current Audit Tier / Status**: **Tier 3 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Locked at **Tier 3** (`0` surviving Tier 1/2 anchors); missed **Akkaya & Ünlü (2023/2025, *HHA* 27(1): 235–250, `arXiv:2301.08966`)** (which already constructs a universal additive/multiplicative Euler characteristic for all finite categories and writes the matrix intertwining identity $[A][R]=[L]^*[B]$ matching `M3`); `zeroSqCat` overlaps Berger–Leinster (2008) Lem. 4.1/Cor. 4.2; false prose claim *"strict complementary slackness"* (ordinary complementary slackness only); prior Lean 4 LP-duality repos (`madvorak/duality`, etc.) uncredited; correctness audit failed. **Prior art**: Leinster (2008), Berger–Leinster (2008), Akkaya–Ünlü (2023/2025), Willerton (2015), Rota (1964). **Formalized scope**: Minimax LP signature, left/right asymmetry, and directed adjunction bounds.
+
 - **Campaign Slot**: `R18` (EVEN Track — v4.0 Mathlib-Native Redo Campaign)
 - **Case ID**: `18-1`
 - **MSC2020 Bridge**: `18A40` (Adjoint functors) $\to$ `91A05` (2-person zero-sum games)

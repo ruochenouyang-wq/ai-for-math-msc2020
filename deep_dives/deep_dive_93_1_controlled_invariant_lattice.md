@@ -1,5 +1,10 @@
 # Case R19 (`93-1`): Lattice Trichotomy and Finite-Field Möbius Laws of Controlled Invariant Subspaces
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `93-1` (`93B27 → 06C10`)**
+> - **Current Audit Tier / Status**: **Disputed: Provisional Tier 1 vs. Prior Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Earlier backfill review calibrated `93-1` at **Strong Tier 2** (strict cross-check pending before any unconditional Tier 1 claim); formal correctness audit failed (false unconditional `dim V - dim U ≤ r` prose error at `r = 0`, unproved `2D Atoms` table rows esp. `(4)`, and partial `VerifyV4` coverage `34/522` decls); legacy review had wrong Emre–Hautus DOI (`10.1137/0318032` instead of `10.1137/0318031`) and wrong Shayman issue. **Prior art**: Heymann (1968), Basile–Marro (1969), Wonham (1974/1985), Fuhrmann–Willems (1980), Emre–Hautus (1980), Shayman (1983). **Formalized scope**: Arbitrary-field 7-IFF 3-level controlled-invariant lattice trichotomy, finite-field `IncidenceAlgebra.mu` Möbius laws, and `ZMod 2` Brunovsky separation.
+
 - **MSC2020 Cross-Domain Route**: `93B27` (Geometric linear control theory, controlled invariant subspaces, and feedback pole placement) $\to$ `06C10` (Semimodular, geometric, graded lattices, and finite-poset Möbius functions)
 - **Lean 4 + Mathlib Module**: [`MathlibProject/V4/ControlledInvariantLattice.lean`](../mathlib_cases/MathlibProject/V4/ControlledInvariantLattice.lean) (`12,682` lines, `522` top-level declarations, `0` errors, `0` warnings, `0` custom axioms, `0` `maxHeartbeats` overrides) `[Lean-Verified]`
 - **Axiom-Audit Harness**: [`VerifyV4_93_1.lean`](../mathlib_cases/VerifyV4_93_1.lean) (`34 / 34` main theorems, Mathlib4 master companions, API bridges, and supporting lemmas strictly $\subseteq [\text{propext}, \text{Classical.choice}, \text{Quot.sound}]$) `[Lean-Verified]`

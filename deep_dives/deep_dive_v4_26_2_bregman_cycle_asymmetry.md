@@ -1,5 +1,10 @@
 # Bregman Cycle Asymmetry and Sharp Square-Root Condition-Number Laws: The Shoelace Signed-Area Identity, Legendre Orientation Duality, and Exact Odd-Cycle Hierarchy Under Curvature Pinching
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `26-2` (`26A51/26A24 → 94A17/90C25/52A10`)**
+> - **Current Audit Tier / Status**: **Tier 2 (Locked Conditional — U-Check & Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: `Tier 1` explicitly ruled out; single-edge $\sqrt{\kappa}$ bound (`M2–M3`) is a 3-line corollary of **Taylor–Hendrickx–Glineur (2017, *Math. Program.* 161: 307–345, Thm 4)** and is directly published in Gauvin (`2503.08698v2`) and Nilsson–Giselsson (`2025/2026`); Conditional Tier 2 rests on cyclic hierarchy (`M4–M9`), subject to pending literature check (`U8` for $m\ge 2$) and formal/prose remediation (`C23` unformalized claim). **Prior art**: Bregman (1967), Rockafellar (1970), Taylor–Hendrickx–Glineur (2017), Bauschke–Bolte–Teboulle (2017), Dragomir et al. (2022), Gauvin (2025), Nilsson–Giselsson (2025/2026). **Formalized scope**: Shoelace signed-area identity, sharp 3-cycle bound, and odd-cycle asymmetry hierarchy $\rho_{2m+1}(\kappa)$.
+
 - **Case ID**: `P4-07 (26-2)`
 - **MSC2020 Cross-Domain Route**: `26A51` (Convexity of real functions) + `26A24` (Differentiation and mean value theorems) $\to$ `94A17` (Information-theoretic divergences / cyclic KL asymmetry) + `90C25` (Bregman proximal optimization symmetry coefficients) + `52A10` (Planar signed polygon area)
 - **Lean 4 + Mathlib4 Module**: [`MathlibProject/V4/BregmanCycleAsymmetry.lean`](../mathlib_cases/MathlibProject/V4/BregmanCycleAsymmetry.lean) (`2,774` LOC, `53` declarations, Lean `v4.37.0-rc1`)

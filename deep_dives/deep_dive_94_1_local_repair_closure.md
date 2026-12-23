@@ -1,5 +1,10 @@
 # Canonical $r$-Local-Repair Closure of Linear Codes: Exact $(F, r)$ Flat-Exchange Dichotomy, Universal Minimum Length $n = 6$, and Binary Catalytic vs. Non-Catalytic Obstructions
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `94-1` (`94B05 → 06A15/06C10`)**
+> - **Current Audit Tier / Status**: **Tier 2 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1` to Conditional **Tier 2**; formal correctness audit failed (prose `L13` contradicts `clRPred` on matroid loops where `cl_0(A) = A ∪ loops(C) ≠ A`; `W_4` row/pivot typo at `dd:L230–231`; inaccurate `flat_eliminator` induction description); missing citations to Falk (2002), LaClair et al. (2024), Bérczi–Boros–Makino (2024), and prior Lean 4 `zibo-yang/atlas-lean`. **Prior art**: Bollobás (1968), Di et al. (2002), Falk (2002), Balogh–Bollobás–Morris (2012), Tamo–Papailiopoulos–Dimakis (2013/2016), Westerbäck et al. (2016), Dvir–Gopi–Gu–Wigderson (2019/2020), Bérczi–Boros–Makino (2024). **Formalized scope**: Arbitrary-field $r$-local repair closure flat-exchange dichotomy ($\iff r=1 \lor (|F|=2 \land r=2)$), dual counterexample families, $n=6$ threshold, and catalytic/non-catalytic separations.
+
 **MSC2020 Cross-Domain Route**: `94-1` (`94B05 → 06A15 / 06C10`: Linear Codes & Locally Recoverable Codes $\to$ Closure Operators, Galois Connections, & Semimodular / Exchange Lattices)
 **v4.0 Redo Track**: `R07` (Odd Track)
 **Formalization Artifact**: `MathlibProject/V4/LocalRepairClosure.lean` (2,435 lines; Lean `v4.37.0-rc1` + native Mathlib)

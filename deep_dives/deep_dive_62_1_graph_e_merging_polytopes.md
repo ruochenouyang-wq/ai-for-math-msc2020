@@ -1,5 +1,10 @@
 # Graph-Dependent Monomial E-Merging Polytopes: Three-Model Hierarchy, Simplicial Möbius Blowup, Finner's Inequality, and Exact Janson Separations on $C_5$ and $W_5$
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `62-1` (`62F03 → 05C69/52B12`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; **$C_5$ Model (II) vs. Model (III) separation is pre-empted by Pelekis–Ramon–Wang (`arXiv:1511.07204`, *Indag. Math.* 28(1): 170–182, 2017)**; formal correctness audit failed (missing hyperplane separation / Weyl–Minkowski and $C_5$ facet characterization in Lean; docstring overstates `W_5` in `concrete_q_r_instantiations`); missing citations to Padberg (1973) and pre-existing Lean 4 probability/combinatorics repos. **Prior art**: Chvátal (1975), Padberg (1973), Finner (1992), Janson (2004), Pelekis–Ramon–Wang (2017), Vovk–Wang (2021/2024). **Formalized scope**: Cyclic $D$-fold Hölder over ordered fields, three-tier monomial e-merging polytope hierarchy ($\operatorname{STAB}(G)$ / $\operatorname{QSTAB}(G)$), and $C_5$/$W_5$ witnesses.
+
 **MSC2020 Cross-Domain Route**: `62-1` (`62F03 → 05C69 / 52B12`: E-Value Hypothesis Testing $\to$ Independent Sets & Fractional / Integral Stable-Set Polytopes)
 **v4.0 Redo Track**: `R09` (Odd Track)
 **Formalization Artifact**: `MathlibProject/V4/MonomialEMergingPolytopes.lean` (3,107 lines; Lean `v4.37.0-rc1` + native Mathlib)

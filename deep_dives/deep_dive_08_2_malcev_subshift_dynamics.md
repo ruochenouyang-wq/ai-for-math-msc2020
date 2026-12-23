@@ -1,5 +1,10 @@
 # Case `08-2` (`R02`): Mal'cev Subshifts — Arbitrary-Geometry Difunctional Gluing, Loop-Ledrappier Abelian Collapse, Automatic SFT, Dense Periodic Points, and Non-Quasigroup / Non-Unishift Separation
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `08-2` (`08B05, 08A40 → 37B10`)**
+> - **Current Audit Tier / Status**: **Disputed: Provisional Tier 1 vs. Prior Tier 3 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata (Major tier conflict)**: Independent v5.1 review rated `08-2` Provisional Tier 1, whereas earlier backfill reviews gave explicit short derivations on `M4`/`M6` from published parent theorems and downgraded the case to **Tier 3** (explicitly excluding Tier 1); formal correctness audit also failed; deep dive contains a false `"no Mathlib4 subshift"` claim, omits Dyer–Richerby (2013) and Kazda (2011), and has a flawed local-stabilization proof narrative in §6. **Prior art**: Kitchens (1987), Kitchens–Schmidt (1989), Sobottka (2007), Kazda (2011), Dyer–Richerby (2013), Salo (2024/2025), Mal'cev (1954), Riguet (1948). **Formalized scope**: 1D Mal'cev subshifts SFT property & dense periodic points, Loop-Ledrappier collapse, and `Xalt`/`Xalt2D` specimens.
+
 - **MSC2020 Bridge**: `08B05, 08A40 → 37B10` (Universal Algebra / Mal'cev Varieties & Clones $\to$ Symbolic Dynamics)
 - **Campaign & Standard**: v4.0 Redo Campaign (`R02`, Case `08-2`), aligned to the v4.0 Acceptance & Verification Standard and Stage 1 Mandatory Checklist `M1`–`M9`
 - **Primary Lean 4 + Mathlib Module**: `MathlibEven/V4/MalcevSubshifts.lean` (`1,454` LOC, Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`, `module` + `public import` + `@[expose] public section`, **0 errors, 0 warnings**)

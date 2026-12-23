@@ -1,5 +1,10 @@
 # Discrete Wigner Nonnegative Supports as Affine Blocking Sets: Quantum Saturation at $p = 3$ vs. PSD Obstruction and $\mathrm{AG}(2, 5)$ Classification (`81-1` / v4.0 Redo `R03`)
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `81-1` (`81P68 → 51E21`)**
+> - **Current Audit Tier / Status**: **Tier 2 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1` to Conditional **Tier 2**; formal correctness audit failed (unproved `InStabPolytope → IsBlockingSet` bridge for $\beta_{\mathcal{W}}(3)=5, \beta_{\mathcal{W}}(5)=9$; `M10`/`M11` existence theorems omit pure-state / rank-2 constraints at the Lean type level); wrong section citation for Jain & Prakash (`2003.07164` Appendix, not §6.2); misdescribed De Bièvre (2021–2023); omitted prior Lean 4 `LeanPool/lean-pool` Gross DWF formalization; stale `38/38` mirror snapshot. **Prior art**: Jamison (1977), Brouwer–Schrijver (1978), Wootters (1987), Gross (2006), Veitch et al. (2012/2014), Jain–Prakash (2020), De Bièvre (2021–2023). **Formalized scope**: Ordered-field discrete Wigner covariance, universal odd-prime $p\ge 5$ cosine SOS obstruction, and $\mathrm{AG}(2,5)$ $\mathbb{Z}[\zeta_5]$ SOS certificates giving $10\le\beta_Q(5)\le 13$.
+
 - **MSC2020 Cross-Domain Route**: `81P68` (Quantum computation / quantum information) $\to$ `51E21` (Blocking sets, ovals, $k$-arcs in finite geometry)
 - **Lean 4 + Mathlib Formalization (`v4.37.0-rc1`)**: [`MathlibProject/V4/WignerBlockingSets.lean`](../mathlib_cases/MathlibProject/V4/WignerBlockingSets.lean) (`8,970` lines, `103` data/definition declarations — `0` dead, `241` theorems/lemmas, `0` errors, `0` warnings)
 - **Axiom Audit Script**: [`VerifyV4_81_1.lean`](../mathlib_cases/VerifyV4_81_1.lean) (`38/38` audited main theorems and supporting key lemmas depend strictly on `[propext, Classical.choice, Quot.sound]`)

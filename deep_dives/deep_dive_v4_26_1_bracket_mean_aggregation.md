@@ -1,5 +1,10 @@
 # Bracket-Tree Aggregation of Real Means: Fourth-Order Bisymmetry Curvature, Exact Heronian Trichotomy, Concave Caterpillar Breakdown, and Eight-Leaf Failure of Greedy Assortative Seeding
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `26-1` (`26E60/26D15 → 91B14/05C05`)**
+> - **Current Audit Tier / Status**: **Disputed: Provisional Tier 1 vs. Prior Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Earlier backfill review calibrated this case at **Strong Tier 2** (strict cross-check pending before any unconditional Tier 1 claim); formal correctness audit failed (`M3` uses abstract `logProfile` without concrete-to-`logProfile` bridge; `M4` omits global/strict qualifiers for `L, I`; `M7` omits upper bound $\le 2$ for `"Sharp Limit 2"`; `M1` Kraft/Aczél is classical, not original core; partial `VerifyV4` `29/54` theorems); uncited adjacent works include Farhi (`2506.07601v1`), Pasteczka (`2406.12491v2`), Ferrario (`2606.04779v3`), and Marichal–Mathonet (1999). **Prior art**: Kolmogorov (1930), Nagumo (1930), Aczél (1948), Kraft (1949), Stolarsky (1975), Bullen (2003), Grabisch et al. (2009), Matkowski–Páles (2015), Matkowski–Pasteczka (2020). **Formalized scope**: Fourth-order bisymmetry curvature $\mathcal{B}(M)=8c_2^3+3c_4$, Heronian $(\omega^2-4)$ trichotomy, Bernstein polarized dominance for $M_\theta$, globally concave `concaveMean k`, and 8-leaf $H_1$ seeding counterexample.
+
 - **Case ID**: `P4-06 (26-1)`
 - **MSC2020 Cross-Domain Route**: `26E60` (Means) + `26D15` (Inequalities for real functions) $\to$ `91B14` (Sequential agenda-controlled compromise aggregation / social choice) + `05C05` (Rooted full binary trees / tournament brackets)
 - **Lean 4 + Mathlib4 Module**: [`MathlibProject/V4/BracketMeanAggregation.lean`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean) (`2,468` LOC, `85` declarations, Lean `v4.37.0-rc1`)

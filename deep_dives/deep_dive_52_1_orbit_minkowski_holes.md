@@ -1,5 +1,10 @@
 # Case `52-1` (`R04`): Lattice Polytope Orbit Minkowski Sums, Parabolic Shear Hole Counts & Elliptic Permanent-Hole Obstructions
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `52-1` (`52B20 → 93B03/93C55`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; legacy note under-credits Khovanskii (1992) / Granville–Shakan–Walker (2023) on `M4` healing, overstates `"-I ∈ ⟨A⟩ ⇒ eventual healing"` as a `"conjecture refutation"`, and places classical finite-order obstruction inside `"Original core"`; formal correctness remediation pending. **Prior art**: Khovanskii (1992), Fakhruddin (2002), Haase–Nill–Paffenholz–Santos (2008), Granville–Shakan–Walker (2023). **Formalized scope**: Exact dynamic parabolic-shear hole-count formula $|\mathrm{Hole}_k(S_m,T_0)|=\sum_{d=1}^{\min(k-1,m-2)} d(k-d)(m-1-d)$, $m\le 2$ zero-hole transition, time–shear duality, and `rot90`/`rot60` witnesses.
+
 - **MSC2020 Bridge**: `52B20 → 93B03 / 93C55` (Lattice Polytopes in Convex & Discrete Geometry $\to$ Attainable Sets & Discrete-Time Linear Control Systems)
 - **Campaign & Standard**: v4.0 Redo Campaign (`R04`, Case `52-1`), aligned to the v4.0 Acceptance & Verification Standard and Stage 1 Mandatory Checklist `M1`–`M8`
 - **Primary Lean 4 + Mathlib Module**: `MathlibEven/V4/LatticeOrbitMinkowski.lean` (`2,153` LOC, Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`, `module` + `public import` + `@[expose] public section`, **0 errors, 0 warnings**)

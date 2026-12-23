@@ -1,5 +1,10 @@
 # Case `60-1` (`60J10 + 60E15 → 06A07`): Positive Association, Eventual Stochastic Monotonicity of Reversible Markov Chains, and Poset Obstructions
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `60-1` (`60J10 + 60E15 → 06A07`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; legacy review contained a wrong DOI for Lindqvist (1988) resolving to an unrelated Zięba (1988) paper; missing prior-art citations to Noutsos (2006), Kasigwa–Tsatsomeros (2017), Glück–Hölz (2023), Kemperman (1977), Daykin (1977), and Graham (1983); formal correctness remediation pending. **Prior art**: Harris (1960), Vandergraft (1968), FKG (1971), Keilson–Kester (1977), Kamae–Krengel–O'Brien (1977), Lindqvist (1987/1988), Fill–Machida (2001), Noutsos (2006), Noutsos–Tsatsomeros (2008). **Formalized scope**: Positive association $\iff$ universal eventual stochastic monotonicity on non-antichain posets, $C_3$ semigroup $\langle 2,5\rangle$, and $M_3/N_5/M_3\oplus 1$ witnesses.
+
 - **v4.0 Campaign Slot**: `R06` (Even Track — R&D Window #2)
 - **MSC2020 Classification**: `60J10` (Markov chains with discrete parameter) + `60E15` (Inequalities; stochastic orderings) $\to$ `06A07` (Combinatorics of partially ordered sets)
 - **Lean 4 / Mathlib Module**: `MathlibEven/V4/EventualStochMonotonePA.lean` (`leanprover/lean4:v4.37.0-rc1`, Mathlib `v4.37.0-rc1`, 1,954 lines, 71 live declarations: 11 main theorems, 20 supporting lemmas, 40 definitions)

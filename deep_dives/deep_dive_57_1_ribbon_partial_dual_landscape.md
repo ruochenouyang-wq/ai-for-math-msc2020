@@ -1,11 +1,16 @@
 # Deep Dive v4.0 (Mathlib-Native): Partial-Dual Euler-Genus Optimization Landscapes on Ribbon Graphs
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `57-1` (`57M15 → 05C10 / 90C27`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata (Critical mathematical domain mismatch)**: Downgraded from legacy `Tier 1`; **`M10(2)` (`gNeg5Ribbon`) does NOT refute Dress–Wenzel (1991) even valuated $\Delta$-matroids or Murota (2006) constant-parity jump M-concavity** (`IsJumpMConvex` encodes Murota 2019 jump $M^\natural$-convexity, and `gNeg5Ribbon` has **`0` same-parity violations** out of `48`); **`M6` `"Minimal Strict 1-Opt Trap"` for $D_6$ (`m=6`) is unproved orientably and FALSE non-orientably** (an explicit connected non-orientable `m=4` strict trap exists); omitted **Moffatt (2013, `1108.3526v3`)** subsuming `M7(2)` & `M9(1)`; recommended contrast with Jin–Li–Yan–Zhang (`2602.01946v1`); correctness audit failed. **Prior art**: Chmutov (2009), Moffatt (2013), Ellis-Monaghan–Moffatt (2013), Gross–Mansour–Tucker (2020), Yan–Jin (2021), Dress–Wenzel (1991), Murota (2006, 2019). **Formalized scope**: 4-flag ribbon-graph formalization, 1-opt trap characterization (`C4`, `D6`), linear escape radius $\rho(G_r)=2r=|E|/2$, and equal-parity `+γ` refutation (`M10(1)`).
+
 - **Case ID / Track**: `R25` — Case `57-1` (Parallel-Finish Cross-Assignment, v4.0 Mathlib-Native Redo Campaign)
 - **MSC2020 Bridge**: `57M15` (Relations of low-dimensional topology with graph theory: ribbon graphs & partial duality) $\to$ `05C10` (Planar graphs; topological graph theory) / `90C27` (Combinatorial optimization, discrete convex analysis & $k$-opt local search)
 - **Formalization Module**: `MathlibEven/V4/RibbonPartialDualLandscape.lean` (`5,335` lines; `106` proved `theorem`/`lemma` declarations; `100` definitions/structures with `0` dead defs; `0` `sorry`, `0` `admit`, `0` `native_decide`, `0` custom axioms, `0` warnings)
 - **Axiom Audit Script**: `VerifyV4_57_1.lean` (`106 / 106` declarations audited via `#print axioms`; every declaration strictly $\subseteq \{\text{propext}, \text{Classical.choice}, \text{Quot.sound}\}$)
 - **Toolchain**: Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1` (`module` + `public import` + `@[expose] public section`)
-- **Positioning**: **Tier 1 Flagship Original Candidate (v4.0 Mathlib-Native)** — analyzing Chmutov's partial-dual Euler genus $\gamma_G : 2^E \to \mathbb{Z}$ as a combinatorial optimization landscape on the Hamming hypercube $Q_m$, refuting Dress–Wenzel valuated $\Delta$-matroid and Murota jump M-convexity for **both** $+\gamma_G$ and $-\gamma_G$, establishing the universal closed-form partial-dual genus formula for all $K_{2, k}$ ($k \ge 2$), proving exact linear $k$-opt escape radius $\rho(G_r) = 2r = |E|/2$ with strict $+2$ 1-opt barrier and unbounded $t$-fold vertex 1-sum genus amplification, and characterizing all sharp low-edge and non-orientable boundaries.
+- **Scope Summary** *(legacy v4.0 self-rating retired; see v5.1 notice above)*: analyzing Chmutov's partial-dual Euler genus $\gamma_G : 2^E \to \mathbb{Z}$ as a combinatorial optimization landscape on the Hamming hypercube $Q_m$, refuting Dress–Wenzel valuated $\Delta$-matroid and Murota jump M-convexity for **both** $+\gamma_G$ and $-\gamma_G$, establishing the universal closed-form partial-dual genus formula for all $K_{2, k}$ ($k \ge 2$), proving exact linear $k$-opt escape radius $\rho(G_r) = 2r = |E|/2$ with strict $+2$ 1-opt barrier and unbounded $t$-fold vertex 1-sum genus amplification, and characterizing all sharp low-edge and non-orientable boundaries.
 
 ---
 
@@ -110,7 +115,7 @@ Every declaration below resides in `MathlibEven/V4/RibbonPartialDualLandscape.le
 
 ## 7. Originality & Positioning Input Packet (For Stage-3 Independent Review)
 
-- **Requested Classification**: **Tier 1 Verified Flagship Original (v4.0 Mathlib-Native)**.
+- **v5.1 Audit Tier**: **Provisional Tier 2 (Remediation Pending)** *(legacy v4.0 self-rating retired; note critical `M10(2)` & `M6` errata in the notice above)*.
 - **Genuine Cross-Domain Contribution (`57M15 → 05C10 / 90C27`)**:
   1. First quantitative optimization-landscape analysis of Chmutov's partial-dual Euler genus $\gamma_G$ on the Hamming hypercube $Q_m$, bridging topological graph theory (`57M15`) and discrete convex optimization (`90C27`).
   2. Complete double-sign refutation of Dress–Wenzel valuated $\Delta$-matroid and Murota jump M-convexity for both $+\gamma_G$ and $-\gamma_G$, juxtaposed against the unweighted $\Delta$-matroid support of Chun–Moffatt–Noble–Rueckriemen (2019).

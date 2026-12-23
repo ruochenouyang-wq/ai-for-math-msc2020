@@ -1,11 +1,16 @@
 # Deep Dive v4.0 (Mathlib-Native): The Complete-Arc Impartial Game on Finite Planes and Linear Spaces
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `51-2` (`51E21 → 91A46`)**
+> - **Current Audit Tier / Status**: **Tier 3 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Locked at **Tier 3** (auto-downgraded under v5.1 non-double-counting; overlaps Huggan–Huntemann–Stevens 2022 `Nofil` & Sieben 2023 *Impartial Hypergraph Games*); §5.2 previously misclassified $PG(2,9)$ as `[Open-Problem]` (external computation determined $PG(2,9)$ is a $\mathcal{P}$-position, still unformalized in Lean); citation errors in `Baer (1946)` (*Projectivities with fixed points*, not *Polarities*), `Hirschfeld (1998) Ch. 1` locator, and `"Qvist–Segre bound"` misnomer (should credit Bose 1947); correctness remediation pending. **Prior art**: Baer (1946), Bose (1947), Qvist (1952), Segre (1955), Hirschfeld (1998), Huggan–Huntemann–Stevens (2022), Klavžar et al. (2022), Sieben (2023). **Formalized scope**: 3-hypothesis pairing theorem, finite `AG(2,K)` & char-2 `PG(2,2^h)` outcomes, and `PG(2,3)`/`PG(2,5)`/`AG(2,5)` witnesses.
+
 - **Case ID / Track**: `R20` — Case `51-2` (Even Track, v4.0 Mathlib-Native Redo Campaign)
 - **MSC2020 Bridge**: `51E21` (Blocking sets, ovals, $k$-arcs) $\to$ `91A46` (Combinatorial games)
 - **Formalization Module**: `MathlibEven/V4/CompleteArcGame.lean` (`3,159` lines, `73` proved `theorem`/`lemma` declarations, `0` `sorry`, `0` `admit`, `0` `native_decide`, `0` custom axioms, `0` warnings)
 - **Axiom Audit Script**: `VerifyV4_51_2.lean` (`73 / 73` declarations audited; every declaration strictly $\subseteq \{\text{propext}, \text{Classical.choice}, \text{Quot.sound}\}$)
 - **Toolchain**: Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1` (`module` + `public import` + `@[expose] public section`)
-- **Positioning**: **Scoped Original (with Strict Attribution Cuts)** — generalizing combinatorial `Nofil` beyond Steiner triple systems to all finite linear spaces, finite affine planes $AG(2, K)$, and finite projective planes $PG(2, K)$ via an abstract three-hypothesis involutive collineation pairing theorem, resolving $PG(2, 5)$ directly in Lean 4, and establishing the Move-4 Desargues/smooth-parabola dichotomy in $AG(2, 5)$.
+- **Scope Summary** *(legacy v4.0 self-rating retired; see v5.1 notice above)*: generalizing combinatorial `Nofil` beyond Steiner triple systems to all finite linear spaces, finite affine planes $AG(2, K)$, and finite projective planes $PG(2, K)$ via an abstract three-hypothesis involutive collineation pairing theorem, resolving $PG(2, 5)$ directly in Lean 4, and establishing the Move-4 Desargues/smooth-parabola dichotomy in $AG(2, 5)$.
 
 ---
 
@@ -166,7 +171,7 @@ In `ag25_desargues_involution_move4_dichotomy` (`L2430–L2544`), evaluating a s
 
 ## 7. Originality & Positioning Input Packet (For Stage-3 Independent Review)
 
-- **Requested Classification**: **Scoped Original (v4.0 Mathlib-Native)**.
+- **v5.1 Audit Tier**: **Tier 3 (Locked Conditional — Remediation Pending)** *(legacy v4.0 self-rating retired)*.
 - **What Is Genuinely New in This Contribution**:
   1. Generalizing `Nofil` beyond Steiner triple systems to an abstract finite-linear-space complete-arc impartial game with a sharp **three-hypothesis involutive collineation pairing theorem (`M2`)** and a **three-axis independence witness suite (`M5`, `M7`, `M8`, `M9`, `M10`)**.
   2. Universal, all-order Mathlib-native $\mathcal{P}$-position theorems for **all finite Desarguesian affine planes $AG(2, K)$ (`M3`)** and **all even-order Desarguesian projective planes $PG(2, K)$ (`M4`)**, unified with an explicit equivalence to Mathlib's `Projectivization K (Fin 3 → K)`.

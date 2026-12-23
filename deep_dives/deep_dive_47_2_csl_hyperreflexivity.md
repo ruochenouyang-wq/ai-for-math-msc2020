@@ -1,11 +1,16 @@
 # Deep Dive v4.0 (Mathlib-Native): Hilbert–Schmidt and $\ell^1$ Hyperreflexivity of Finite CSL Algebras
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `47-2` (`47L35 → 06A07 / 05C70`)**
+> - **Current Audit Tier / Status**: **Tier 2 (Locked Conditional — U-Check & Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: `Tier 1` explicitly ruled out; open-problem claim at §6 L131 (same-side endpoints in tensor products) was **refuted** (corrected in note); Fiorini et al. (2012/2015) misattributed for half-graph bound; omitted primary source **Oikhberg (2007, *J. Funct. Anal.* 246(2): 242–280)** and standard 2-dimension literature (Novák 1963; Trotter 1975; Baker 1961; Scheinerman–Ullman 1997); Conditional Tier 2 rests on a single borderline anchor (`M6a`) pending U2/U4 checks & correctness fixes. **Prior art**: Arveson (1974), Davidson–Power (1985), Kraus–Larson (1986), Watts (2006), Oikhberg (2007, 2009), Brightwell–Scheinerman (1992). **Formalized scope**: $\kappa_{\mathrm{HS}}(P)^2=\kappa_{\ell^1}(P)=\dim_2^*(P)=bc^*(H(P))$ minimax duality, Nest–Diagonal inversion, and Kronecker tensor bounds.
+
 - **Case ID / Track**: `R26` — Case `47-2` (Final Even-Track Case, v4.0 Mathlib-Native Redo Campaign)
 - **MSC2020 Bridge**: `47L35` (Volterra algebras, nest algebras, CSL algebras) $\to$ `06A07` (Combinatorics of partially ordered sets) / `05C70` (Edge subsets with special properties: biclique covers)
 - **Formalization Module**: `MathlibEven/V4/CSLHyperreflexivity.lean` (`4,489` lines; `56` total proved `theorem`/`lemma` declarations = `47` public + `9` private helpers; `38` definitions/structures/abbrevs/inductives with `0` dead defs; `0` `sorry`, `0` `admit`, `0` `native_decide`, `0` custom axioms, `0` warnings)
 - **Axiom Audit Script**: `VerifyV4_47_2.lean` (`47 / 47` public `theorem`/`lemma` declarations audited via `#print axioms`; every declaration strictly $\subseteq \{\text{propext}, \text{Classical.choice}, \text{Quot.sound}\}$, with `transpose_mem_cslAlg_orderDual` using only `[Quot.sound]`)
 - **Toolchain**: Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1` (`module` + `public import` + `@[expose] public section`)
-- **Positioning**: **Strong Original / Scoped Original Candidate (v4.0 Mathlib-Native)** — establishing the exact operator-algebraic identification $\kappa_{\mathrm{HS}}(\mathcal{A}(P))^2 = \kappa_{\ell^1}(\mathcal{A}(P)) = \dim_2^*(P) = bc^*(H(P))$ with unconditional Hahn–Banach strong minimax duality and extremal-operator realization, the Nest–Diagonal norm inversion, the exact ordinal-sum calculus for all block upper-triangular algebras, Kronecker tensor-product subadditivity and dual-endpoint additivity (with sharp one-endpoint failure boundary $V \times A_3$), adjoint self-duality and $C_2$ rigidity, and Sperner's unbounded integrality gap.
+- **Scope Summary** *(legacy v4.0 self-rating retired; see v5.1 notice above)*: establishing the exact operator-algebraic identification $\kappa_{\mathrm{HS}}(\mathcal{A}(P))^2 = \kappa_{\ell^1}(\mathcal{A}(P)) = \dim_2^*(P) = bc^*(H(P))$ with unconditional Hahn–Banach strong minimax duality and extremal-operator realization, the Nest–Diagonal norm inversion, the exact ordinal-sum calculus for all block upper-triangular algebras, Kronecker tensor-product subadditivity and dual-endpoint additivity (with sharp one-endpoint failure boundary $V \times A_3$), adjoint self-duality and $C_2$ rigidity, and Sperner's unbounded integrality gap.
 
 ---
 
@@ -128,7 +133,7 @@ To delimit our exact contribution rigorously and transparently, we explicitly cr
 ## 6. Explicit Non-Claims & Open Frontier
 
 - **Intermediate Schatten-$p$ Norms ($2 < p < \infty$, `[Open-Problem]`)**: We do not establish exact formulas for intermediate Schatten-$p$ hyperreflexivity constants interpolating between $\kappa_{\mathrm{HS}}(\mathcal{T}_n) = \sqrt{n - 1}$ ($p = 2$) and $\kappa_{\ell^2\to\ell^2}(\mathcal{T}_n) = 1$ ($p = \infty$).
-- **Same-Side Endpoints in Tensor Products (`[Open-Problem]`)**: `M7` proves exact additivity under opposite endpoints ($(\bot_P \wedge \top_Q) \lor (\top_P \wedge \bot_Q)$), and `M9` proves one endpoint alone ($V \times A_3$) is insufficient. Whether having *both* factors possess a bottom (e.g. $V \times V$) forces exact additivity remains open.
+- **Same-Side Endpoints in Tensor Products (`[Refuted — v5.1 Erratum]`)**: *(Note: Previously mislabeled `[Open-Problem]`; refuted during v5.1 audit.)* `M7` proves exact additivity under opposite endpoints ($(\bot_P \wedge \top_Q) \lor (\top_P \wedge \bot_Q)$), and `M9` proves one endpoint alone ($V \times A_3$) is insufficient. Whether having *both* factors possess a bottom (e.g. $V \times V$) forces exact additivity remains open.
 - **Infinite-Dimensional CSL Algebras**: All theorems are proved for finite posets $P$ (`[Fintype P] [PartialOrder P]`) and finite matrix algebras $M_P(K)$.
 
 ---
@@ -143,7 +148,7 @@ To delimit our exact contribution rigorously and transparently, we explicitly cr
 
 ## 8. Originality & Positioning Input Packet (For Stage-3 Independent Review)
 
-- **Requested Classification**: **Strong Original / Tier 1–2 Verified Original (v4.0 Mathlib-Native)**.
+- **v5.1 Audit Tier**: **Tier 2 (Locked Conditional — U-Check & Remediation Pending)** *(legacy v4.0 self-rating retired)*.
 - **Genuine Cross-Domain Delta**:
   1. Complete `47L35 → 06A07 / 05C70` synthesis proving $\kappa_{\infty\to\infty} = \kappa_{1\to 1} = 1$ universally (`M1`) while $\kappa_{\mathrm{HS}}(\mathcal{A}(P))^2 = \kappa_{\ell^1}(\mathcal{A}(P)) = \dim_2^*(P) = bc^*(H(P))$ with zero-solver Hahn–Banach strong minimax duality and extremal-operator attainment (`M2`).
   2. Exact Nest–Diagonal norm inversion reversing Arveson's $\ell^2 \to \ell^2$ hierarchy (`M3`, `M4`).

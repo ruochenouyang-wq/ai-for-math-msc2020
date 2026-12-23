@@ -1,5 +1,10 @@
 # Deep Dive (`P4-08 / 41-2`): Chebyshev Koopman Equivariance and the Dynamical $0$-$1$ Best-Approximation Phase Transition for Iterated Interval Polynomials
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `41-2` (`41A10/41A50 → 37E05/47B33`)**
+> - **Current Audit Tier / Status**: **Tier 3 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Locked at **Tier 3** (`0` surviving Tier 1/2 anchors); polynomial iteration & non-autonomous error formulas (`M5–M8`) follow directly from classical Chebyshev $E_{d-1}(P)=|\mathrm{lc}(P)|/2^{d-1}$ + $\mathrm{lc}(P\circ Q)=\mathrm{lc}(P)\mathrm{lc}(Q)^d$, and `M2–M4` follow from cyclic-shift symmetry averaging (Cheney 1966; Rivlin 1990; Adler–Rivlin 1964); missing prior art includes Chebyshev (1854/1859), Ostrovskii–Pakovitch–Zaidenberg (1996), Meinardus (1967), Singer (1970), Geronimo–Van Assche (1988), and Brolin (1965); correctness remediation pending. **Prior art**: Chebyshev (1854), Ulam–von Neumann (1947), Adler–Rivlin (1964), Cheney (1966), Rivlin (1990), Peherstorfer (2001), Totik (2001). **Formalized scope**: Chebyshev Koopman equivariance and $0$-$1$ approximation dichotomy.
+
 - **Campaign ID**: `P4-08` (Route `41-2`)
 - **MSC2020 Bridge**: `41A10` / `41A50` (Approximation by polynomials; Best approximation, Chebyshev systems) $\longrightarrow$ `37E05` / `47B33` (Dynamical systems involving maps of the interval; Composition / Koopman operators)
 - **Lean 4 Module**: `MathlibEven/V4/ChebyshevKoopmanEquivariance.lean` (`1,688` LOC, `module` + `public import` + `@[expose] public section`)

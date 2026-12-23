@@ -1,5 +1,10 @@
 # Case R17 (`51-1`): Concept Lattice Hierarchy of Collinearity in Finite Generalized Quadrangles, Cospectral Strongly Regular Graph Separation, and Duality Rupture
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `51-1` (`51E12 → 06A15`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; formal correctness audit failed (`"identical adjacency spectra"` is unformalized in Lean; `¬ shrikCtx.IsModular` and `GQ? = No` on Shrikhande are unproved in Lean under `[Lean-Verified]` tags); legacy review contained a wrong DOI for Bose–Shrikhande (1972) and an overbroad `"First Mathlib4 formalization"` claim. **Prior art**: Payne–Thas (1984/2009), Bose–Shrikhande (1972), Ganter–Wille (1999). **Formalized scope**: Native Mathlib `Order.Concept` & `SimpleGraph.IsSRGWith` bridges for finite GQ concept lattices, exterior span-covering defect $|E(x,y)|=t(s-t)(s-1)$, and algebraic separations of $W(3)$ vs. $Q(4,3)$ and dual $Q(5,2)$ vs. $H(3,4)$.
+
 - **MSC2020 Cross-Domain Route**: `51E12` (Generalized quadrangles and generalized polygons) $\to$ `06A15` (Galois correspondences, closure operators, and formal concept lattices)
 - **Lean 4 + Mathlib Module**: [`MathlibProject/V4/GQConceptLattice.lean`](../mathlib_cases/MathlibProject/V4/GQConceptLattice.lean) (`8,665` lines, `384` declarations, `0` errors, `0` warnings, `0` `sorry`, `0` custom axioms, `0` `maxHeartbeats` overrides) `[Lean-Verified]`
 - **Axiom-Audit Harness**: [`VerifyV4_51_1.lean`](../mathlib_cases/VerifyV4_51_1.lean) (`49 / 49` main theorems, Mathlib bridges, and supporting lemmas strictly $\subseteq [\text{propext}, \text{Classical.choice}, \text{Quot.sound}]$) `[Lean-Verified]`

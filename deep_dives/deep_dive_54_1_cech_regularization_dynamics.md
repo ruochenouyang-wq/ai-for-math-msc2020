@@ -1,5 +1,10 @@
 # Dynamical Phase Transitions, DAG Depth Stabilization Law, and Period-2 Uniqueness for Asymmetric Čech Pretopological Regularization Operators $R = i \circ c$
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `54-1` (`54A05 → 37B15`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; formal correctness audit failed (5 self-audit inconsistencies including unqualified `"superpolynomial phase transition"` and unproved scope claims); missing prior-art citations to Robert (1980/1986) and modal logic `KTB`. **Prior art**: Kuratowski (1922), Hammer (1960), Matheron (1975), Robert (1980/1986), Serra (1982), Peleg (1984), Yao (1996/1998), Gardner–Jackson (2008). **Formalized scope**: Iterated asymmetric Čech regularization $R=i\circ c$ via `GaloisConnection`/`ClosureOperator`, period-2 obstruction, bounded-depth DAG stabilization, and `circulant4` uniqueness.
+
 **MSC2020 Bridge**: `54A05` (Topological spaces and generalizations: Čech pretopological / preclosure spaces) $\to$ `37B15` (Dynamical aspects of cellular automata and discrete monotone dynamical systems; linked with `05C20` directed graphs)  
 **Formalization Module**: `MathlibEven/V4/CechRegularizationDynamics.lean` (Lean 4 `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`)  
 **Axiom Audit Script**: `VerifyV4_54_1.lean` (30/30 audited declarations — all 10 main theorems and all 20 supporting lemmas — strictly within `[propext, Classical.choice, Quot.sound]`, zero `sorry`, zero `native_decide`, zero dead definitions)

@@ -1,5 +1,10 @@
 # Case `R11 (37-1)`: Root-System Reflection Representations, Langlands Duality, and Combinatorial Zero-Entropy Rigidity in $\mathrm{GL}_r(\mathbb{Z})$
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `37-1` (`37E15 → 20F55/15B36`)**
+> - **Current Audit Tier / Status**: **Tier 3 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Locked at **Tier 3** (`0` surviving Tier 1/2 anchors); general theorems `M1–M5` are 1–5 line corollaries of classical Perron–Frobenius SCC normal form (Berman–Plemmons 1994; Lind–Marcus 1995), positive diagonal similarity, and simple-root telescoping (Misiurewicz–Nitecki 1991; Block–Blokh–Coven 1995; **C. Bernhardt 2006**, omitted in note); `dd:L90` inverts Bourbaki Plate II $B_3$ short-root numbering; correctness/documentation remediation pending. **Prior art**: Bourbaki, Humphreys (1990), Misiurewicz–Nitecki (1991), Berman–Plemmons (1994), Block–Blokh–Coven (1995), Lind–Marcus (1995), Bernhardt (2006). **Formalized scope**: $A_{n-1}$ matrix representation, Langlands-dual trace isospectrality, $\mathrm{GL}_r(\mathbb{Z})$ zero-entropy rigidity, and $B_2/B_3/C_3/G_2$ censuses.
+
 - **MSC2020 Cross-Domain Path**: `37E15` (Combinatorial dynamics of one-dimensional maps) $\longrightarrow$ `20F55` (Reflection and Coxeter groups) / `15B36` (Matrices of integers)
 - **Lean 4 + Mathlib Module**: [`MathlibProject/V4/RootSystemZeroEntropy.lean`](../mathlib_cases/MathlibProject/V4/RootSystemZeroEntropy.lean) (`2,844` lines, `123` top-level declarations, `0` unused declarations, Lean `v4.37.0-rc1` + Mathlib) `[Lean-Verified]`
 - **Axiom Audit Harness**: [`VerifyV4_37_1.lean`](../mathlib_cases/VerifyV4_37_1.lean) (`53/53` declarations — all `10` main theorems and `43` supporting lemmas — depend strictly on a subset of `[propext, Classical.choice, Quot.sound]`) `[Lean-Verified]`

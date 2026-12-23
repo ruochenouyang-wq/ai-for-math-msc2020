@@ -1,5 +1,10 @@
 # Deep Dive v4.0 — Case `65-1` (`65F10 → 20C08`): Cartan-Screened Coordinate SOR as an Iwahori–Hecke Representation, Zero-Winding Tits–Coxeter Intertwining, and Exact Finite-Sweep Direct Solvers
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `65-1` (`65F10 → 20C08`)**
+> - **Current Audit Tier / Status**: **Tier 3 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Locked at **Tier 3** (`0` surviving Tier 1/2 anchors; erroneous `"Faithful"` qualifier already removed from title); `M2` re-parametrizes **Squier (1988, *Proc. AMS* 103(1): 49–53)**, `M3–M4` overlap **A'Campo (1976)** & **Howlett (1982)**, and **S. Yang (`arXiv:2305.08726` Prop. 3.2(3))** directly overlaps the $\omega=2, m=3$ case; missing Kac (1990) and full Tits/Kaczmarz references; correctness remediation pending. **Prior art**: Kaczmarz (1937), Young (1950/1971), Varga (1962), A'Campo (1976), Howlett (1982), Squier (1988), Kac (1990), Yang (2023). **Formalized scope**: Ring-level Artin braid-defect polynomials, zero-winding intertwining, and finite-sweep Richardson direct solvers across $A_3/B_3/D_4/F_4/G_2$.
+
 - **MSC2020 Cross-Domain Bridge**: `65F10` (Iterative numerical methods for linear systems / Successive Over-Relaxation) → `20C08` (Hecke algebras and their representations).
 - **Lean 4 / Mathlib Formalization**: `MathlibEven/V4/CartanSorHecke.lean` (1,808 lines, 105 declarations — 10 main theorems, 53 supporting lemmas, 42 definitions/structures/inductives/instances; Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`).
 - **Complete Axiom Audit Script**: `VerifyV4_65_1.lean` (63/63 theorems and supporting lemmas audited via `#print axioms`; 100% strictly within `[propext, Classical.choice, Quot.sound]`).

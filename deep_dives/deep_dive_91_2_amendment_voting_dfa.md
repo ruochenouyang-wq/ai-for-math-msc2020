@@ -1,5 +1,10 @@
 # Case `91-2` (`91B12 → 68Q45 / 20M20`): Sincere Amendment Voting DFA on Majority Tournaments — Suschkewitsch Kernel = Smith Set, Exact Directed & Global Reset Thresholds, and Sharp Megiddo–Vishkin Bounds
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `91-2` (`91B12 → 68Q45/20M20`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; correctness re-check failed because (i) executive summary claimed $\gamma(C_4)=2$ whereas Lean `#L1152` proves only $\gamma(C_4)\le 2$ (corrected in note), and (ii) `InUncoveredSet` encodes only the 2-step Landau king predicate without formalizing Miller's covering relation or its tournament equivalence; citation title errors for Crvenković–Dolinka–Marković (1999) and Volkov (`2508.15655v4`). **Prior art**: Rédei (1934), Landau (1953), Miller (1977/1980), Banks (1985), Moulin (1986), Megiddo–Vishkin (1988), Ježek et al. (1999/2000), Crvenković–Dolinka–Marković (1999), Bredereck et al. (2017). **Formalized scope**: Native `Computability.DFA` tournament amendment automaton, Suschkewitsch kernel = Smith set, $\operatorname{rt}^+(T,w)=\gamma(T,w)$, `NoDup` shortest target-reset words, and `QR_7+7` bound.
+
 - **v4.0 Campaign Slot**: `R08` (Even Track — R&D Window #2)
 - **MSC2020 Classification**: `91B12` (Group consensus; voting theory; majority tournaments) $\to$ `68Q45` (Formal languages and automata) / `20M20` (Semigroups of transformations, relations, partitions)
 - **Lean 4 / Mathlib Module**: `MathlibEven/V4/TournamentAmendmentDFA.lean` (`leanprover/lean4:v4.37.0-rc1`, Mathlib `v4.37.0-rc1`, 1,191 lines, 57 live declarations: 11 main theorems, 18 supporting lemmas, 28 definitions/structures/inductives)
@@ -26,7 +31,7 @@ Unlike monotonic or digraph-endomorphism automata studied in Černý-type synchr
 6. **Tightness Witnesses & Sharp Boundary Failures (`paley_qr7_tight_witness_and_directed_gap`, `L940`; `boundary_failures_weak_and_incomplete`, `L1150`) `[Lean-Verified]`**:
    - The Paley tournament $QR_7$ ($n = 7$) attains $2^3 = 7 + 1$ with exact equality: $\operatorname{TC}(QR_7) = \mathrm{Fin}\, 7$ and $\operatorname{rt}^+(QR_7) = \gamma(QR_7) = 3$.
    - The 8-vertex extension $QR_7 + 7$ (where $7$ beats only $0$) separates global and directed reset thresholds: $7 \in \operatorname{TC}(QR_7 + 7)$ and $\operatorname{rt}^+(QR_7 + 7) = 3$, yet $\operatorname{rt}^+(QR_7 + 7, 7) = 4 > 3$. Moreover, we formally verify in Lean that $D_{127} = \{1, 2, 7\}$ IS a 3-element dominating set of $QR_7 + 7$ containing $7$ with $7 \notin \operatorname{TC}((QR_7 + 7)[\{1, 2, 7\}])$, pinpointing why the induced top-cycle condition in `IsTopDomSet` is strictly indispensable.
-   - Dropping completeness breaks the theory sharply: a 3-vertex weak tie digraph is unsynchronizable; the incomplete directed 4-cycle $C_4$ satisfies $\gamma(C_4) = 2 < 3 = \operatorname{rt}^+(C_4)$; and on $C_3$, $R_0$ reverses the beating edge $1 \succ 2$.
+   - Dropping completeness breaks the theory sharply: a 3-vertex weak tie digraph is unsynchronizable; the incomplete directed 4-cycle $C_4$ satisfies $\gamma(C_4) \le 2 < 3 = \operatorname{rt}^+(C_4)$ *(v5.1 erratum: Lean `#L1152` proves `≤ 2`, not `= 2`)*; and on $C_3$, $R_0$ reverses the beating edge $1 \succ 2$.
 
 ---
 

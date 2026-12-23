@@ -1,5 +1,10 @@
 # Deep Dive v4.0 — Krylov-Orbit Binary Controllability Horizon and Super-Davenport Phase Transition (`93-2`)
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `93-2` (`93B05 → 11B13`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Code Audit Passed; Docs/Sync Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 status**: Downgraded from legacy `Tier 1`; **only case (`1 / 32`) whose formal Lean correctness re-check passed** without relying on external proofs (`39/39` declarations clean in working branch; `29/29` listed in this mirror); still **pending release** due to bibliographic attribution fixes (DeVos 2014 / DeVos–Goddyn–Mohar–Šámal 2009 citations, classical Cohn 1962 credit for `C11`), mirror sync, and 3 minor self-audit alignment items. **Prior art**: Cauchy (1813), Davenport (1935), Kneser (1953), Cohn (1962), Olson (1969), Saperstone–Yorke (1971), Brammer (1972), Rosenthal–Schumacher–York (1996), Cheng–Qi (2009), Sundaram–Hadjicostis (2013). **Formalized scope**: Odd-prime binary $\{0,1\}$-input invertibility dichotomy, Krylov–Kneser horizon bound, infinite super-Davenport family $(t-1)(t^d-1)$ proving exact horizon $p(n-1)+1 > n(p-1)$, and $M(2,3)=5, M(3,3)=7$.
+
 - **MSC2020 Cross-Domain Route**: `93B05` (Controllability of linear systems over finite fields) $\to$ `11B13` (Additive combinatorics: Kneser stabilizer bounds, Davenport constant, and cyclic-translate subset sums)
 - **Lean 4 Formalization**: [`MathlibProject/V4/BinaryKrylovHorizon.lean`](../mathlib_cases/MathlibProject/V4/BinaryKrylovHorizon.lean) (`2,862` lines, `62/62` live declarations, Lean `v4.37.0-rc1` + Mathlib) `[Lean-Verified]`
 - **Exhaustive Axiom Verification**: [`VerifyV4_93_2.lean`](../mathlib_cases/VerifyV4_93_2.lean) (`29/29` theorems and supporting lemmas strictly within `[propext, Classical.choice, Quot.sound]`) `[Lean-Verified]`

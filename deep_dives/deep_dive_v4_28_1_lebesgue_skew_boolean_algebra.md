@@ -1,10 +1,15 @@
 # Deep Dive — `P4-05 (28-1)`: Lebesgue Decomposition Skew Boolean Intersection Algebras on $\sigma$-Finite Measure Spaces
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `28-1` (`28A12 → 06B75/06E75`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1` (local sum domination reduces all 20 SBIA equational laws pointwise $\lambda$-a.e. to Leech 1990 / Bignall–Leech 1995's canonical partial-function model, and `totalVariation_withDensityᵥ`, `prod_lebMeet`, `tilted_lebD`, and `Measure.count` vs. `volume` are classical prerequisites or direct Mathlib4 wrappers, not original core); `M8` bundled theorem docstring mentions finite-measure embedding compatibility omitted from its bundled conclusion (proved separately in `toSignedMeasure_sbia_hom`); uncited adjacent works Jordan (1949), Berendsen et al. (2010), and Attali (`2601.04900`); correctness remediation pending. **Prior art**: Jordan (1949), Luxemburg–Zaanen (1971), Rudin (1987), Leech (1990), Bignall–Leech (1995), Folland (1999), Bauer–Cvetko-Vah (2013), Kudryavtseva (2012/2018). **Formalized scope**: Local-domination SBIA on $\mathcal{M}_\sigma^+(X)$ & `SignedMeasure X`, 3-part TV commutator, pushforward lax-defect conservation, and product split dichotomy.
+
 **Campaign**: AI for Math (MSC2020) v4.0 Mathlib-Native Campaign — Phase 4 Wave 1  
 **MSC2020 Cross-Domain Bridge**: `28A12` (Contents, measures, outer measures, capacities) $\to$ `06B75` / `06E75` (Generalizations of lattices / Generalizations of Boolean algebras: Skew Lattices & Skew Boolean Intersection Algebras)  
 **Lean 4 / Mathlib4 Module**: `MathlibEven/V4/LebesgueSkewBooleanAlgebra.lean` (`2,953` LOC; `87` public theorems/lemmas + `13` audited constructions/instances = `100` audited declarations; `0` `sorry`, `0` custom axioms, `0` warnings, `0` dead `def`/`structure`/`abbrev`)  
 **Verification Script**: `VerifyV4_28_1.lean` (`100 / 100` declarations strictly $\subseteq$ `[propext, Classical.choice, Quot.sound]`; `lake build MathlibEven` passes `7,391` jobs with `0` errors / `0` warnings)  
-**Status**: *Accepted — v4.0 Tier 1 Verified Flagship Original*
+**v5.1 Audit Status**: *Provisional Tier 2 (Remediation Pending; legacy v4.0 Tier 1 self-rating retired)*
 
 ---
 

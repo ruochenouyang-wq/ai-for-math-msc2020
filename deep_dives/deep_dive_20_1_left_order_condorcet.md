@@ -1,5 +1,10 @@
 # Deep Dive v4.0 — Condorcet Rigidity of Left-Orderable Groups (`20-1`)
 
+> [!WARNING]
+> **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `20-1` (`20F60 → 91B14`)**
+> - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; correctness re-check failed because `"Minimal Abelian Failure"` on $\mathbb{Z}^2$ is an unproved superlative in Lean (only `¬ IsCondorcetDomain Z2` is proved, not rank $\le 1$); systematic erroneous citation year **`Tararin (1954)`** corrected in note (Tararin's classification papers appeared in 1991/1993). **Prior art**: Tararin (1991/1993), Kopytov–Medvedev (1996), Navas (2010), Linnell (2011), Clay–Rolfsen (2016), Condorcet (1785), Black (1948), Sen (1966), Puppe–Slinko (2019–2024). **Formalized scope**: Left-orderable group Condorcet-to-Conradian implication, `KleinTower r` odd-majority closure, `KInf` & `BS(1,2)` counterexamples.
+
 - **MSC2020 Cross-Domain Route**: `20F60` (Ordered groups) $\to$ `91B14` (Social choice)
 - **Lean 4 Formalization**: [`MathlibProject/V4/LeftOrderCondorcet.lean`](../mathlib_cases/MathlibProject/V4/LeftOrderCondorcet.lean) (`2,227` lines, `102/102` live declarations, Lean `v4.37.0-rc1` + Mathlib) `[Lean-Verified]`
 - **Exhaustive Axiom Verification**: [`VerifyV4_20_1.lean`](../mathlib_cases/VerifyV4_20_1.lean) (`50/50` theorems and supporting lemmas strictly within `[propext, Classical.choice, Quot.sound]`) `[Lean-Verified]`
@@ -42,7 +47,7 @@ We establish a complete, machine-checked algebraic theory over Mathlib's native 
 | **Magnitude-reversal pair** (`IsMagRevPair`) | A quintuple $(P_1, P_2, P_3, a, b)$ with $a <_1 1 <_1 b$, $1 <_2 a <_2 b$, and $1 <_3 b <_3 a$ (i.e., $a^{-1}, b \in P_1$, $a, a^{-1} b \in P_2$, $b, b^{-1} a \in P_3$). | This paper (`M2`); `IsMagRevPair` (`#L373`) |
 | **Conradian left order** (`IsConradian P`) | A left order where $\forall f, g \in P,\; g^{-1} f g^2 \in P$ (equivalently, every convex jump is Archimedean). | Conrad (1959); Navas (2010), Prop. 3.7 `[Cited-Verified]`; `IsConradian` (`#L442`) |
 | **Convex subgroup** (`IsConvexSubgroup P C`) | A Mathlib `Subgroup G` $C$ such that if $1 \prec_P x \prec_P c$ with $c \in C$, then $x \in C$. | Clay & Rolfsen (2016), §2.1 `[Cited-Verified]`; Mathlib `Subgroup` (`Mathlib.Algebra.Group.Subgroup.Basic`) |
-| **Tararin group / Klein-bottle tower** (`KleinTower r`) | A finite-rank poly-$\mathbb{Z}$ group $K_r$ with twisted multiplication $(x \cdot y)_i = (-1)^{\sum_{j > i} y_j} x_i + y_i$ having exactly $2^r$ left orders. | Tararin (1954); Kopytov & Medvedev (1996), §5.2 `[Cited-Verified]`; `KleinTower` (`#L742`) |
+| **Tararin group / Klein-bottle tower** (`KleinTower r`) | A finite-rank poly-$\mathbb{Z}$ group $K_r$ with twisted multiplication $(x \cdot y)_i = (-1)^{\sum_{j > i} y_j} x_i + y_i$ having exactly $2^r$ left orders. | Tararin (1991/1993; previously misdated 1954); Kopytov & Medvedev (1996), §5.2 `[Cited-Verified]`; `KleinTower` (`#L742`) |
 | **Baumslag–Solitar group `BS(1, 2)`** (`BS12`) | The metabelian group $\langle a, t \mid t a t^{-1} = a^2 \rangle \cong \mathbb{Z}[1/2] \rtimes \mathbb{Z}$, acting affinely on $\mathbb{Q}$ by $u \mapsto 2^m u + c$. | Baumslag & Solitar (1962); Rivas (2010) `[Cited-Verified]`; Mathlib `ℚ` (`Mathlib.Data.Rat.Defs`) |
 | **Arrow's IIA & Non-Dictatorship** | A social welfare function satisfies IIA if the aggregate ranking of $x$ vs. $1$ depends only on voters' votes on $x$, and non-dictatorship if no single voter's preference always dictates the outcome. | Arrow (1951); Black (1948) `[Cited-Verified]`; `condorcet_quotient_descent_and_arrow_contrast` (`#L2142`) |
 
@@ -198,7 +203,7 @@ Given any surjective Mathlib `MonoidHom` $\varphi : G \to^* H$, a kernel tie-bre
 ### 5.1 Distinctness from Ordered-Group Prior Art (`20F60`)
 
 Classical ordered-group literature characterizes Tararin groups, Conradian left orders, and spaces of left orders through topology, dynamics, and subgroup lattices:
-- **Tararin (1954)** and **Kopytov & Medvedev (1996, §5.2)** classify groups with finitely many left orders via unique rational-rank-1 subnormal convex chains (`|LO(G)| = 2^r`) `[Cited-Verified]`.
+- **Tararin (1991/1993; previously misdated 1954)** and **Kopytov & Medvedev (1996, §5.2)** classify groups with finitely many left orders via unique rational-rank-1 subnormal convex chains (`|LO(G)| = 2^r`) `[Cited-Verified]`.
 - **Navas (2010)**, **Clay & Rolfsen (2016)**, and **Deroin, Navas & Rivas (2016)** study the compact totally disconnected space $\mathrm{LO}(G)$ via dynamical realizations in $\mathrm{Homeo}_+(\mathbb{R})$, proving Conradianity and isolated-order criteria using topological compactness and finite generation `[Cited-Verified]`.
 - **Linnell (2011)** establishes that $|\mathrm{LO}(G)|$ is either finite ($2^r$) or uncountable for every left-orderable group `[Cited-Verified]`.
 - **Single-order median / locally-linear structures**: Existing algebraic studies of median operations on ordered groups place a median operation on the *elements of $G$* relative to a *single fixed* order or lattice order.
