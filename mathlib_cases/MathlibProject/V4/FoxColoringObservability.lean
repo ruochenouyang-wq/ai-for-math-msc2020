@@ -20,19 +20,21 @@ Native Lean 4 (`v4.37.0-rc1`) + Mathlib4 formalization covering all mandatory ch
   and exact equivalence with Mathlib's `Quandle.Dihedral p` (`Mathlib.Algebra.Quandle`).
 - `M2`: Formal `LinearEquiv` (and `foxNullity` invariance) under Reidemeister I, II, and III moves for every prime `p`,
   powered directly by the three quandle axioms (`Quandle.fix`, `Quandle.dihedralAct.inv`, `Shelf.self_distrib`).
-- `M3`: Directed Wirtinger closure `wirtClosure` and symmetric 2-of-3 closure `symClosure` on `Finset (Fin n)`,
-  odd-prime soundness via `2 ≠ 0` in `ZMod p`, restriction injectivity, and the three-tier sandwich
-  `foxNullity p D ≤ symObsNum D ≤ wirtNum D`.
+- `M3`: Directed Wirtinger closure `wirtClosure` and symmetric 2-of-3 closure `symClosure` on `Finset (Fin n)`
+  (on reduced diagrams, `symObsNum D = b_L(H_D)`, the lazy hypergraph burning number of Bonato et al. 2025,
+  TCS 1056, 115529), odd-prime soundness, restriction injectivity, and `foxNullity p D ≤ symObsNum D ≤ wirtNum D`.
 - `M4`: General non-degenerate lower bound `2 ≤ symObsNum D` for every reduced diagram (`n ≥ 2`).
 - `M5`: Strict simultaneous three-tier separation `1 < 2 < 3` on the 6-arc Borromean link for EVERY odd prime `p`.
 - `M6`: Sharp characteristic-2 inversion boundary `foxNullity 2 borromeanDiagram = 3 > 2 = symObsNum borromeanDiagram`.
-- `M7`: Strict bridge-number break on the prime 3-bridge knot `8_5` (`symObsNum = 2 < 3 = wirtNum`, `foxNullity 3 = 2`,
-  `foxNullity 7 = 2`, explicit propagation with reverse forcing `(2; 4, 1) → 2`), plus bonus witness `8_20`.
-- `M8`: General arc-identified connected-sum theorems: unconditional lower bounds, optimal-seed subadditivity / exact
-  additivity for both `symObsNum` and `wirtNum`, and exact `foxNullity` additivity for every prime `p`.
-- `M9`: Infinite linear-gap family `iterated85 k` (`7(k + 1) + 1` arcs, `8(k + 1)` crossings) for ALL `k : ℕ`, proving
-  `foxNullity 3 (iterated85 k) = k + 2`, `symObsNum (iterated85 k) = k + 2`, `wirtNum (iterated85 k) = 2 * (k + 1) + 1`,
-  and the unconditional exact unbounded linear gap `wirtNum (iterated85 k) - symObsNum (iterated85 k) = k + 1`.
+- `M7`: Strict separation below directed Wirtinger number on the 8-arc, 8-crossing diagrams `knot85Diagram` (`8_5`)
+  and `knot820Diagram` (`8_20`): `symObsNum = 2 < 3 = wirtNum`, `foxNullity 3 = 2`, `foxNullity 7 = 2`, explicit
+  propagation with reverse forcing `(2; 4, 1) → 2`.
+- `M8`: General 1-arc-identified 1-sum gluing (`connectSum`) theorems: unconditional lower bounds, optimal-seed
+  subadditivity / exact additivity for both `symObsNum` and `wirtNum`, and exact `foxNullity` additivity for every prime `p`.
+- `M9`: Infinite linear-gap 1-sum family `iterated85 k` (`7(k + 1) + 1` arcs, `8(k + 1)` crossings; arc `0` shared across
+  all `k + 1` copies, hence an abstract 1-sum hypergraph/diagram gluing rather than a planar `8m`-arc knot diagram) for
+  ALL `k : ℕ`, proving `foxNullity 3 (iterated85 k) = k + 2`, `symObsNum (iterated85 k) = k + 2`,
+  `wirtNum (iterated85 k) = 2 * (k + 1) + 1`, and `wirtNum (iterated85 k) - symObsNum (iterated85 k) = k + 1`.
 -/
 
 @[expose] public section
@@ -476,8 +478,8 @@ def reidemeister3_linearEquiv (p : ℕ) [Fact p.Prime] {n : ℕ}
         linear_combination hR2 }
 
 /-- **THEOREM 2 (`reidemeister_invariance_foxNullity`)** (`M2`):
-    `foxNullity p D` (`Module.finrank (ZMod p) (foxColoringSpace p D)`) is an exact topological
-    invariant under Reidemeister I, II, and III moves for EVERY prime `p`. -/
+    `foxNullity p D` (`Module.finrank (ZMod p) (foxColoringSpace p D)`) is invariant
+    under abstract diagrammatic Reidemeister I, II, and III moves for EVERY prime `p`. -/
 theorem reidemeister_invariance_foxNullity (p : ℕ) [Fact p.Prime] :
     (∀ {n : ℕ} {D : KnotDiagram n} {D' : KnotDiagram (n + 1)} {a : Fin n},
       IsReidemeister1 D D' a → foxNullity p D' = foxNullity p D) ∧
@@ -1134,6 +1136,117 @@ theorem reduced_diagram_sym_ge_two {n : ℕ} (hn : 2 ≤ n) (D : KnotDiagram n)
     simpa [Fintype.card_fin] using Finset.card_le_card hcl_sub
   omega
 
+/-- The crossing hypergraph `H_D` of a diagram `D`: each crossing contributes the finset
+    `{cr.over, cr.u1, cr.u2}` of its incident arcs. -/
+def crossingHypergraph {n : ℕ} (D : KnotDiagram n) : List (Finset (Fin n)) :=
+  D.crossings.map (fun cr => ({cr.over, cr.u1, cr.u2} : Finset (Fin n)))
+
+/-- On every reduced diagram `D`, every hyperedge of `crossingHypergraph D` has cardinality `3`
+    (`3`-uniform hypergraph). -/
+theorem crossingHypergraph_three_uniform {n : ℕ} (D : KnotDiagram n) (hred : IsReducedDiagram D) :
+    ∀ e ∈ crossingHypergraph D, e.card = 3 := by
+  intro e he
+  simp only [crossingHypergraph, List.mem_map] at he
+  rcases he with ⟨cr, hcr, rfl⟩
+  rcases hred cr hcr with ⟨h1, h2, h3⟩
+  rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
+  · simp [h3]
+  · simp [h1, h2]
+
+/-- One synchronous step of lazy hypergraph burning (Bonato et al. 2025): burn any vertex `v`
+    belonging to a hyperedge `e ∈ H` whose remaining vertices `e \ {v}` are already in `S`. -/
+def lazyBurnStep {n : ℕ} (H : List (Finset (Fin n))) (S : Finset (Fin n)) : Finset (Fin n) :=
+  S ∪ Finset.univ.filter (fun v => ∃ e ∈ H, v ∈ e ∧ e \ {v} ⊆ S)
+
+/-- `n`-step lazy hypergraph burning closure on `Fin n`. -/
+def lazyBurnClosure {n : ℕ} (H : List (Finset (Fin n))) (S : Finset (Fin n)) : Finset (Fin n) :=
+  (lazyBurnStep H)^[n] S
+
+theorem subset_lazyBurnStep {n : ℕ} (H : List (Finset (Fin n))) (S : Finset (Fin n)) :
+    S ⊆ lazyBurnStep H S := Finset.subset_union_left
+
+theorem exists_lazyBurn_seed {n : ℕ} (H : List (Finset (Fin n))) :
+    ∃ k : ℕ, ∃ S : Finset (Fin n), S.card = k ∧ lazyBurnClosure H S = Finset.univ := by
+  refine ⟨n, Finset.univ, by simp, ?_⟩
+  have hiter : ∀ t : ℕ, (lazyBurnStep H)^[t] Finset.univ = Finset.univ := by
+    intro t
+    induction t with
+    | zero => rfl
+    | succ t ih =>
+      rw [Function.iterate_succ_apply', ih]
+      exact Finset.eq_univ_of_forall (fun x => subset_lazyBurnStep H Finset.univ (Finset.mem_univ x))
+  exact hiter n
+
+/-- Lazy hypergraph burning number `b_L(H)` (Bonato et al. 2025): minimum seed size whose
+    lazy hypergraph burning closure covers all vertices `Fin n`. -/
+noncomputable def lazyBurnNum {n : ℕ} (H : List (Finset (Fin n))) : ℕ :=
+  open Classical in Nat.find (exists_lazyBurn_seed H)
+
+/-- On every reduced diagram `D`, one step of `symStep D` coincides identically with one step
+    of `lazyBurnStep (crossingHypergraph D)`. -/
+theorem symStep_eq_lazyBurnStep_of_reduced {n : ℕ} (D : KnotDiagram n) (hred : IsReducedDiagram D)
+    (S : Finset (Fin n)) :
+    symStep D S = lazyBurnStep (crossingHypergraph D) S := by
+  ext x
+  rw [mem_symStep]
+  simp only [lazyBurnStep, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
+    crossingHypergraph, List.mem_map]
+  constructor
+  · rintro (hx | ⟨cr, hcr, ⟨ho, hu1, rfl⟩ | ⟨ho, hu2, rfl⟩ | ⟨hu1, hu2, rfl⟩⟩)
+    · exact Or.inl hx
+    · refine Or.inr ⟨{cr.over, cr.u1, cr.u2}, ⟨cr, hcr, rfl⟩, by simp, ?_⟩
+      intro y hy
+      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at hy
+      rcases hy with ⟨rfl | rfl | rfl, hne⟩
+      · exact ho
+      · exact hu1
+      · exact absurd rfl hne
+    · refine Or.inr ⟨{cr.over, cr.u1, cr.u2}, ⟨cr, hcr, rfl⟩, by simp, ?_⟩
+      intro y hy
+      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at hy
+      rcases hy with ⟨rfl | rfl | rfl, hne⟩
+      · exact ho
+      · exact absurd rfl hne
+      · exact hu2
+    · refine Or.inr ⟨{cr.over, cr.u1, cr.u2}, ⟨cr, hcr, rfl⟩, by simp, ?_⟩
+      intro y hy
+      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton] at hy
+      rcases hy with ⟨rfl | rfl | rfl, hne⟩
+      · exact absurd rfl hne
+      · exact hu1
+      · exact hu2
+  · rintro (hx | ⟨e, ⟨cr, hcr, rfl⟩, hxe, hsub⟩)
+    · exact Or.inl hx
+    · rcases hred cr hcr with ⟨h1, h2, h3⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hxe
+      rcases hxe with rfl | rfl | rfl
+      · refine Or.inr ⟨cr, hcr, Or.inr (Or.inr ⟨?_, ?_, rfl⟩)⟩
+        · exact hsub (by simp [h1.symm])
+        · exact hsub (by simp [h2.symm])
+      · refine Or.inr ⟨cr, hcr, Or.inr (Or.inl ⟨?_, ?_, rfl⟩)⟩
+        · exact hsub (by simp [h1])
+        · exact hsub (by simp [h3.symm])
+      · refine Or.inr ⟨cr, hcr, Or.inl ⟨?_, ?_, rfl⟩⟩
+        · exact hsub (by simp [h2])
+        · exact hsub (by simp [h3])
+
+/-- **Lazy Hypergraph Burning Bridge (`symObsNum_eq_lazyBurnNum_of_reduced`)**:
+    For every reduced diagram `D`, `symObsNum D = lazyBurnNum (crossingHypergraph D)` identically. -/
+theorem symObsNum_eq_lazyBurnNum_of_reduced {n : ℕ} (D : KnotDiagram n) (hred : IsReducedDiagram D) :
+    symObsNum D = lazyBurnNum (crossingHypergraph D) := by
+  have hcl : ∀ S : Finset (Fin n), symClosure D S = lazyBurnClosure (crossingHypergraph D) S := by
+    intro S
+    unfold symClosure lazyBurnClosure
+    have hfn : symStep D = lazyBurnStep (crossingHypergraph D) :=
+      funext (symStep_eq_lazyBurnStep_of_reduced D hred)
+    rw [hfn]
+  unfold symObsNum lazyBurnNum
+  classical
+  congr 1
+  funext k
+  exact propext ⟨fun ⟨S, hc, h⟩ => ⟨S, hc, by rwa [← hcl S]⟩,
+                 fun ⟨S, hc, h⟩ => ⟨S, hc, by rwa [hcl S]⟩⟩
+
 /-! ============================================================================
     SECTION 4: STRICT THREE-TIER SEPARATION (`1 < 2 < 3`) & CHAR-2 INVERSION ON
                THE 6-ARC BORROMEAN LINK (`M5` & `M6`)
@@ -1309,8 +1422,8 @@ theorem borromean_char2_inversion :
   exact ⟨hnull, by rw [hnull, borromean_strict_three_tier_separation.2.1]; decide⟩
 
 /-! ============================================================================
-    SECTION 5: STRICT BRIDGE-NUMBER BREAK ON PRIME 3-BRIDGE KNOT `8_5`
-               (AND BONUS WITNESS `8_20`, `M7`)
+    SECTION 5: STRICT SEPARATION BELOW DIRECTED WIRTINGER NUMBER ON `knot85Diagram`
+               (AND BONUS WITNESS `knot820Diagram`, `M7`)
     ============================================================================ -/
 
 /-- `7` is prime (used for `ZMod 7` Fox colorings of `8_5`). -/
@@ -1397,15 +1510,17 @@ theorem knot85_wirt_seed_012 :
   rw [hw1, hw2]
 
 /-- **THEOREM 7 (`knot_8_5_strict_below_bridge`)** (`M7`):
-    On the prime 3-bridge knot `8_5` (`knot85Diagram`):
+    On the 8-arc, 8-crossing diagram `knot85Diagram` (combinatorial 3-braid diagram representing `8_5`):
       1. Exact parallel symmetric propagation trajectory from `{0, 1}`:
          `{0, 1} → {0, 1, 3} → {0, 1, 3, 4} → {0, 1, 2, 3, 4, 5}` (reverse-forcing over-arc `2`
          from under-arcs `{4, 1}` at crossing `⟨2, 4, 1⟩`) `→ Finset.univ`, proving
          `symObsNum knot85Diagram = 2`;
       2. No 2-element seed closes under `wirtClosure` while `{0, 1, 2}` closes, proving
-         `wirtNum knot85Diagram = 3` (strict break `symObsNum < wirtNum = br(8_5)`);
+         `wirtNum knot85Diagram = 3` (strict separation `symObsNum = 2 < 3 = wirtNum`);
       3. `foxNullity 3 knot85Diagram = 2` and `foxNullity 7 knot85Diagram = 2`;
-      4. Bonus witness `8_20` also achieves `symObsNum knot820Diagram = 2 < 3 = wirtNum knot820Diagram`. -/
+      4. Bonus witness `knot820Diagram` also achieves `symObsNum knot820Diagram = 2 < 3 = wirtNum knot820Diagram`.
+    (Note: the identifier name `knot_8_5_strict_below_bridge` is retained for backwards compatibility;
+    3D topological bridge number is not formalized in Lean.) -/
 theorem knot_8_5_strict_below_bridge :
     (symStep knot85Diagram {0, 1} = {0, 1, 3} ∧
      symStep knot85Diagram {0, 1, 3} = {0, 1, 3, 4} ∧
@@ -1476,8 +1591,8 @@ theorem knot_8_5_strict_below_bridge :
   exact ⟨htraj, hsym85, hwirt85, hnull3, hnull7, hsym820, hwirt820⟩
 
 /-! ============================================================================
-    SECTION 6: GENERAL CONNECTED-SUM SUBADDITIVITY, EXACT ADDITIVITY &
-               INFINITE LINEAR-GAP FAMILY `8_5^{\# k}` (`M8` & `M9`)
+    SECTION 6: GENERAL 1-ARC-IDENTIFIED 1-SUM GLUING (`connectSum`) BOUNDS,
+               EXACT ADDITIVITY & INFINITE LINEAR-GAP FAMILY `iterated85` (`M8` & `M9`)
     ============================================================================ -/
 
 /-- Left embedding `Fin (n₁ + 1) → Fin (n₁ + n₂ + 1)` preserving the gluing arc `0`. -/
@@ -1519,7 +1634,10 @@ theorem glueLeft_eq_glueRight_iff {n₁ n₂ : ℕ} (i : Fin (n₁ + 1)) (j : Fi
       have := i.isLt; omega
   · rintro ⟨rfl, rfl⟩; simp [glueLeft_zero, glueRight_zero]
 
-/-- Arc-identified connected sum `D₁ # D₂` along arc `0`: `n₁ + n₂ + 1` arcs and `|C₁| + |C₂|` crossings. -/
+/-- 1-arc-identified 1-sum gluing `connectSum D₁ D₂` identifying arc `0` of `D₁` and `D₂`:
+    `n₁ + n₂ + 1` arcs and `|C₁| + |C₂|` crossings. (This is an abstract hypergraph/diagram
+    1-sum gluing along a shared arc `0`, distinct from a planar knot-diagram connected sum
+    which splices two arcs and preserves arc under-degree 2.) -/
 def connectSum {n₁ n₂ : ℕ} (D₁ : KnotDiagram (n₁ + 1)) (D₂ : KnotDiagram (n₂ + 1)) :
     KnotDiagram (n₁ + n₂ + 1) where
   crossings :=
@@ -1886,63 +2004,63 @@ theorem connectSum_foxNullity (p : ℕ) [Fact p.Prime] {n₁ n₂ : ℕ}
       simp only [glueRight, hj, ↓reduceDIte, bwdFn, hge]
       have hsub : (⟨n₁ + j.val - n₁, by omega⟩ : Fin (n₂ + 1)) = j := Fin.ext (by change n₁ + j.val - n₁ = j.val; omega)
       rw [hsub]
-  let e : foxColoringSpace p (connectSum D₁ D₂) ≃ₗ[ZMod p]
-      (foxColoringSpace p D₁ × LinearMap.ker eval0) :=
-    { toFun := fun c =>
-        (⟨fun i => c.1 (glueLeft i), fun cr hcr =>
-            c.2 (cr.map glueLeft) (List.mem_append_left _ (List.mem_map_of_mem hcr))⟩,
-         ⟨⟨fun j => c.1 (glueRight j) - c.1 0, fun cr hcr => by
-            have h := c.2 (cr.map glueRight) (List.mem_append_right _ (List.mem_map_of_mem hcr))
-            dsimp only [Crossing.map] at h
-            change (2 : ZMod p) * (c.1 (glueRight cr.over) - c.1 0) =
-              (c.1 (glueRight cr.u1) - c.1 0) + (c.1 (glueRight cr.u2) - c.1 0)
-            linear_combination h⟩,
-          by change c.1 (glueRight 0) - c.1 0 = 0; rw [glueRight_zero, sub_self]⟩)
-      map_add' := fun c₁ c₂ => by
-        apply Prod.ext
-        · ext i; rfl
-        · apply Subtype.ext; ext j
-          change (c₁.1 (glueRight j) + c₂.1 (glueRight j)) - (c₁.1 0 + c₂.1 0) =
-            (c₁.1 (glueRight j) - c₁.1 0) + (c₂.1 (glueRight j) - c₂.1 0)
-          ring
-      map_smul' := fun r c => by
-        apply Prod.ext
-        · ext i; rfl
-        · apply Subtype.ext; ext j
-          change r * c.1 (glueRight j) - r * c.1 0 = r * (c.1 (glueRight j) - c.1 0)
-          ring
-      invFun := fun ⟨c₁, c₂⟩ => ⟨bwdFn c₁.1 c₂.1.1, by
+  let projL : foxColoringSpace p (connectSum D₁ D₂) →ₗ[ZMod p] foxColoringSpace p D₁ := {
+    toFun := fun c => ⟨fun i => c.1 (glueLeft i), fun cr hcr =>
+      c.2 (cr.map glueLeft) (List.mem_append_left _ (List.mem_map_of_mem hcr))⟩
+    map_add' := fun _ _ => rfl
+    map_smul' := fun _ _ => rfl
+  }
+  have hprojL_surj : LinearMap.range projL = ⊤ := by
+    rw [eq_top_iff]; intro c₁ _
+    refine ⟨⟨bwdFn c₁.1 (fun _ => 0), ?_⟩, ?_⟩
+    · intro cr hcr
+      simp only [connectSum, List.mem_append, List.mem_map] at hcr
+      rcases hcr with ⟨cr₁, hcr₁, rfl⟩ | ⟨cr₂, hcr₂, rfl⟩
+      · simp only [Crossing.map, hbwd_L]; exact c₁.2 cr₁ hcr₁
+      · simp only [Crossing.map, hbwd_R c₁.1 (fun _ => 0) rfl]; ring
+    · ext i; exact hbwd_L c₁.1 (fun _ => 0) i
+  let eker : LinearMap.ker projL ≃ₗ[ZMod p] LinearMap.ker eval0 := {
+    toFun := fun c =>
+      ⟨⟨fun j => c.1.1 (glueRight j), fun cr hcr =>
+          c.1.2 (cr.map glueRight) (List.mem_append_right _ (List.mem_map_of_mem hcr))⟩,
+       by
+         change c.1.1 (glueRight 0) = 0
+         rw [glueRight_zero, ← glueLeft_zero]
+         exact congrFun (congrArg Subtype.val c.2) 0⟩
+    map_add' := fun _ _ => rfl
+    map_smul' := fun _ _ => rfl
+    invFun := fun c₂ =>
+      ⟨⟨bwdFn (fun _ => 0) c₂.1.1, by
         intro cr hcr
         simp only [connectSum, List.mem_append, List.mem_map] at hcr
-        rcases hcr with ⟨cr₁, hcr₁, rfl⟩ | ⟨cr₂, hcr₂, rfl⟩
-        · simp only [Crossing.map, hbwd_L]
-          exact c₁.2 cr₁ hcr₁
-        · simp only [Crossing.map, hbwd_R c₁.1 c₂.1.1 c₂.2]
-          have h2 := c₂.1.2 cr₂ hcr₂
-          linear_combination h2⟩
-      left_inv := fun c => by
-        ext x
-        by_cases hx : x.val < n₁ + 1
-        · change bwdFn (fun i => c.1 (glueLeft i)) (fun j => c.1 (glueRight j) - c.1 0) x = c.1 x
-          simp only [bwdFn, hx, ↓reduceDIte]
-          have hgl : glueLeft (n₂ := n₂) ⟨x.val, hx⟩ = x := Fin.ext rfl
-          rw [hgl]
-        · change bwdFn (fun i => c.1 (glueLeft i)) (fun j => c.1 (glueRight j) - c.1 0) x = c.1 x
-          simp only [bwdFn, hx, ↓reduceDIte]
-          have hgr : glueRight (n₁ := n₁) ⟨x.val - n₁, by omega⟩ = x := by
-            apply Fin.ext
-            have hne : x.val - n₁ ≠ 0 := by omega
-            simp only [glueRight, hne, ↓reduceDIte]; omega
-          rw [hgr, glueLeft_zero]; ring
-      right_inv := fun ⟨c₁, c₂⟩ => by
-        apply Prod.ext
-        · ext i; exact hbwd_L c₁.1 c₂.1.1 i
-        · apply Subtype.ext; ext j
-          change bwdFn c₁.1 c₂.1.1 (glueRight j) - bwdFn c₁.1 c₂.1.1 0 = c₂.1.1 j
-          rw [hbwd_R c₁.1 c₂.1.1 c₂.2 j, ← glueLeft_zero, hbwd_L c₁.1 c₂.1.1 0]
-          ring }
-  have hfin := e.finrank_eq
-  rw [Module.finrank_prod] at hfin
+        rcases hcr with ⟨cr₁, _, rfl⟩ | ⟨cr₂, hcr₂, rfl⟩
+        · simp only [Crossing.map, hbwd_L]; ring
+        · simp only [Crossing.map, hbwd_R (fun _ => 0) c₂.1.1 c₂.2, add_zero]
+          exact c₂.1.2 cr₂ hcr₂⟩,
+       by ext i; exact hbwd_L (fun _ => 0) c₂.1.1 i⟩
+    left_inv := fun c => by
+      apply Subtype.ext; ext x
+      by_cases hx : x.val < n₁ + 1
+      · change bwdFn (fun _ => 0) (fun j => c.1.1 (glueRight j)) x = c.1.1 x
+        simp only [bwdFn, hx, ↓reduceDIte]
+        have hgl : glueLeft (n₂ := n₂) ⟨x.val, hx⟩ = x := Fin.ext rfl
+        have h0 : c.1.1 (glueLeft (n₂ := n₂) ⟨x.val, hx⟩) = 0 :=
+          congrFun (congrArg Subtype.val c.2) ⟨x.val, hx⟩
+        rw [← hgl, h0]
+      · change bwdFn (fun _ => 0) (fun j => c.1.1 (glueRight j)) x = c.1.1 x
+        simp only [bwdFn, hx, ↓reduceDIte, add_zero]
+        have hgr : glueRight (n₁ := n₁) ⟨x.val - n₁, by omega⟩ = x := by
+          apply Fin.ext
+          have hne : x.val - n₁ ≠ 0 := by omega
+          simp only [glueRight, hne, ↓reduceDIte]; omega
+        rw [hgr]
+    right_inv := fun c₂ => by
+      apply Subtype.ext; ext j
+      change bwdFn (fun _ => 0) c₂.1.1 (glueRight j) = c₂.1.1 j
+      rw [hbwd_R (fun _ => 0) c₂.1.1 c₂.2 j, add_zero]
+  }
+  have hfin := LinearMap.finrank_range_add_finrank_ker projL
+  rw [hprojL_surj, finrank_top, eker.finrank_eq] at hfin
   unfold foxNullity
   omega
 
@@ -2196,17 +2314,33 @@ theorem connected_sum_observability_bounds {n₁ n₂ : ℕ}
 def castDiagramSucc {a b : ℕ} (h : a = b) (D : KnotDiagram (a + 1)) : KnotDiagram (b + 1) :=
   h ▸ D
 
-/-- Recursive `(k + 1)`-fold connected sum `8_5^{\# (k + 1)}` on `7 * (k + 1) + 1` arcs and
-    `8 * (k + 1)` crossings: `iterated85 0 = 8_5`, `iterated85 (k + 1) = connectSum (iterated85 k) 8_5`. -/
+/-- Recursive `(k + 1)`-fold 1-arc-identified 1-sum gluing of `knot85Diagram` on
+    `7 * (k + 1) + 1` arcs and `8 * (k + 1)` crossings: `iterated85 0 = knot85Diagram`,
+    `iterated85 (k + 1) = connectSum (iterated85 k) knot85Diagram`.
+    Note: for `k ≥ 1`, arc `0` is shared across all `k + 1` copies (under-degree `2 * (k + 1)`),
+    so this models the 1-sum crossing-hypergraph gluing rather than a planar `8(k+1)`-arc knot diagram. -/
 def iterated85 : (k : ℕ) → KnotDiagram (7 * (k + 1) + 1)
   | 0 => knot85Diagram
   | k + 1 =>
     castDiagramSucc (by omega : 7 * (k + 1) + 7 = 7 * (k + 2))
       (connectSum (iterated85 k) knot85Diagram)
 
+/-- Exact crossing count of `iterated85 k`: `8 * (k + 1)` crossings for every `k : ℕ`. -/
+theorem iterated85_crossings_length (k : ℕ) : (iterated85 k).crossings.length = 8 * (k + 1) := by
+  have hcastLen : ∀ {a b : ℕ} (h : a = b) (D : KnotDiagram (a + 1)),
+      (castDiagramSucc h D).crossings.length = D.crossings.length := by
+    intro a b h D; subst h; rfl
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    rw [iterated85, hcastLen]
+    simp only [connectSum, List.length_append, List.length_map, ih]
+    have h8 : knot85Diagram.crossings.length = 8 := by decide
+    omega
+
 /-- **THEOREM 9 (`iterated_8_5_exact_linear_gap`)** (`M9`):
-    For EVERY `m ≥ 1` (writing `m = k + 1`, so `iterated85 k` is the `m`-fold connected sum `8_5^{\# m}`
-    with `7m + 1` arcs and `8m` crossings):
+    For EVERY `m ≥ 1` (writing `m = k + 1`, so `iterated85 k` is the `m`-fold 1-arc-identified
+    1-sum gluing of `knot85Diagram` with `7m + 1` arcs and `8m` crossings):
       1. `foxNullity 3 (iterated85 k) = m + 1` (exact `ZMod 3` global observability);
       2. `symObsNum (iterated85 k) = m + 1` (exact symmetric 2-of-3 observability);
       3. `wirtNum (iterated85 k) = 2 * m + 1` (exact directed Wirtinger number);

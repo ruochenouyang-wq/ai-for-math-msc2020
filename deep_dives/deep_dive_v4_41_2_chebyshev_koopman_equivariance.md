@@ -1,4 +1,4 @@
-# Deep Dive (`P4-08 / 41-2`): Chebyshev Koopman Equivariance and the Dynamical $0$-$1$ Best-Approximation Phase Transition for Iterated Interval Polynomials
+# Deep Dive (`P4-08 / 41-2`): Chebyshev Koopman Equivariance and Iterated Polynomial Best-Approximation Corollaries
 
 > [!WARNING]
 > **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `41-2` (`41A10/41A50 → 37E05/47B33`)**
@@ -10,30 +10,22 @@
 - **Lean 4 Module**: `MathlibEven/V4/ChebyshevKoopmanEquivariance.lean` (`1,688` LOC, `module` + `public import` + `@[expose] public section`)
 - **Axiom Audit Script**: `VerifyV4_41_2.lean` (`80 / 80` public declarations audited: `71` public theorems/lemmas + `9` public definitions/instances; strictly $\subseteq$ `{propext, Classical.choice, Quot.sound}`)
 - **Toolchain**: `leanprover/lean4:v4.37.0-rc1` + Mathlib4 `v4.37.0-rc1`
-- **Build Status**: `lake build MathlibEven` — `7,479` jobs, `0` errors, `0` warnings, `0` `maxHeartbeats` overrides, `0` dead definitions
+- **Tier**: Tier 3 (Locked Conditional — Remediation Pending) (see v5.1 Audit Notice above)
 
 ---
 
-## Executive Summary
+## Executive Summary & Closest-Known-Theorem Disclosure
 
-Classical polynomial approximation theory studies how well a continuous function $f \in C([-1, 1])$ can be approximated by polynomials of degree at most $n$, quantified by the uniform error $E_n(f)$ and the weighted $L^p$ error $E_n^{(p)}(f)$. One-dimensional polynomial dynamics studies the iteration $Q^{[k]} = Q \circ \cdots \circ Q$ of an interval self-map $Q : [-1, 1] \to [-1, 1]$ and its associated Koopman composition operator $(C_Q f)(x) = f(Q(x))$.
+Classical polynomial approximation theory studies how well a continuous function $f \in C([-1, 1])$ can be approximated by polynomials of degree at most $n$, quantified by the uniform error $E_n(f)$ and the weighted $L^p$ error $E_n^{(p)}(f)$ (Cheney 1966; Rivlin 1990).
 
-This module establishes an exact operator-theoretic and dynamical bridge between these two domains in Lean 4 / Mathlib4:
+This module provides a Mathlib4-native formalization (v5.1 audit status: Tier 3 (Locked Conditional — Remediation Pending)) of two families of elementary identities connecting polynomial best approximation to interval composition:
 
-1. **Exact $L^\infty$ and $L^p(\mu_{\mathrm{Cheb}})$ Koopman Plateau Theorem**: For every degree $m \ge 1$, every $n \in \mathbb{N}$, every remainder $0 \le r < m$, and every continuous $f : [-1, 1] \to \mathbb{R}$, the Chebyshev Koopman operator $C_{T_m}(f) = f \circ T_m$ preserves best-approximation errors identically across every entire block of $m$ consecutive degrees:
+1. **Cyclic-Shift Symmetry-Averaging Generalization (`M2`–`M4`, universal)**: For every $m \ge 1$, $n \in \mathbb{N}$, $0 \le r < m$, and continuous $f : [-1, 1] \to \mathbb{R}$,
    $$E_{mn + r}(f \circ T_m) = E_n(f), \qquad E_{mn + r}^{(p)}(f \circ T_m) = E_n^{(p)}(f) \quad (1 \le p < \infty),$$
-   where $\mu_{\mathrm{Cheb}}$ is the genuine pushforward Chebyshev equilibrium probability measure on $[-1, 1]$ and $E_n^{(p)}$ is built natively on Mathlib's `MeasureTheory.eLpNorm`. Moreover, $p \in \mathcal{P}_n$ is a best uniform approximant to $f$ if and only if $p \circ T_m$ is a best uniform approximant to $f \circ T_m$ in $\mathcal{P}_{mn + r}$.
-2. **Exact Non-Autonomous and Iterated Dynamical Factorization Law**: For any nonempty finite sequence of real polynomials $Q_0, \dots, Q_{k-1}$ of degrees $m_i \ge 1$, the top-degree uniform best-approximation error of their composition factorizes algebraically with zero asymptotic loss:
-   $$E_{\prod_i m_i - 1}(Q_{k-1} \circ \cdots \circ Q_0) = \prod_{i=0}^{k-1} \bigl(E_{m_i - 1}(Q_i)\bigr)^{\prod_{j > i} m_j}.$$
-   For autonomous iteration $Q^{[k]}$ of a degree-$m \ge 2$ polynomial and any polynomial observable $P$ of degree $d \ge 1$,
-   $$E_{d m^k - 1}(P \circ Q^{[k]}) = E_{d - 1}(P) \cdot \bigl(E_{m - 1}(Q)\bigr)^{d(m^k - 1)/(m - 1)}.$$
-3. **Chebyshev Dynamical $0$-$1$ Rigidity Dichotomy**: For every degree-$m \ge 2$ polynomial self-map $Q : [-1, 1] \to [-1, 1]$, we prove $E_{m - 1}(Q) \le 1$ and establish the four-way equivalence (`List.TFAE`):
-   $$Q \in \{T_m, -T_m\} \iff \bigl(\forall f \in C([-1, 1]),\; \forall n,\; \forall r < m,\; E_{mn + r}(f \circ Q) = E_n(f)\bigr) \iff E_{m - 1}(Q) = 1 \iff \neg\bigl(E_{m^k - 1}(Q^{[k]}) \to 0\bigr).$$
-   Outside the two signed Chebyshev maps $\pm T_m$, we prove $E_{m - 1}(Q) < 1$, the exact law $E_{m^k - 1}(Q^{[k]}) = E_{m - 1}(Q)^{(m^k - 1)/(m - 1)}$, and doubly-exponential collapse $E_{m^k - 1}(Q^{[k]}) \to 0$ (which combines with the exact iterated observable identity `bestApprox_iterated_poly_exact` to control every polynomial observable $P \circ Q^{[k]}$).
-4. **Sharp Parametric and Surjective Separation Witnesses**:
-   - In the quadratic logistic family $L_\mu(x) = 1 - \mu x^2$ ($0 < \mu \le 2$), $E_{2^k - 1}(L_\mu^{[k]}) = (\mu / 2)^{2^k - 1}$, yielding an exact $0$-$1$ phase transition at the Ulam–von Neumann chaotic endpoint $\mu = 2$ (where $L_2 = -T_2$).
-   - The surjective cubic self-map $Q(x) = x^3$ satisfies $Q([-1, 1]) = [-1, 1]$ yet collapses at rate $(1/4)^{(3^k - 1)/2} \to 0$, proving that surjectivity alone does not protect against doubly-exponential collapse (in contrast to $T_3$, which holds constant at $1$).
-   - The non-autonomous composition $Q_2 \circ Q_1$ of $Q_1(x) = 1 - \frac{3}{2} x^2$ and $Q_2(x) = x^3$ achieves the exact rational top-degree error $E_5(Q_2 \circ Q_1) = 27 / 256$.
+   where $\mu_{\mathrm{Cheb}}$ is the pushforward Chebyshev probability measure on $[-1, 1]$ and $E_n^{(p)}$ is built natively on Mathlib4's `MeasureTheory.eLpNorm` (`chebyshev_koopman_plateau_Linf`, `chebyshev_koopman_plateau_Lp`). Mathematically, this is a **5-line cyclic-shift symmetry-averaging generalization** ($\theta \mapsto \theta + 2\pi k/m$) of the classical textbook $m = 2$ even-function best-approximation theorem (Cheney 1966; Rivlin 1990).
+2. **Leading-Coefficient Composition Corollaries (`M5`–`M8`)**: Combining Chebyshev's classical top-degree formula $E_{d-1}(P) = |\mathrm{lc}(P)| / 2^{d-1}$ (Rivlin 1990; formalized in `bestApprox_top_eq_leadingCoeff`) with the elementary identity $\mathrm{lc}(P \circ Q) = \mathrm{lc}(P)\mathrm{lc}(Q)^d$ yields—in **2–4 algebraic lines**—the non-autonomous and iterated factorization identities (for $k \ge 1$, $m_i \ge 1$, $d = \deg P \ge 1$, and $m = \deg Q \ge 2$):
+   $$E_{\prod_i m_i - 1}(Q_{k-1} \circ \cdots \circ Q_0) = \prod_{i=0}^{k-1} \bigl(E_{m_i - 1}(Q_i)\bigr)^{\prod_{j > i} m_j}, \qquad E_{d m^k - 1}(P \circ Q^{[k]}) = E_{d - 1}(P) \cdot \bigl(E_{m - 1}(Q)\bigr)^{d(m^k - 1)/(m - 1)},$$
+   the four-way `List.TFAE` equivalence characterizing $Q = \pm T_m$ (`M7`, `chebyshev_dynamical_zero_one_dichotomy`), and concrete specializations on the logistic family $L_\mu(x) = 1 - \mu x^2$ (`M8`, `logistic_zero_one_transition`, $0 < \mu \le 2$), the cubic $x^3$ (`cubic_surjective_collapse`), and $E_5(x^3 \circ (1 - \frac{3}{2} x^2)) = 27 / 256$ (`nonautonomous_logistic_cubic_witness`).
 
 ---
 
@@ -47,24 +39,24 @@ In one direction, there is a completely general upper bound: if $p$ approximates
 
 In the reverse direction, something remarkable happens precisely for the Chebyshev polynomials $T_m(\cos \theta) = \cos(m \theta)$. Because $\theta \mapsto \theta + 2\pi k / m$ acts transitively on the $m$ preimages of $T_m(\cos \theta)$, averaging any degree-$(mn + r)$ polynomial $q$ ($0 \le r < m$) over this cyclic fiber projects $q$ onto an exact composition $p \circ T_m$ with $\deg(p) \le n$. By the triangle inequality (for $L^\infty$) or discrete Jensen's inequality combined with translation invariance of Haar measure on $\mathbb{R} / 2\pi \mathbb{Z}$ (for $L^p(\mu_{\mathrm{Cheb}})$), this projection is a contraction! Consequently, the intermediate degrees $mn, mn + 1, \dots, mn + m - 1$ buy **zero** improvement in approximation error — creating an exact flat plateau of length $m$.
 
-Now flip the perspective to the polynomial self-map $Q$ itself. Under $k$-fold iteration $Q^{[k]}$, its degree grows exponentially to $m^k$, while its leading coefficient obeys $\mathrm{lc}(Q^{[k]}) = \mathrm{lc}(Q)^{(m^k - 1)/(m - 1)}$. Since Chebyshev's classical extremal theorem pins down the exact top-degree error $E_{d - 1}(P) = |\mathrm{lc}(P)| / 2^{d - 1}$, the ratio $|\mathrm{lc}(Q)| / 2^{m - 1} = E_{m - 1}(Q)$ becomes an exact multiplicative cocycle under composition. Every polynomial self-map of $[-1, 1]$ satisfies $E_{m - 1}(Q) \le 1$, with equality **if and only if** $Q = \pm T_m$. Thus iterating $Q$ amplifies even the tiniest sub-Chebyshev leading-coefficient defect into a doubly-exponential collapse to $0$, leaving $\pm T_m$ as the unique persistent rigid points at error level $1$.
+Now flip the perspective to a polynomial self-map $Q$ of degree $m \ge 2$ itself. Intuitively, under $k$-fold iteration $Q^{[k]}$ ($k \ge 1$), its degree grows exponentially to $m^k$ while its leading coefficient obeys $\mathrm{lc}(Q^{[k]}) = \mathrm{lc}(Q)^{(m^k - 1)/(m - 1)}$ (leading to `bestApprox_iterated_self_exact`). Since Chebyshev's classical extremal theorem pins down the exact top-degree error $E_{d - 1}(P) = |\mathrm{lc}(P)| / 2^{d - 1}$, the ratio $|\mathrm{lc}(Q)| / 2^{m - 1} = E_{m - 1}(Q)$ becomes an exact multiplicative cocycle under composition. Every polynomial self-map of $[-1, 1]$ satisfies $E_{m - 1}(Q) \le 1$, with equality **if and only if** $Q = \pm T_m$. Thus iterating $Q$ amplifies even the tiniest sub-Chebyshev leading-coefficient defect into a doubly-exponential collapse to $0$, leaving $\pm T_m$ as the unique persistent rigid points at error level $1$.
 
 ### Beginner Glossary & Mathlib4 Entry Points
 
 | Concept | Mathematical Definition | Lean 4 / Mathlib4 Entry Point |
 | :--- | :--- | :--- |
-| Chebyshev polynomial $T_m$ | Unique polynomial with $T_m(\cos \theta) = \cos(m \theta)$ | `Polynomial.Chebyshev.T`, `T_real_cos`, `T_mul`, `natDegree_T`, `leadingCoeff_T` |
+| Chebyshev polynomial $T_m$ | Polynomial satisfying $T_m(\cos \theta) = \cos(m \theta)$ | `Polynomial.Chebyshev.T`, `T_real_cos`, `T_mul`, `natDegree_T`, `leadingCoeff_T` |
 | Chebyshev extremal bound | $\deg P \le d$ and $\|P\| \le 1$ on $[-1,1] \implies [x^d]P \le 2^{d-1}$, equality iff $P = T_d$ | `Polynomial.Chebyshev.coeff_le_of_forall_abs_le_one`, `coeff_eq_iff_of_forall_abs_le_one` |
 | Uniform norm on $[-1, 1]$ | $\|f\|_\infty = \sup_{x \in [-1, 1]} |f(x)|$ | `supNormIcc` (`sSup ((fun x => |f x|) '' Set.Icc (-1) 1)`) |
 | Best uniform approximation error | $E_n(f) = \inf_{\deg p \le n} \|f - p\|_\infty$ | `bestApprox` (`sInf {c \| ∃ p, p.natDegree ≤ n ∧ c = supNormIcc (f - p)}`) |
-| Chebyshev equilibrium measure $\mu_{\mathrm{Cheb}}$ | Pushforward of $\frac{1}{\pi} d\theta|_{[0,\pi]}$ along $\cos$; equals $\frac{1}{\pi}\nu_T$ | `muCheb`, `isProbabilityMeasure_muCheb`, `Polynomial.Chebyshev.measureT`, `integral_measureT_eq_integral_cos` |
+| Chebyshev equilibrium measure $\mu_{\mathrm{Cheb}}$ | Pushforward of $\frac{1}{\pi} d\theta|_{[0,\pi]}$ along $\cos$; Bochner integral equals $\frac{1}{\pi}\int g\,d\nu_T$ on continuous $g$ | `muCheb`, `isProbabilityMeasure_muCheb`, `Polynomial.Chebyshev.measureT`, `integral_muCheb_eq_inv_pi_mul_measureT` |
 | Weighted $L^p(\mu_{\mathrm{Cheb}})$ norm | $\|g\|_{L^p(\mu_{\mathrm{Cheb}})} = \bigl(\int |g|^p \, d\mu_{\mathrm{Cheb}}\bigr)^{1/p}$ | `lpNormCheb` built directly via `MeasureTheory.eLpNorm g (ENNReal.ofReal p) muCheb` |
 | Best $L^p(\mu_{\mathrm{Cheb}})$ approximation error | $E_n^{(p)}(f) = \inf_{\deg p \le n} \|f - p\|_{L^p(\mu_{\mathrm{Cheb}})}$ | `bestApproxLp` |
 | Polynomial iteration | $Q^{[0]} = X$, $Q^{[k+1]} = Q \circ Q^{[k]}$ | `polyIter` (`polyIter_T : polyIter (T ℝ m) k = T ℝ (m ^ k)`) |
 | Non-autonomous composition | $Q_{k-1} \circ \cdots \circ Q_0$ for a list `[Q_0, ..., Q_{k-1}]` | `nonautonomousComp` |
 | Logistic interval family | $L_\mu(x) = 1 - \mu x^2$ on $[-1, 1]$ for $0 < \mu \le 2$ | `logisticPoly` (`logisticPoly_two_eq_neg_T2 : logisticPoly 2 = -T ℝ 2`) |
 | 4-way logical equivalence | Equivalence of a list of propositions | `List.TFAE` |
-| Doubly-exponential convergence | $\lim_{k \to \infty} E_{m^k - 1}(Q^{[k]}) = 0$ | `Filter.Tendsto ... Filter.atTop (nhds 0)` |
+| Asymptotic convergence to $0$ | $\lim_{k \to \infty} E_{m^k - 1}(Q^{[k]}) = 0$ (exact doubly-exponential rate given by `nonChebyshev_doubly_exponential_collapse`) | `Filter.Tendsto ... Filter.atTop (nhds 0)` |
 
 ---
 
@@ -93,8 +85,8 @@ flowchart TD
 
 ### Key Technical Highlights
 
-- **Exact trigonometric root-of-unity cancellation without ad-hoc Fourier libraries**: `dihedralAvg_cos` uses Euler's formula $\cos \alpha = \operatorname{Re}(e^{i\alpha})$ and `geom_sum_mul` in $\mathbb{C}$ to prove the exact orthogonal projection identity $\frac{1}{m}\sum_{k=0}^{m-1} \cos(j(\theta + 2\pi k/m)) = \mathbf{1}_{m \mid j} \cos(j\theta)$. Expanding any polynomial $q \in \mathcal{P}_{mn + r}$ in the Chebyshev basis via strong induction on degree (`chebyshev_span_poly_le`) lifts this directly to `dihedralAvg_poly_eq_comp_T`.
-- **Genuine Mathlib4 `MeasureTheory.eLpNorm` bridge**: Rather than defining a toy integral surrogate, `muCheb` is constructed as the pushforward probability measure `((ENNReal.ofReal Real.pi⁻¹) • volume.restrict (Set.Icc 0 Real.pi)).map Real.cos`, proved equal to $\pi^{-1}$ times Mathlib's `Polynomial.Chebyshev.measureT` (`integral_muCheb_eq_inv_pi_mul_measureT`), and plugged directly into `MeasureTheory.eLpNorm`. The `L^p` plateau lower bound combines `ConvexOn.map_sum_le` on $t \mapsto |t|^p$ ($p \ge 1$) with `Function.Periodic.intervalIntegral_add_eq` on $[0, 2\pi]$ (`integral_two_pi_cos_shift`).
+- **Exact trigonometric root-of-unity cancellation without ad-hoc Fourier libraries**: `dihedralAvg_cos` uses Euler's formula $\cos \alpha = \operatorname{Re}(e^{i\alpha})$ and `geom_sum_eq` in $\mathbb{C}$ to prove the exact orthogonal projection identity $\frac{1}{m}\sum_{k=0}^{m-1} \cos(j(\theta + 2\pi k/m)) = \mathbf{1}_{m \mid j} \cos(j\theta)$. Expanding any polynomial $q \in \mathcal{P}_{mn + r}$ in the Chebyshev basis via strong induction on degree (`chebyshev_span_poly_le`) lifts this directly to `dihedralAvg_poly_eq_comp_T`.
+- **Genuine Mathlib4 `MeasureTheory.eLpNorm` bridge**: Rather than defining a toy integral surrogate, `muCheb` is constructed as the pushforward probability measure `((ENNReal.ofReal Real.pi⁻¹) • volume.restrict (Set.Icc 0 Real.pi)).map Real.cos`, whose Bochner integral on continuous functions on $[-1, 1]$ is proved equal to $\pi^{-1}$ times the Bochner integral against Mathlib's `Polynomial.Chebyshev.measureT` (`integral_muCheb_eq_inv_pi_mul_measureT`), and plugged directly into `MeasureTheory.eLpNorm`. The `L^p` plateau lower bound combines `ConvexOn.map_sum_le` on $t \mapsto |t|^p$ ($p \ge 1$) with `Function.Periodic.intervalIntegral_add_eq` on $[0, 2\pi]$ (`integral_two_pi_cos_shift`).
 - **Exact cocycle algebra for top-degree errors**: Using Mathlib's `Polynomial.Chebyshev.coeff_le_of_forall_abs_le_one` and `coeff_eq_iff_of_forall_abs_le_one`, we derive both $E_{d - 1}(P) = |\mathrm{lc}(P)| / 2^{d - 1}$ and the exact uniqueness of the best approximant $q = P - (\mathrm{lc}(P)/2^{d-1}) T_d$. Combining this with `Polynomial.leadingCoeff_comp` yields the exact multiplicative exponent law `(m_2 - 1) + (m_1 - 1) m_2 = m_1 m_2 - 1`, from which the non-autonomous product formula, the autonomous geometric-series exponent $(m^k - 1)/(m - 1)$, and the 4-way `List.TFAE` rigidity dichotomy follow cleanly.
 
 ---
@@ -105,16 +97,16 @@ All line numbers below refer to `MathlibEven/V4/ChebyshevKoopmanEquivariance.lea
 
 | Checklist Item | Requirement | Lean 4 Declaration Anchor(s) | Exact Line(s) |
 | :--- | :--- | :--- | :--- |
-| **`M1`** | Self-map best-approximation monotonicity (single & iterated) | `bestApprox_comp_le`, `bestApprox_comp_iter_le` | `L310`, `L331` |
-| **`M2`** | Dihedral / cyclic trigonometric averaging projection | `dihedralAvg_cos`, `dihedralAvg_T_real_cos`, `chebyshev_span_poly_le`, `dihedralAvg_poly_eq_comp_T` | `L342`, `L418`, `L436`, `L481` |
-| **`M3`** | Chebyshev Koopman $L^\infty$ Plateau Theorem + iterated + transfer | `chebyshev_koopman_plateau_Linf`, `chebyshev_koopman_plateau_Linf_iter`, `chebyshev_bestApprox_transfer_iff` | `L551`, `L612`, `L620` |
+| **`M1`** | Self-map best-approximation monotonicity (single & iterated) | `bestApprox_comp_le`, `bestApprox_comp_iter_le` | `L309`, `L330` |
+| **`M2`** | Dihedral / cyclic trigonometric averaging projection | `dihedralAvg_cos`, `dihedralAvg_T_real_cos`, `chebyshev_span_poly_le`, `dihedralAvg_poly_eq_comp_T` | `L341`, `L417`, `L435`, `L480` |
+| **`M3`** | Chebyshev Koopman $L^\infty$ Plateau Theorem + iterated + transfer | `chebyshev_koopman_plateau_Linf`, `chebyshev_koopman_plateau_Linf_iter`, `chebyshev_bestApprox_transfer_iff` | `L550`, `L611`, `L620` |
 | **`M4`** | Genuine `MeasureTheory.eLpNorm` $L^p(\mu_{\mathrm{Cheb}})$ Plateau Theorem | `muCheb`, `isProbabilityMeasure_muCheb`, `integral_muCheb_eq_inv_pi_mul_measureT`, `integral_muCheb_comp_T`, `lpNormCheb`, `lpNormCheb_comp_T`, `bestApproxLp`, `chebyshev_koopman_plateau_Lp`, `chebyshev_koopman_plateau_Lp_iter` | `L641`, `L644`, `L682`, `L723`, `L767`, `L796`, `L807`, `L835`, `L1001` |
 | **`M5`** | Exact top-error leading-coefficient formula & uniqueness | `bestApprox_top_eq_leadingCoeff`, `bestApprox_top_eq_leadingCoeff_zpow`, `bestApprox_top_unique` | `L1025`, `L1101`, `L1111` |
 | **`M6`** | Exact non-autonomous & iterated dynamical factorization | `bestApprox_top_comp`, `nonautonomousComp`, `bestApprox_nonautonomous_comp`, `bestApprox_nonautonomous_comp_fin`, `bestApprox_iterated_self_exact`, `bestApprox_iterated_poly_exact` | `L1184`, `L1207`, `L1214`, `L1257`, `L1351`, `L1376` |
 | **`M7`** | Chebyshev Dynamical $0$-$1$ Rigidity Dichotomy (4-way `List.TFAE` + collapse) | `bestApprox_selfMap_le_one_and_eq_iff`, `chebyshev_dynamical_zero_one_dichotomy`, `nonChebyshev_doubly_exponential_collapse` | `L1399`, `L1446`, `L1504` |
-| **`M8`** | Parametric phase-transition, surjective collapse & non-autonomous witnesses | `logisticPoly`, `logisticPoly_two_eq_neg_T2`, `logistic_zero_one_transition`, `cubic_surjective_collapse`, `nonautonomous_logistic_cubic_witness` | `L1524`, `L1551`, `L1559`, `L1605`, `L1667` |
+| **`M8`** | Parametric transition, surjective collapse & non-autonomous witnesses | `logisticPoly`, `logisticPoly_two_eq_neg_T2`, `logistic_zero_one_transition`, `cubic_surjective_collapse`, `nonautonomous_logistic_cubic_witness` | `L1524`, `L1551`, `L1559`, `L1605`, `L1667` |
 | **`M9`** | Zero-sorry build + 100% axiom audit (`VerifyV4_41_2.lean`) | `VerifyV4_41_2.lean` (`80 / 80` public declarations strictly $\subseteq$ `{propext, Classical.choice, Quot.sound}`) | `VerifyV4_41_2.lean` |
-| **`M10`** | English deep-dive + live-verified references + `O1`–`O6` | This document (`deep_dives_v4/deep_dive_v4_41_2_chebyshev_koopman_equivariance.md`) + `README.md` | Sections 1–6 |
+| **`M10`** | English deep-dive + verified references + v5.1 claim/overlap disclosures | This document (`deep_dives_v4/deep_dive_v4_41_2_chebyshev_koopman_equivariance.md`) + `README.md` | Sections 1–6 |
 
 ---
 
@@ -122,27 +114,27 @@ All line numbers below refer to `MathlibEven/V4/ChebyshevKoopmanEquivariance.lea
 
 ### 4.1 Uniform Norm, Best Approximation, and Self-Map Monotonicity (`M1`)
 
-- The uniform norm on $[-1, 1]$ is defined as `supNormIcc` (`supNormIcc`, L66), equipped with boundedness (`bddAbove_abs_image_Icc`, L69), nonnegativity (`supNormIcc_nonneg`, L82), universal upper-bound characterization (`supNormIcc_le_iff`, L86), definiteness (`supNormIcc_eq_zero_iff`, L95), scaling (`supNormIcc_smul`, L107), contraction under interval self-maps (`supNormIcc_comp_le`, L128), and exact isometry under surjective self-maps (`supNormIcc_comp_eq_of_surj`, L137).
-- Chebyshev polynomials map $[-1, 1]$ onto $[-1, 1]$ (`T_real_mapsTo_Icc`, L161; `T_real_surjOn_Icc`, L165) with exact unit norm $\|T_m\|_\infty = 1$ (`supNormIcc_T_eval`, L151).
-- The degree-$n$ best uniform approximation error is `bestApprox` (`bestApprox`, L177), proved nonnegative (`bestApprox_nonneg`, L190), antitone in $n$ (`bestApprox_antitone`, L211), invariant under sign flip (`bestApprox_comp_neg`, L218), and characterized by `bestApprox_le` (`bestApprox_le`, L196) and `le_bestApprox_iff` (`le_bestApprox_iff`, L201).
-- Polynomial iteration is defined by `polyIter` (`polyIter`, L255), with pointwise evaluation (`eval_polyIter`, L264), invariance of $[-1, 1]$ (`polyIter_mapsTo_Icc`, L271), exact degree multiplication (`natDegree_polyIter`, L292), and the Chebyshev semigroup law $T_m^{[k]} = T_{m^k}$ (`polyIter_T`, L299).
-- **Monotonicity (`M1`)**: For any polynomial self-map $Q$ of $[-1, 1]$ with $\deg Q \le m$, composing approximants yields `E_{m * n}(f ∘ Q) ≤ E_n(f)` (`bestApprox_comp_le`, L310), and by induction `E_{m^k * n}(f ∘ Q^[k]) ≤ E_n(f)` (`bestApprox_comp_iter_le`, L331).
+- The uniform norm on $[-1, 1]$ is defined as `supNormIcc` (`supNormIcc`, L65), equipped with boundedness (`bddAbove_abs_image_Icc`, L68), nonnegativity (`supNormIcc_nonneg`, L81), universal upper-bound characterization (`supNormIcc_le_iff`, L85), definiteness (`supNormIcc_eq_zero_iff`, L94), scaling (`supNormIcc_smul`, L106), contraction under interval self-maps (`supNormIcc_comp_le`, L127), and exact isometry under surjective self-maps (`supNormIcc_comp_eq_of_surj`, L136).
+- Chebyshev polynomials map $[-1, 1]$ onto $[-1, 1]$ (`T_real_mapsTo_Icc`, L160; `T_real_surjOn_Icc`, L164) with exact unit norm $\|T_m\|_\infty = 1$ (`supNormIcc_T_eval`, L150).
+- The degree-$n$ best uniform approximation error is `bestApprox` (`bestApprox`, L176), proved nonnegative (`bestApprox_nonneg`, L189), antitone in $n$ (`bestApprox_antitone`, L210), invariant under sign flip (`bestApprox_comp_neg`, L217), and characterized by `bestApprox_le` (`bestApprox_le`, L195) and `le_bestApprox_iff` (`le_bestApprox_iff`, L200).
+- Polynomial iteration is defined by `polyIter` (`polyIter`, L254), with pointwise evaluation (`eval_polyIter`, L263), invariance of $[-1, 1]$ (`polyIter_mapsTo_Icc`, L270), exact degree multiplication (`natDegree_polyIter`, L291), and the Chebyshev semigroup law $T_m^{[k]} = T_{m^k}$ (`polyIter_T`, L298).
+- **Monotonicity (`M1`)**: For any polynomial self-map $Q$ of $[-1, 1]$ with $\deg Q \le m$, composing approximants yields `E_{m * n}(f ∘ Q) ≤ E_n(f)` (`bestApprox_comp_le`, L309), and by induction `E_{m^k * n}(f ∘ Q^[k]) ≤ E_n(f)` (`bestApprox_comp_iter_le`, L330).
 
 ### 4.2 Dihedral / Cyclic Averaging Projection (`M2`)
 
-- `dihedralAvg_cos` (`dihedralAvg_cos`, L342) proves the exact root-of-unity projection identity on cosines: for every $m \ge 1$, $j \in \mathbb{N}$, and $\theta \in \mathbb{R}$,
+- `dihedralAvg_cos` (`dihedralAvg_cos`, L341) proves the exact root-of-unity projection identity on cosines: for every $m \ge 1$, $j \in \mathbb{N}$, and $\theta \in \mathbb{R}$,
   $$\frac{1}{m} \sum_{k=0}^{m-1} \cos\!\left(j\left(\theta + \frac{2\pi k}{m}\right)\right) = \begin{cases} \cos(j \theta), & m \mid j, \\ 0, & m \nmid j. \end{cases}$$
-- Combining this with `T_real_cos` and `T_mul` yields `dihedralAvg_T_real_cos` (`dihedralAvg_T_real_cos`, L418): the cyclic average of $T_j(\cos(\theta + 2\pi k / m))$ equals $T_{j/m}(T_m(\cos \theta))$ when $m \mid j$ and $0$ otherwise.
-- Every polynomial $q \in \mathbb{R}[X]$ of degree $\le N$ lies in the linear span of $\{T_0, \dots, T_N\}$ (`chebyshev_span_poly_le`, L436). Applying linearity of averaging gives the exact polynomial projection theorem (`dihedralAvg_poly_eq_comp_T`, L481): if $\deg q \le mn + r$ with $r < m$, then there exists $p \in \mathbb{R}[X]$ of degree $\le n$ such that
+- Combining this with `T_real_cos` and `T_mul` yields `dihedralAvg_T_real_cos` (`dihedralAvg_T_real_cos`, L417): the cyclic average of $T_j(\cos(\theta + 2\pi k / m))$ equals $T_{j/m}(T_m(\cos \theta))$ when $m \mid j$ and $0$ otherwise.
+- Every polynomial $q \in \mathbb{R}[X]$ of degree $\le N$ lies in the linear span of $\{T_0, \dots, T_N\}$ (`chebyshev_span_poly_le`, L435). Applying linearity of averaging gives the exact polynomial projection theorem (`dihedralAvg_poly_eq_comp_T`, L480): if $\deg q \le mn + r$ with $r < m$, then there exists $p \in \mathbb{R}[X]$ of degree $\le n$ such that
   $$\frac{1}{m} \sum_{k=0}^{m-1} q\!\left(\cos\!\left(\theta + \frac{2\pi k}{m}\right)\right) = p(T_m(\cos \theta)) \quad \forall \theta \in \mathbb{R}.$$
 
 ### 4.3 Chebyshev Koopman $L^\infty$ Plateau & Best-Approximant Transfer (`M3`)
 
-- **Main $L^\infty$ Plateau Theorem (`chebyshev_koopman_plateau_Linf`, L551)**: For all $m \ge 1$, $n \in \mathbb{N}$, $r < m$, and $f \in C([-1, 1])$,
+- **Main $L^\infty$ Plateau Theorem (`chebyshev_koopman_plateau_Linf`, L550)**: For all $m \ge 1$, $n \in \mathbb{N}$, $r < m$, and $f \in C([-1, 1])$,
   $$E_{mn + r}(f \circ T_m) = E_n(f).$$
   The upper bound follows from `bestApprox_antitone` and `bestApprox_comp_le`. For the lower bound, any candidate $q \in \mathcal{P}_{mn + r}$ is projected via `dihedralAvg_poly_eq_comp_T` to $p \in \mathcal{P}_n$, and at every $x = \cos(m\varphi) \in [-1, 1]$ the triangle inequality on the $m$ preimages gives $|f(x) - p(x)| \le \|f \circ T_m - q\|_\infty$.
-- **Iterated $L^\infty$ Plateau (`chebyshev_koopman_plateau_Linf_iter`, L612)**: Applying `polyIter_T` gives $E_{m^k n + r'}(f \circ T_m^{[k]}) = E_n(f)$ for all $r' < m^k$.
-- **Best-Approximant Transfer (`chebyshev_bestApprox_transfer_iff`, L620)**: For $\deg p \le n$, $\|f - p\|_\infty = E_n(f) \iff \|f \circ T_m - p \circ T_m\|_\infty = E_{mn + r}(f \circ T_m)$.
+- **Iterated $L^\infty$ Plateau (`chebyshev_koopman_plateau_Linf_iter`, L611)**: Applying `polyIter_T` gives $E_{m^k n + r'}(f \circ T_m^{[k]}) = E_n(f)$ for all $r' < m^k$.
+- **Best-Approximant Transfer (`chebyshev_bestApprox_transfer_iff`, L620)**: For every polynomial $p \in \mathbb{R}[X]$, $\|f - p\|_\infty = E_n(f) \iff \|f \circ T_m - p \circ T_m\|_\infty = E_{mn + r}(f \circ T_m)$ (in particular, when $\deg p \le n$, $p \circ T_m \in \mathcal{P}_{mn + r}$).
 
 ### 4.4 Genuine `MeasureTheory.eLpNorm` $L^p(\mu_{\mathrm{Cheb}})$ Plateau Theorem (`M4`)
 
@@ -175,64 +167,65 @@ All line numbers below refer to `MathlibEven/V4/ChebyshevKoopmanEquivariance.lea
 ### 4.7 Chebyshev Dynamical $0$-$1$ Rigidity Dichotomy (`M7`)
 
 - **Single-Step Extremal Rigidity (`bestApprox_selfMap_le_one_and_eq_iff`, L1399)**: For every degree-$m \ge 1$ polynomial self-map $Q : [-1, 1] \to [-1, 1]$, we have $E_{m - 1}(Q) \le 1$, and $E_{m - 1}(Q) = 1 \iff Q = T_m \lor Q = -T_m$.
-- **Flagship 4-Way Rigidity Theorem (`chebyshev_dynamical_zero_one_dichotomy`, L1446)**: For every degree-$m \ge 2$ polynomial self-map $Q : [-1, 1] \to [-1, 1]$, the following four conditions are equivalent (`List.TFAE`):
+- **4-Way Equivalence (`chebyshev_dynamical_zero_one_dichotomy`, L1446)**: For every degree-$m \ge 2$ polynomial self-map $Q : [-1, 1] \to [-1, 1]$, the following four conditions are equivalent (`List.TFAE`):
   1. $Q = T_m \lor Q = -T_m$,
   2. $\forall f \in C([-1, 1]),\; \forall n \in \mathbb{N},\; \forall r < m,\; E_{mn + r}(f \circ Q) = E_n(f)$ (the full $m$-wide Koopman plateau),
   3. $E_{m - 1}(Q) = 1$,
   4. $\neg \operatorname{Tendsto}\bigl(k \mapsto E_{m^k - 1}(Q^{[k]})\bigr)\; \mathrm{atTop}\; (\mathcal{N}\, 0)$.
-- **Doubly-Exponential Collapse (`nonChebyshev_doubly_exponential_collapse`, L1504)**: If $Q \ne T_m$ and $Q \ne -T_m$, then $E_{m - 1}(Q) < 1$, $E_{m^k - 1}(Q^{[k]}) = E_{m - 1}(Q)^{(m^k - 1)/(m - 1)}$ for all $k \ge 1$, and $\lim_{k \to \infty} E_{m^k - 1}(Q^{[k]}) = 0$ (combining with `bestApprox_iterated_poly_exact`, L1376, gives the exact observable decay factor $E_{d-1}(P) \cdot E_{m-1}(Q)^{d(m^k-1)/(m-1)}$ for every polynomial observable $P$).
+- **Iterated Decay Corollary (`nonChebyshev_doubly_exponential_collapse`, L1504)**: If $Q \ne T_m$ and $Q \ne -T_m$, then $E_{m - 1}(Q) < 1$, $E_{m^k - 1}(Q^{[k]}) = E_{m - 1}(Q)^{(m^k - 1)/(m - 1)}$ for all $k \ge 1$, and $\lim_{k \to \infty} E_{m^k - 1}(Q^{[k]}) = 0$ (while for every polynomial observable $P$ of degree $d \ge 1$, `bestApprox_iterated_poly_exact`, L1376, gives the exact algebraic identity $E_{d m^k - 1}(P \circ Q^{[k]}) = E_{d-1}(P) \cdot E_{m-1}(Q)^{d(m^k-1)/(m-1)}$).
 
-### 4.8 Parametric Phase-Transition & Surjective Separation Witnesses (`M8`)
+### 4.8 Parametric & Concrete Corollaries (`M8`)
 
 - **Logistic Family (`logisticPoly`, L1524)**: Defined by $L_\mu(x) = 1 - \mu x^2$, with exact degree `2` (`natDegree_logisticPoly`, L1527), leading coefficient $-\mu$ (`leadingCoeff_logisticPoly`, L1537), interval invariance for $0 \le \mu \le 2$ (`logisticPoly_mapsTo_Icc`, L1542), and Ulam–von Neumann endpoint identity $L_2 = -T_2$ (`logisticPoly_two_eq_neg_T2`, L1551).
-- **Exact $0$-$1$ Phase Transition (`logistic_zero_one_transition`, L1559)**: For every $0 < \mu \le 2$,
+- **Logistic Specialization (`logistic_zero_one_transition`, L1559, parametric for $0 < \mu \le 2$)**: For every $0 < \mu \le 2$,
   - $E_{2^k - 1}(L_\mu^{[k]}) = (\mu / 2)^{2^k - 1}$ for all $k \ge 1$;
-  - $E_{2^k - 1}(L_\mu^{[k]}) = 1$ for all $k \ge 1$ if and only if $\mu = 2$;
+  - at $\mu = 2$, $E_{2^k - 1}(L_2^{[k]}) = 1$ for all $k \ge 1$;
   - for every $0 < \mu < 2$, $\lim_{k \to \infty} E_{2^k - 1}(L_\mu^{[k]}) = 0$.
-- **Surjective Non-Chebyshev Cubic Collapse (`cubic_surjective_collapse`, L1605)**: For $Q(x) = x^3$, we prove `Set.SurjOn Q.eval (Set.Icc (-1) 1) (Set.Icc (-1) 1)`, exact top-degree error $E_{3^k - 1}(Q^{[k]}) = (1/4)^{(3^k - 1)/2} \to 0$, and direct contrast with $E_{3^k - 1}(T_3^{[k]}) = 1$ for every $k \ge 1$.
-- **Non-Autonomous Exact Rational Witness (`nonautonomous_logistic_cubic_witness`, L1667)**: For $Q_1(x) = 1 - \frac{3}{2} x^2$ and $Q_2(x) = x^3$, $E_5(Q_2 \circ Q_1) = 27 / 256$.
+- **Cubic Witness (`cubic_surjective_collapse`, L1605)**: For $Q(x) = x^3$, we prove `Set.SurjOn Q.eval (Set.Icc (-1) 1) (Set.Icc (-1) 1)`, exact top-degree error $E_{3^k - 1}(Q^{[k]}) = (1/4)^{(3^k - 1)/2} \to 0$, and contrast with $E_{3^k - 1}(T_3^{[k]}) = 1$ for every $k \ge 1$.
+- **Non-Autonomous Concrete Witness (`nonautonomous_logistic_cubic_witness`, L1667)**: For $Q_1(x) = 1 - \frac{3}{2} x^2$ and $Q_2(x) = x^3$, $E_5(Q_2 \circ Q_1) = 27 / 256$.
 
 ---
 
-## 5. Literature Verification, 3D Prior-Art Differentiation & Originality Input Packet (`O1`–`O6`)
+## 5. Literature Attribution & v5.1 Declarations
 
-### 5.1 Live-Verified References
+### 5.1 References
 
-1. **T. J. Rivlin (1990)**, *Chebyshev Polynomials: From Approximation Theory to Algebra and Number Theory*, 2nd ed., *Pure and Applied Mathematics: A Wiley-Interscience Series*, John Wiley & Sons, New York.
-2. **V. Totik (2001)**, *"Polynomial inverse images and polynomial inequalities"*, *Acta Mathematica* **187**(1), 139–160, DOI `10.1007/BF02392833`.
-3. **F. Peherstorfer (2001)**, *"Deformation of minimal polynomials and approximation of several intervals by an inverse polynomial mapping"*, *Journal of Approximation Theory* **111**(2), 180–195, DOI `10.1006/jath.2001.3571`.
-4. **S. M. Ulam & J. von Neumann (1947)**, *"On combination of stochastic and deterministic processes"*, *Bulletin of the American Mathematical Society* **53**(11), p. 1120.
+1. **E. W. Cheney (1966)**, *Introduction to Approximation Theory*, McGraw-Hill, New York (2nd ed. AMS Chelsea 1982) — textbook symmetry/even-function best-approximation invariance (`m = 2`).
+2. **T. J. Rivlin (1990)**, *Chebyshev Polynomials: From Approximation Theory to Algebra and Number Theory*, 2nd ed., John Wiley & Sons, New York — Chebyshev extremal theorem $E_{d-1}(P) = |\mathrm{lc}(P)| / 2^{d-1}$ and symmetry invariance.
+3. **V. Totik (2001)**, *"Polynomial inverse images and polynomial inequalities"*, *Acta Mathematica* **187**(1), 139–160, DOI `10.1007/BF02392833`.
+4. **F. Peherstorfer (2001)**, *"Deformation of minimal polynomials and approximation of several intervals by an inverse polynomial mapping"*, *Journal of Approximation Theory* **111**(2), 180–195, DOI `10.1006/jath.2001.3571`.
+5. **S. M. Ulam & J. von Neumann (1947)**, *"On combination of stochastic and deterministic processes"*, *Bulletin of the American Mathematical Society* **53**(11), p. 1120.
+6. **R. L. Adler & T. J. Rivlin (1964)**, *"Ergodic and mixing properties of Chebyshev polynomials"*, *Proceedings of the American Mathematical Society* **15**(5), 794–796 — classical source for arcsine measure preservation under Chebyshev maps `integral_muCheb_comp_T` (`M4`).
 
-### 5.2 Three-Dimensional Prior-Art Differentiation
+### 5.2 Author Claim Table (v5 §4.2(3))
 
-| Prior Work | Setting & Objects | Classical Result | What `ChebyshevKoopmanEquivariance` Unifies & Proves Beyond Prior Art |
-| :--- | :--- | :--- | :--- |
-| **Rivlin (1990)** | Single-step uniform polynomial approximation on $[-1, 1]$ | Extremal property of $T_d$, leading-coefficient lower bound for monic polynomials, algebraic semigroup $T_m \circ T_n = T_{mn}$ | Elevates single-step extremal bounds into an **iterated non-autonomous dynamical cocycle** (`bestApprox_nonautonomous_comp_fin`), a **4-way `List.TFAE` dynamical $0$-$1$ rigidity dichotomy** (`chebyshev_dynamical_zero_one_dichotomy`), and **dual $L^\infty$ + $L^p(\mu_{\mathrm{Cheb}})$ Koopman plateau theorems** across every remainder $0 \le r < m$. |
-| **Totik (2001)** & **Peherstorfer (2001)** | Potential theory & polynomial inverse images $P^{-1}([-1, 1])$ on compact subsets $E \subset \mathbb{R}$ | Asymptotic $n$-th root capacity and Chebyshev-polynomial pullbacks on multi-interval inverse images $P^{-1}([-1, 1])$ | Works at the **exact non-asymptotic finite-degree level** on $[-1, 1]$ with zero asymptotic constants: proves exact equality $E_{mn+r}(f \circ T_m) = E_n(f)$ in both $L^\infty$ and $L^p(\mu_{\mathrm{Cheb}})$ for *arbitrary* $f \in C([-1, 1])$ and exact closed-form products for *non-autonomous* interval polynomial compositions $Q_k \circ \cdots \circ Q_0$. |
-| **Ulam & von Neumann (1947)** | Ergodic interval dynamics of $x \mapsto 4x(1 - x)$ (conjugate to $L_2(x) = 1 - 2x^2 = -T_2(x)$) | Invariant arcsine measure $\mu_{\mathrm{Cheb}}$ and chaotic conjugacy of the endpoint logistic map | Connects the arcsine invariant measure $\mu_{\mathrm{Cheb}}$ directly to **weighted $L^p$ best-approximation invariance** (`chebyshev_koopman_plateau_Lp`) and characterizes the Ulam–von Neumann endpoint $\mu = 2$ as the **exact sharp $0$-$1$ approximation phase-transition threshold** in $L_\mu(x) = 1 - \mu x^2$ (`logistic_zero_one_transition`). |
-| **Mathlib4 (`Polynomial.Chebyshev`)** | Algebraic definitions, `T_real_cos`, `T_mul`, `Extremal`, `measureT` | Standalone algebraic identities, one-step `coeff_le_of_forall_abs_le_one`, and orthogonality measure `measureT` | First Lean 4 / Mathlib4 formalization of `bestApprox`, `lpNormCheb` / `bestApproxLp` over `MeasureTheory.eLpNorm`, the dihedral averaging projection, the $L^\infty$/$L^p$ Koopman plateau theorems, non-autonomous top-error factorization, and the dynamical $0$-$1$ rigidity dichotomy. |
+| ID | Claim Summary & Document Location | Provenance (`P/C/A/G/L`) | Lean Declaration | Lean Scope |
+| :---: | :--- | :---: | :--- | :---: |
+| `C1` | Self-map pullback monotonicity $E_{m^k n}(f \circ Q^{[k]}) \le E_n(f)$ (§3 `M1`, §4.1) | `L` | `bestApprox_comp_le` (`L309`), `bestApprox_comp_iter_le` (`L330`) | `Universal` |
+| `C2` | Cyclic-shift cosine averaging projection from $\mathcal{P}_{mn+r}$ onto $\mathcal{P}_n \circ T_m$ (§3 `M2`, §4.2) | `L` | `dihedralAvg_cos` (`L341`), `dihedralAvg_poly_eq_comp_T` (`L480`) | `Universal` |
+| `C3` | Uniform $L^\infty$ plateau $E_{mn+r}(f \circ T_m) = E_n(f)$ & best-approximant transfer (§3 `M3`, §4.3) | `L` | `chebyshev_koopman_plateau_Linf` (`L550`), `chebyshev_bestApprox_transfer_iff` (`L620`) | `Universal` |
+| `C4` | Weighted $L^p(\mu_{\mathrm{Cheb}})$ plateau $E_{mn+r}^{(p)}(f \circ T_m) = E_n^{(p)}(f)$ via native `eLpNorm` (§3 `M4`, §4.4) | `L` | `muCheb` (`L641`), `chebyshev_koopman_plateau_Lp` (`L835`), `chebyshev_koopman_plateau_Lp_iter` (`L1001`) | `Universal` (`1 ≤ p < ∞`) |
+| `C5` | Classical top-degree error $E_{d-1}(P) = \|\mathrm{lc}(P)\|/2^{d-1}$ & uniqueness (§3 `M5`, §4.5) | `L` | `bestApprox_top_eq_leadingCoeff` (`L1025`), `bestApprox_top_unique` (`L1111`) | `Universal` |
+| `C6` | Non-autonomous & iterated top-degree error composition factorization (§3 `M6`, §4.6) | `L` | `bestApprox_top_comp` (`L1184`), `bestApprox_nonautonomous_comp_fin` (`L1257`), `bestApprox_iterated_poly_exact` (`L1376`) | `Universal` |
+| `C7` | 4-way `List.TFAE` equivalence characterizing $Q = \pm T_m$ and decay for $Q \ne \pm T_m$ (§3 `M7`, §4.7) | `L` | `bestApprox_selfMap_le_one_and_eq_iff` (`L1399`), `chebyshev_dynamical_zero_one_dichotomy` (`L1446`), `nonChebyshev_doubly_exponential_collapse` (`L1504`) | `Universal` |
+| `C8` | Logistic family $E_{2^k - 1}(L_\mu^{[k]}) = (\mu/2)^{2^k - 1}$ ($0 < \mu \le 2$) (§3 `M8`, §4.8) | `L` | `logistic_zero_one_transition` (`L1559`) | `Parametric` (`0 < μ ≤ 2`) |
+| `C9` | Cubic $x^3$ collapse $(1/4)^{(3^k - 1)/2} \to 0$ vs. $T_3$ and $E_5(x^3 \circ (1 - \frac{3}{2}x^2)) = 27/256$ (§3 `M8`, §4.8) | `L` | `cubic_surjective_collapse` (`L1605`), `nonautonomous_logistic_cubic_witness` (`L1667`) | `Single-Instance` |
 
-### 5.3 Originality Input Packet (`O1`–`O6`)
+### 5.3 Closest-Known-Theorem Declaration (v5 §4.2(4))
 
-- **`O1` (Exact Core Invariant)**: The top-degree uniform approximation error $E_{m - 1}(Q) = |\mathrm{lc}(Q)| / 2^{m - 1} \in [0, 1]$ acts as an **exact nonlinear multiplicative cocycle** under polynomial composition ($E_{m_1 m_2 - 1}(Q_2 \circ Q_1) = E_{m_2 - 1}(Q_2) \cdot E_{m_1 - 1}(Q_1)^{m_2}$) and simultaneously controls whether the Chebyshev Koopman dynamics preserves approximation complexity ($E_{m^k - 1}(Q^{[k]}) \equiv 1$) or collapses it doubly exponentially ($O(\rho^{m^k/(m-1)}) \to 0$).
-- **`O2` (Genuine Cross-MSC Structural Bridge)**: Bridges Approximation Theory (`41A10`/`41A50`: uniform & $L^p$ best approximation, Chebyshev extremal uniqueness, trigonometric projection) with Interval Dynamics & Operator Theory (`37E05`/`47B33`: Koopman composition operators $C_Q$, pushforward invariant measure $\mu_{\mathrm{Cheb}}$, non-autonomous iterated maps, and the logistic Ulam–von Neumann phase transition). Neither side is a cosmetic relabeling: the $L^p$ plateau genuinely requires ergodic invariance of $\mu_{\mathrm{Cheb}}$ under $T_m$, while the $0$-$1$ rigidity dichotomy turns Chebyshev's extremal characterization into a dynamical phase-transition theorem.
-- **`O3` (Anti-Degeneracy & Separation Witnesses)**:
-  - `logistic_zero_one_transition` proves a continuous 1-parameter family $L_\mu(x) = 1 - \mu x^2$ ($\mu \in (0, 2]$) exhibiting the exact collapse rate $(\mu/2)^{2^k - 1}$ for $\mu < 2$ and persistence at $1$ precisely at $\mu = 2$.
-  - `cubic_surjective_collapse` rules out the naive conjecture that surjectivity $Q([-1, 1]) = [-1, 1]$ suffices for persistence: $x^3$ is surjective onto $[-1, 1]$ yet collapses as $(1/4)^{(3^k - 1)/2} \to 0$, whereas $T_3$ stays at $1$.
-  - `nonautonomous_logistic_cubic_witness` computes the exact mixed-degree non-autonomous value $E_5(Q_2 \circ Q_1) = 27 / 256$.
-- **`O4` (Formalization & Proof-Architecture Innovations)**:
-  - Unified `muCheb` pushforward construction verified to match Mathlib's `Polynomial.Chebyshev.measureT` up to $\pi^{-1}$ (`integral_muCheb_eq_inv_pi_mul_measureT`) and wired natively into `MeasureTheory.eLpNorm` without bespoke `L^p` surrogates.
-  - Zero-dependency cyclic averaging operator (`dihedralAvg_cos` $\to$ `dihedralAvg_poly_eq_comp_T`) proving both $L^\infty$ and $L^p$ plateaus from one unified algebraic projection.
-  - Complete closed-form `Fin (k + 1)` non-autonomous product law (`bestApprox_nonautonomous_comp_fin`) and 4-way `List.TFAE` dichotomy (`chebyshev_dynamical_zero_one_dichotomy`).
-- **`O5` (Mathlib4 Upstream Readiness)**: Uses `module` + `public import` + `@[expose] public section`, adheres cleanly to Mathlib4 naming and API conventions (`Polynomial.Chebyshev`, `MeasureTheory.eLpNorm`, `Filter.Tendsto`, `List.TFAE`), compiles with `0` warnings and `0` `maxHeartbeats` overrides, and adds zero custom axioms.
-- **`O6` (Natural Extensions)**: Extending the non-autonomous cocycle to complex Julia sets / logarithmic capacity on compact $E \subset \mathbb{C}$, investigating sub-top-degree plateaus $E_{m^k n + r}(f \circ Q^{[k]})$ for perturbed non-Chebyshev maps, and generalizing the dihedral averaging projection to multivariate Chebyshev maps associated with root systems.
+| Claim ID | Closest Known Theorem & Citation | Est. Derivation Length | Honest Overlap / Classification Note |
+| :---: | :--- | :---: | :--- |
+| `C1` | Elementary substitution $p \mapsto p \circ Q$ in $\inf_{\deg q \le mn} \|f \circ Q - q\|$ | `1–2 lines` | Direct substitution inequality. |
+| `C2`–`C4` | Textbook $m = 2$ even-function best-approximation theorem (Cheney 1966; Rivlin 1990) | `~5 lines` (cyclic-shift averaging $\theta \mapsto \theta + 2\pi k/m$) | Elementary symmetry-averaging generalization; formalized over native `MeasureTheory.eLpNorm` and `muCheb` (v5.1 audit status: Tier 3 (Locked Conditional — Remediation Pending)). |
+| `C5` | Chebyshev extremal theorem $E_{d-1}(P) = \|\mathrm{lc}(P)\|/2^{d-1}$ (Rivlin 1990; Mathlib4 `Polynomial.Chebyshev.coeff_le_of_forall_abs_le_one`) | `1–2 lines` | Classical textbook theorem restated in terms of `bestApprox`. |
+| `C6`–`C9` | Chebyshev formula `C5` + $\mathrm{lc}(P \circ Q) = \mathrm{lc}(P)\mathrm{lc}(Q)^d$ | `2–4 lines` (direct algebraic corollaries) | All non-autonomous, iterated, `List.TFAE`, logistic $\mu = 2$, $x^3$, and $27/256$ identities follow directly in 2–4 algebraic lines from `C5` and leading-coefficient multiplication (v5.1 audit status: Tier 3 (Locked Conditional — Remediation Pending)). |
 
 ---
 
 ## 6. Reproducible Build, Verification & Hygiene Record
 
 ```bash
-# 1. Full workspace build (0 errors, 0 warnings, 7,479 jobs)
+# 1. Full workspace build (0 errors, 0 warnings)
 lake build MathlibEven
 
 # 2. 100% public axiom audit (80 / 80 declarations <= {propext, Classical.choice, Quot.sound})

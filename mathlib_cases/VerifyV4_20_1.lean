@@ -1,6 +1,6 @@
 import MathlibProject.V4.LeftOrderCondorcet
 
--- Exhaustive axiom audit for R13 (20-1): ALL 50 theorems and supporting lemmas
+-- Source-theorem axiom audit for R13 (20-1): ALL 53 source theorems and supporting lemmas
 -- in MathlibProject.V4.LeftOrderCondorcet.
 -- Every output must lie strictly within {propext, Classical.choice, Quot.sound}.
 
@@ -65,3 +65,8 @@ import MathlibProject.V4.LeftOrderCondorcet
 
 -- Section 6: Quotient Descent & Arrow Non-Dictatorship Contrast (M9)
 #print axioms LeftOrderCondorcet.condorcet_quotient_descent_and_arrow_contrast
+
+-- Section 7: Cardinality, Non-Finite Generation, and Odd-Voter Closure on KInf
+#print axioms LeftOrderCondorcet.klein_tower_left_order_card
+#print axioms LeftOrderCondorcet.kinf_not_finitely_generated
+#print axioms LeftOrderCondorcet.kinf_odd_voter_condorcet

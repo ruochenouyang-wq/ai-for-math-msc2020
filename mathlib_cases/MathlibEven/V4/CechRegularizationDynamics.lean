@@ -29,7 +29,7 @@ Natively built on Mathlib `Set α`, `Monotone`, `Function.iterate` (`f^[t]`), `G
    period-2 two-hole obstruction on arbitrary reflexive spaces.
 4. `dag_depth_stabilization_and_path_tightness` (`M4`): Bounded-depth (possibly infinite) reflexive
    DAG stabilization law (`trans(R) ≤ H`) and exact directed-path tightness `trans(R) = n - 1`.
-5. `hub_cycle_family_superpolynomial_phase_transition` (`M5`): Superpolynomial phase transition at
+5. `hub_cycle_family_superpolynomial_phase_transition` (`M5`): Exact LCM-period family at
    `idx(c) = 1 → 2` for hub-cycle families `(⊔ C_{k_j}) + h` (`k_j ≥ 3`), exact diameter `2`,
    `c³ = c² ≠ c`, exact minimal period `listLcm ks`, instantiated at `[3, 4]` (`n = 8, p = 12`)
    and `[3, 4, 5]` (`n = 13, p = 60`).
@@ -38,7 +38,7 @@ Natively built on Mathlib `Set α`, `Monotone`, `Function.iterate` (`f^[t]`), `G
    idempotent witness `mask = 21`.
 7. `n4_period2_exact_threshold_and_uniqueness` (`M7`): `n = 4` period-2 threshold (`circulant4`),
    conceptual algebraic uniqueness via Mathlib `Equiv` (`Fin 4 ≃ Fin 4`), and exact automorphism
-   count `Fintype.card (Aut circulant4) = 4` (`6` labeled copies).
+   count `Fintype.card (Aut circulant4) = 4` (with `Fintype.card (Equiv.Perm (Fin 4)) = 24`).
 8. `n5_dag_transient_exceeds_closure_index_and_n4_subidempotent_separation` (`M8`): `n = 5` DAG
    with `idx(c) = 2` yet `trans(R) = 3 > 2`, and `n = 4` sub-idempotent (`R² ⊆ R`) non-idempotent
    separation.
@@ -541,7 +541,7 @@ theorem dag_depth_stabilization_and_path_tightness :
       have h2 := (horbit (n - 2) last).mp h1
       dsimp [last] at h2; omega
 
-/-! ## Section 5 (M5): Hub-Cycle Superpolynomial Phase Transition at `idx(c) = 1 → 2` -/
+/-! ## Section 5 (M5): Hub-Cycle LCM-Period Family at `idx(c) = 1 → 2` -/
 
 /-- Exact LCM of a list of natural numbers (`List.foldr Nat.lcm 1`). -/
 def listLcm (ks : List ℕ) : ℕ :=
@@ -1067,8 +1067,7 @@ open Classical in
    an EXPLICIT graph isomorphism `φ : Fin 4 ≃ Fin 4` with `∀ u v, G (φ u) (φ v) ↔ circulant4 u v`;
 3. **Exact Automorphism Count (via Mathlib `Equiv.Perm` & `Fintype.card`)**:
    `Fintype.card (Equiv.Perm (Fin 4)) = 24` and
-   `Fintype.card { φ : Equiv.Perm (Fin 4) // ∀ u v, circulant4 (φ u) (φ v) ↔ circulant4 u v } = 4`
-   (yielding `24 / 4 = 6` labeled isomorphic copies on `Fin 4`). -/
+   `Fintype.card { φ : Equiv.Perm (Fin 4) // ∀ u v, circulant4 (φ u) (φ v) ↔ circulant4 u v } = 4`. -/
 theorem n4_period2_exact_threshold_and_uniqueness :
     (IsRefl circulant4 ∧
       (∀ A, cechClos circulant4 (cechClos circulant4 (cechClos circulant4 A)) =

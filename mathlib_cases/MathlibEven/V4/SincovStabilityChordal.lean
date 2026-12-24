@@ -19,7 +19,7 @@ public import Mathlib.Tactic.FinCases
 # Hyers–Ulam Stability of Sincov's Functional Equation on Graphs (`39B82 → 91B06`)
 
 Mathlib-native v4.0 module (`R23`, Case `39-1`; Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`)
-formalizing all 10 core theorems (`M1`–`M10`):
+formalizing all 11 core theorems (`M1`–`M11`):
 1. (`M1`) Coboundary cycle-sum vanishing & Chebyshev lower bound (`coboundary_cycle_sum_and_lower_bound`);
 2. (`M2`) Constructive Bellman–Ford difference-constraint potential duality over arbitrary
    `[Field F] [LinearOrder F] [IsStrictOrderedRing F]` (`bellman_ford_potential_duality`);
@@ -38,10 +38,12 @@ formalizing all 10 core theorems (`M1`–`M10`):
    `W_k = 1` (`k ≥ 4`) (`wheel_exact_threshold_jump`);
 8. (`M8`) Universal-vertex-free critical boundary: octahedron `K_{2,2,2}` exact `C_HU = 1`
    (`octahedron_exact_one_without_universal_vertex`);
-9. (`M9`) Minimal super-unity 6-vertex triangulated disk `Disk6` exact `C_HU = 3/2` (both structural
+9. (`M9`) 6-vertex super-unity triangulated disk `Disk6` exact `C_HU = 3/2` (both structural
    lower & upper bounds, zero cycle enumeration) (`disk6_exact_three_halves_superunity_boundary`);
 10. (`M10`) Unbounded instability of `C_4` (`H¹ ≠ 0`, `C_HU = ∞`) & genuine Mathlib `ℝ` `sInf`
-    instantiation (`unbounded_c4_and_real_instantiation`).
+    instantiation (`unbounded_c4_and_real_instantiation`);
+11. (`M11`) Unbounded `C_HU` on finite `H¹(Cl(G); F) = 0` triangulated square grids `D_N`
+    (`gridDisk_h1_zero_and_lower_bound`, `gridDisk_h1_zero_unbounded_hu`).
 -/
 
 namespace SincovStabilityChordal
@@ -1055,7 +1057,7 @@ theorem chordal_cycle_sum_bound {n : ℕ} {F : Type*}
 
 /-- **THEOREM 3 (`chordal_cycle_triangulation_and_upper_bound`)**:
     1. In any chordal graph `G`, `|cycleSum f C| ≤ (C.length - 2) * δ` for every simple cycle `C`;
-    2. Every forest (`IsForest G`) has exact stability constant `0` (`HUUpperBound G 0`);
+    2. Every forest (`IsForest G`) satisfies `HUUpperBound G 0`;
     3. Every cyclic chordal graph `G` with circumference `c ≥ 3` satisfies
        `HUUpperBound G (1 - 2 / (c : F))`. -/
 theorem chordal_cycle_triangulation_and_upper_bound {n : ℕ} {F : Type*}
@@ -2109,12 +2111,11 @@ theorem octahedron_exact_one_without_universal_vertex {F : Type*}
     (nonchordal_unit_lower_bound_and_chordality_subunity_dichotomy octaGraph).1 hnot_chord⟩
 
 /-! ============================================================================
-    SECTION 9: MINIMAL SUPER-UNITY 6-VERTEX TRIANGULATED DISK (`C_HU = 3/2`)
+    SECTION 9: 6-VERTEX SUPER-UNITY TRIANGULATED DISK (`C_HU = 3/2`)
     ============================================================================ -/
 
 /-- Decidable adjacency helper for the 6-vertex triangulated disk `Disk6`:
-    outer 4-cycle `0-1-2-3-0`, inner edge `4-5`, `4` adjacent to `{0,1,2}`, `5` adjacent to `{2,3,0}`
-    (11 edges, 6 triangles, `H¹ = 0`). -/
+    outer 4-cycle `0-1-2-3-0`, inner edge `4-5`, `4` adjacent to `{0,1,2}`, `5` adjacent to `{2,3,0}`. -/
 def disk6Adj (u v : Fin 6) : Bool :=
   let a := min u.val v.val
   let b := max u.val v.val
@@ -2158,9 +2159,8 @@ def disk6Witness {F : Type*} [Field F] (u v : Fin 6) : F :=
   (disk6Witness2 u v : F) / 2
 
 /-- **THEOREM 9 (`disk6_exact_three_halves_superunity_boundary`)**:
-    The 6-vertex triangulated disk `disk6Graph` (`H¹ = 0`, 11 edges, 6 triangles) has exact
-    super-unity Hyers–Ulam stability constant `3 / 2` (`IsExactHUConst disk6Graph (3 / 2)`),
-    proving that `C_HU(G)` strictly exceeds `1` even among planar triangulated disks! -/
+    The 6-vertex triangulated disk `disk6Graph` has exact super-unity Hyers–Ulam stability constant
+    `3 / 2` (`IsExactHUConst disk6Graph (3 / 2)`), proving that `C_HU(G)` strictly exceeds `1`. -/
 theorem disk6_exact_three_halves_superunity_boundary {F : Type*}
     [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
     IsExactHUConst disk6Graph ((3 : F) / 2) := by
@@ -2302,7 +2302,9 @@ def c4Graph : SimpleGraph (Fin 4) where
   symm := ⟨fun _ _ h => h.symm⟩
   loopless := ⟨fun u h => by have := u.isLt; rcases h with h | h <;> omega⟩
 
-/-- The real-valued exact Hyers–Ulam stability constant `C_HU(G) ∈ ℝ` defined via Mathlib `sInf`. -/
+/-- The real-valued exact Hyers–Ulam stability constant `C_HU(G) ∈ ℝ` defined via Mathlib `sInf`.
+Note: when `¬ ∃ C, HUUpperBound G C`, Mathlib's `Real.sInf ∅` evaluates to `0`; `huConstReal G`
+is therefore intended for graphs admitting a finite stability upper bound. -/
 noncomputable def huConstReal {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=
   sInf { C : ℝ | 0 ≤ C ∧ HUUpperBound G C }
 
@@ -2416,6 +2418,511 @@ theorem unbounded_c4_and_real_instantiation {F : Type*}
         push Not at hxlt
         exact hno x hxlt (hx.2 f hskew hdef)
       linarith
+
+/-! ============================================================================
+    SECTION 11 (`M11`): UNBOUNDED `C_HU` ON FINITE `H¹(Cl(G)) = 0` TRIANGULATED GRIDS
+    (UNBOUNDED STABILITY CONSTANTS AMONG GRAPHS WITH `H¹(Cl(G); F) = 0`)
+    ============================================================================ -/
+
+/-- Encode grid coordinates `(x, y) ∈ {0, …, N} × {0, …, N}` into `Fin ((N + 1) * (N + 1))`. -/
+def gridPt (N : ℕ) (x y : ℕ) (hx : x ≤ N) (hy : y ≤ N) : Fin ((N + 1) * (N + 1)) :=
+  ⟨x * (N + 1) + y, by nlinarith⟩
+
+/-- First (`x`) grid coordinate of `u : Fin ((N + 1) * (N + 1))`. -/
+def gridX (N : ℕ) (u : Fin ((N + 1) * (N + 1))) : ℕ := u.val / (N + 1)
+
+/-- Second (`y`) grid coordinate of `u : Fin ((N + 1) * (N + 1))`. -/
+def gridY (N : ℕ) (u : Fin ((N + 1) * (N + 1))) : ℕ := u.val % (N + 1)
+
+lemma gridX_le (N : ℕ) (u : Fin ((N + 1) * (N + 1))) : gridX N u ≤ N := by
+  unfold gridX
+  have hlt : u.val / (N + 1) < N + 1 := Nat.div_lt_of_lt_mul (by linarith [u.isLt])
+  omega
+
+lemma gridY_le (N : ℕ) (u : Fin ((N + 1) * (N + 1))) : gridY N u ≤ N := by
+  unfold gridY
+  have hlt : u.val % (N + 1) < N + 1 := Nat.mod_lt _ (Nat.succ_pos N)
+  omega
+
+lemma gridX_gridPt (N x y : ℕ) (hx : x ≤ N) (hy : y ≤ N) :
+    gridX N (gridPt N x y hx hy) = x := by
+  unfold gridX gridPt
+  dsimp only
+  rw [mul_comm, Nat.mul_add_div (Nat.succ_pos N), Nat.div_eq_of_lt (by omega), add_zero]
+
+lemma gridY_gridPt (N x y : ℕ) (hx : x ≤ N) (hy : y ≤ N) :
+    gridY N (gridPt N x y hx hy) = y := by
+  unfold gridY gridPt
+  dsimp only
+  rw [mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+
+lemma gridPt_gridX_gridY (N : ℕ) (u : Fin ((N + 1) * (N + 1))) :
+    gridPt N (gridX N u) (gridY N u) (gridX_le N u) (gridY_le N u) = u := by
+  apply Fin.ext
+  unfold gridPt gridX gridY
+  dsimp only
+  have h := Nat.div_add_mod u.val (N + 1)
+  linarith
+
+/-- The `N × N` triangulated square grid disk `D_N` on `(N + 1)²` vertices:
+horizontal edges `(x, y)–(x + 1, y)`, vertical edges `(x, y)–(x, y + 1)`, and
+SW–NE diagonals `(x, y)–(x + 1, y + 1)`. -/
+def gridDisk (N : ℕ) : SimpleGraph (Fin ((N + 1) * (N + 1))) where
+  Adj u v :=
+    let x1 := gridX N u; let y1 := gridY N u
+    let x2 := gridX N v; let y2 := gridY N v
+    (x2 = x1 + 1 ∧ y2 = y1) ∨ (x1 = x2 + 1 ∧ y1 = y2) ∨
+    (x2 = x1 ∧ y2 = y1 + 1) ∨ (x1 = x2 ∧ y1 = y2 + 1) ∨
+    (x2 = x1 + 1 ∧ y2 = y1 + 1) ∨ (x1 = x2 + 1 ∧ y1 = y2 + 1)
+  symm := ⟨fun u v h => by
+    dsimp only at h ⊢
+    rcases h with h | h | h | h | h | h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl h
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+    · exact Or.inr (Or.inr (Or.inl h))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))⟩
+  loopless := ⟨fun u h => by
+    dsimp only at h
+    rcases h with ⟨h1, _⟩ | ⟨h1, _⟩ | ⟨_, h2⟩ | ⟨_, h2⟩ | ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega⟩
+
+/-- Constructive proof that `H¹(Cl(D_N); F) = 0` (`ker d¹ = range d⁰`) for every `N : ℕ`
+and every field `F`: any triangle-consistent skew flow integrates via the
+L-shaped path potential `(0,0) → (x,0) → (x,y)`. -/
+theorem gridDisk_h1_zero {F : Type*} [Field F] (N : ℕ) :
+    LinearMap.ker (triadMap (F := F) (gridDisk N)) =
+      LinearMap.range (cobdryMap (F := F) (gridDisk N)) := by
+  apply le_antisymm _ (range_cobdry_le_ker_triad (gridDisk N))
+  intro g hg
+  have hskew : IsSkew g.1 := g.2.1
+  have htri : ∀ u v w, (gridDisk N).Adj u v → (gridDisk N).Adj v w → (gridDisk N).Adj u w →
+      g.1 u v + g.1 v w = g.1 u w := by
+    intro u v w huv hvw huw
+    have h0 := congrFun (LinearMap.mem_ker.mp hg) (u, v, w)
+    simp only [triadMap, LinearMap.coe_mk, AddHom.coe_mk, huv, hvw, huw, and_self, ite_true,
+      Pi.zero_apply] at h0
+    exact sub_eq_zero.mp h0
+  let φ : Fin ((N + 1) * (N + 1)) → F := fun u =>
+    (∑ i ∈ Finset.range (gridX N u),
+      if h : i + 1 ≤ N then
+        g.1 (gridPt N i 0 (by omega) (Nat.zero_le N)) (gridPt N (i + 1) 0 h (Nat.zero_le N))
+      else 0) +
+    (∑ j ∈ Finset.range (gridY N u),
+      if h : j + 1 ≤ N then
+        g.1 (gridPt N (gridX N u) j (gridX_le N u) (by omega))
+            (gridPt N (gridX N u) (j + 1) (gridX_le N u) h)
+      else 0)
+  have hφ_vert : ∀ (x y : ℕ) (hx : x ≤ N) (hy : y + 1 ≤ N),
+      g.1 (gridPt N x y hx (by omega)) (gridPt N x (y + 1) hx hy) =
+        φ (gridPt N x (y + 1) hx hy) - φ (gridPt N x y hx (by omega)) := by
+    intro x y hx hy
+    simp only [φ, gridX_gridPt, gridY_gridPt, Finset.sum_range_succ, hy, dite_true]
+    ring
+  have hφ_horiz : ∀ (y x : ℕ) (hx : x + 1 ≤ N) (hy : y ≤ N),
+      g.1 (gridPt N x y (by omega) hy) (gridPt N (x + 1) y hx hy) =
+        φ (gridPt N (x + 1) y hx hy) - φ (gridPt N x y (by omega) hy) := by
+    intro y
+    induction y with
+    | zero =>
+      intro x hx _
+      simp only [φ, gridX_gridPt, gridY_gridPt, Finset.range_zero, Finset.sum_empty, add_zero,
+        Finset.sum_range_succ, hx, dite_true]
+      ring
+    | succ y ih =>
+      intro x hx hy
+      let p00 := gridPt N x y (by omega) (by omega)
+      let p10 := gridPt N (x + 1) y hx (by omega)
+      let p01 := gridPt N x (y + 1) (by omega) hy
+      let p11 := gridPt N (x + 1) (y + 1) hx hy
+      have hadj_00_10 : (gridDisk N).Adj p00 p10 := by
+        dsimp only [gridDisk, p00, p10]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+        exact Or.inl ⟨rfl, rfl⟩
+      have hadj_10_11 : (gridDisk N).Adj p10 p11 := by
+        dsimp only [gridDisk, p10, p11]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+        exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+      have hadj_00_11 : (gridDisk N).Adj p00 p11 := by
+        dsimp only [gridDisk, p00, p11]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
+      have hadj_00_01 : (gridDisk N).Adj p00 p01 := by
+        dsimp only [gridDisk, p00, p01]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+        exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+      have hadj_01_11 : (gridDisk N).Adj p01 p11 := by
+        dsimp only [gridDisk, p01, p11]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+        exact Or.inl ⟨rfl, rfl⟩
+      have ht1 := htri p00 p10 p11 hadj_00_10 hadj_10_11 hadj_00_11
+      have ht2 := htri p00 p01 p11 hadj_00_01 hadj_01_11 hadj_00_11
+      have hh0 := ih x hx (by omega)
+      have hv0 := hφ_vert x y (by omega) hy
+      have hv1 := hφ_vert (x + 1) y hx hy
+      change g.1 p01 p11 = φ p11 - φ p01
+      change g.1 p00 p10 = φ p10 - φ p00 at hh0
+      change g.1 p00 p01 = φ p01 - φ p00 at hv0
+      change g.1 p10 p11 = φ p11 - φ p10 at hv1
+      have h01 : g.1 p01 p11 = g.1 p00 p11 - g.1 p00 p01 := eq_sub_of_add_eq' ht2
+      rw [h01, ← ht1, hh0, hv1, hv0]; ring
+  have hφ_diag : ∀ (x y : ℕ) (hx : x + 1 ≤ N) (hy : y + 1 ≤ N),
+      g.1 (gridPt N x y (by omega) (by omega)) (gridPt N (x + 1) (y + 1) hx hy) =
+        φ (gridPt N (x + 1) (y + 1) hx hy) - φ (gridPt N x y (by omega) (by omega)) := by
+    intro x y hx hy
+    let p00 := gridPt N x y (by omega) (by omega)
+    let p10 := gridPt N (x + 1) y hx (by omega)
+    let p11 := gridPt N (x + 1) (y + 1) hx hy
+    have hadj_00_10 : (gridDisk N).Adj p00 p10 := by
+      dsimp only [gridDisk, p00, p10]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+      exact Or.inl ⟨rfl, rfl⟩
+    have hadj_10_11 : (gridDisk N).Adj p10 p11 := by
+      dsimp only [gridDisk, p10, p11]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+      exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+    have hadj_00_11 : (gridDisk N).Adj p00 p11 := by
+      dsimp only [gridDisk, p00, p11]; rw [gridX_gridPt, gridY_gridPt, gridX_gridPt, gridY_gridPt]
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
+    have ht := htri p00 p10 p11 hadj_00_10 hadj_10_11 hadj_00_11
+    have hh := hφ_horiz y x hx (by omega)
+    have hv := hφ_vert (x + 1) y hx hy
+    change g.1 p00 p11 = φ p11 - φ p00
+    change g.1 p00 p10 = φ p10 - φ p00 at hh
+    change g.1 p10 p11 = φ p11 - φ p10 at hv
+    rw [← ht, hh, hv]; ring
+  refine ⟨φ, Subtype.ext (funext fun u => funext fun v => ?_)⟩
+  change (if (gridDisk N).Adj u v then φ v - φ u else 0) = g.1 u v
+  by_cases hadj : (gridDisk N).Adj u v
+  · rw [ite_eq_left hadj]
+    have hu := gridPt_gridX_gridY N u
+    have hv := gridPt_gridX_gridY N v
+    have hxu := gridX_le N u; have hyu := gridY_le N u
+    have hxv := gridX_le N v; have hyv := gridY_le N v
+    rcases hadj with ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩ | ⟨hx, hy⟩
+    · have h := hφ_horiz (gridY N u) (gridX N u) (by omega) hyu
+      have hu' : gridPt N (gridX N u) (gridY N u) (by omega) hyu = u := hu
+      have hv' : gridPt N (gridX N u + 1) (gridY N u) (by omega) hyu = v :=
+        (Fin.ext (by unfold gridPt; dsimp only; rw [hx, hy])).trans hv
+      rw [hu', hv'] at h; exact h.symm
+    · have h := hφ_horiz (gridY N v) (gridX N v) (by omega) hyv
+      have hv' : gridPt N (gridX N v) (gridY N v) (by omega) hyv = v := hv
+      have hu' : gridPt N (gridX N v + 1) (gridY N v) (by omega) hyv = u :=
+        (Fin.ext (by unfold gridPt; dsimp only; rw [hx, hy])).trans hu
+      rw [hv', hu'] at h
+      rw [hskew v u, h]; ring
+    · have h := hφ_vert (gridX N u) (gridY N u) hxu (by omega)
+      have hu' : gridPt N (gridX N u) (gridY N u) hxu (by omega) = u := hu
+      have hv' : gridPt N (gridX N u) (gridY N u + 1) hxu (by omega) = v :=
+        (Fin.ext (by unfold gridPt; dsimp only; rw [hx, hy])).trans hv
+      rw [hu', hv'] at h; exact h.symm
+    · have h := hφ_vert (gridX N v) (gridY N v) hxv (by omega)
+      have hv' : gridPt N (gridX N v) (gridY N v) hxv (by omega) = v := hv
+      have hu' : gridPt N (gridX N v) (gridY N v + 1) hxv (by omega) = u :=
+        (Fin.ext (by unfold gridPt; dsimp only; rw [hx, hy])).trans hu
+      rw [hv', hu'] at h
+      rw [hskew v u, h]; ring
+    · have h := hφ_diag (gridX N u) (gridY N u) (by omega) (by omega)
+      have hu' : gridPt N (gridX N u) (gridY N u) (by omega) (by omega) = u := hu
+      have hv' : gridPt N (gridX N u + 1) (gridY N u + 1) (by omega) (by omega) = v :=
+        (Fin.ext (by unfold gridPt; dsimp only; rw [hx, hy])).trans hv
+      rw [hu', hv'] at h; exact h.symm
+    · have h := hφ_diag (gridX N v) (gridY N v) (by omega) (by omega)
+      have hv' : gridPt N (gridX N v) (gridY N v) (by omega) (by omega) = v := hv
+      have hu' : gridPt N (gridX N v + 1) (gridY N v + 1) (by omega) (by omega) = u :=
+        (Fin.ext (by unfold gridPt; dsimp only; rw [hx, hy])).trans hu
+      rw [hv', hu'] at h
+      rw [hskew v u, h]; ring
+  · rw [ite_eq_right hadj, g.2.2 u v hadj]
+
+/-- Discrete area 1-cochain `f((x₁, y₁), (x₂, y₂)) = x₁ y₂ - y₁ x₂` on `gridDisk N`. -/
+def gridDiskAreaFlow {F : Type*} [Ring F] (N : ℕ) :
+    Fin ((N + 1) * (N + 1)) → Fin ((N + 1) * (N + 1)) → F :=
+  fun u v => (gridX N u : F) * (gridY N v : F) - (gridY N u : F) * (gridX N v : F)
+
+lemma gridDiskAreaFlow_skew {F : Type*} [CommRing F] (N : ℕ) :
+    IsSkew (gridDiskAreaFlow (F := F) N) := fun u v => by
+  unfold gridDiskAreaFlow; ring
+
+lemma gridDiskAreaFlow_defect_le_one {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+    (N : ℕ) : HasSincovDefect (gridDisk N) (gridDiskAreaFlow (F := F) N) 1 := by
+  intro u v w huv _ huw
+  let xu : ℤ := gridX N u; let yu : ℤ := gridY N u
+  let xv : ℤ := gridX N v; let yv : ℤ := gridY N v
+  let xw : ℤ := gridX N w; let yw : ℤ := gridY N w
+  have hcast : gridDiskAreaFlow (F := F) N u v + gridDiskAreaFlow (F := F) N v w -
+      gridDiskAreaFlow (F := F) N u w =
+      (((xv - xu) * (yw - yu) - (yv - yu) * (xw - xu) : ℤ) : F) := by
+    unfold gridDiskAreaFlow
+    push_cast [xu, yu, xv, yv, xw, yw]
+    ring
+  have hbd_int : -1 ≤ (xv - xu) * (yw - yu) - (yv - yu) * (xw - xu) ∧
+      (xv - xu) * (yw - yu) - (yv - yu) * (xw - xu) ≤ 1 := by
+    have h1 : (xv - xu = 1 ∧ yv - yu = 0) ∨ (xv - xu = -1 ∧ yv - yu = 0) ∨
+        (xv - xu = 0 ∧ yv - yu = 1) ∨ (xv - xu = 0 ∧ yv - yu = -1) ∨
+        (xv - xu = 1 ∧ yv - yu = 1) ∨ (xv - xu = -1 ∧ yv - yu = -1) := by
+      rcases huv with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · exact Or.inr (Or.inl ⟨by omega, by omega⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))))
+    have h2 : (xw - xu = 1 ∧ yw - yu = 0) ∨ (xw - xu = -1 ∧ yw - yu = 0) ∨
+        (xw - xu = 0 ∧ yw - yu = 1) ∨ (xw - xu = 0 ∧ yw - yu = -1) ∨
+        (xw - xu = 1 ∧ yw - yu = 1) ∨ (xw - xu = -1 ∧ yw - yu = -1) := by
+      rcases huw with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · exact Or.inr (Or.inl ⟨by omega, by omega⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))
+      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩))))
+    rcases h1 with ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ | ⟨a1, b1⟩ <;>
+    rcases h2 with ⟨a2, b2⟩ | ⟨a2, b2⟩ | ⟨a2, b2⟩ | ⟨a2, b2⟩ | ⟨a2, b2⟩ | ⟨a2, b2⟩ <;>
+    · rw [a1, b1, a2, b2]; omega
+  rw [hcast, abs_le]
+  exact ⟨by exact_mod_cast hbd_int.1, by exact_mod_cast hbd_int.2⟩
+
+/-- Counterclockwise outer boundary `4N`-cycle of `gridDisk N` (`N ≥ 1`). -/
+def gridBoundaryPt (N : ℕ) (k : Fin (4 * N)) : Fin ((N + 1) * (N + 1)) :=
+  if h1 : k.val < N then gridPt N k.val 0 (by omega) (Nat.zero_le N)
+  else if h2 : k.val < 2 * N then gridPt N N (k.val - N) le_rfl (by omega)
+  else if h3 : k.val < 3 * N then gridPt N (3 * N - k.val) N (by omega) le_rfl
+  else gridPt N 0 (4 * N - k.val) (Nat.zero_le N) (by omega)
+
+def gridDiskBoundary (N : ℕ) : List (Fin ((N + 1) * (N + 1))) :=
+  List.ofFn (gridBoundaryPt N)
+
+lemma gridDiskBoundary_isSimpleCycle (N : ℕ) (hN : 1 ≤ N) :
+    IsSimpleCycle (gridDisk N) (gridDiskBoundary N) := by
+  have hlen : (gridDiskBoundary N).length = 4 * N := List.length_ofFn
+  refine ⟨by omega, ?_, ?_⟩
+  · rw [gridDiskBoundary, List.nodup_ofFn]
+    intro a b hab
+    have hx := congrArg (gridX N) hab
+    have hy := congrArg (gridY N) hab
+    unfold gridBoundaryPt at hx hy
+    split_ifs at hx hy <;> simp only [gridX_gridPt, gridY_gridPt] at hx hy <;>
+      exact Fin.ext (by omega)
+  · intro i hi
+    have hi' : i < 4 * N := by omega
+    have hnext : (i + 1) % (4 * N) < 4 * N := Nat.mod_lt _ (by omega)
+    have hget : ∀ (j : ℕ) (hj : j < (gridDiskBoundary N).length),
+        (gridDiskBoundary N)[j]'hj = gridBoundaryPt N ⟨j, by omega⟩ := by
+      intro j hj; simp [gridDiskBoundary]
+    rw [hget i hi, hget ((i + 1) % (gridDiskBoundary N).length) (Nat.mod_lt _ (by omega))]
+    have hmod_eq : (i + 1) % (gridDiskBoundary N).length = (i + 1) % (4 * N) := by rw [hlen]
+    have hpt_eq : (⟨(i + 1) % (gridDiskBoundary N).length, by omega⟩ : Fin (4 * N)) =
+        ⟨(i + 1) % (4 * N), hnext⟩ := Fin.ext hmod_eq
+    rw [hpt_eq]
+    show (gridDisk N).Adj (gridBoundaryPt N ⟨i, hi'⟩) (gridBoundaryPt N ⟨(i + 1) % (4 * N), hnext⟩)
+    by_cases hlast : i + 1 = 4 * N
+    · have hfin : (⟨(i + 1) % (4 * N), hnext⟩ : Fin (4 * N)) = ⟨0, by omega⟩ :=
+        Fin.ext (by dsimp only; rw [hlast, Nat.mod_self])
+      rw [hfin]
+      unfold gridDisk gridBoundaryPt; dsimp only
+      have h1 : ¬ (i < N) := by omega
+      have h2 : ¬ (i < 2 * N) := by omega
+      have h3 : ¬ (i < 3 * N) := by omega
+      have h0 : 0 < N := by omega
+      simp only [h1, h2, h3, h0, dite_false, dite_true, gridX_gridPt, gridY_gridPt]
+      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨trivial, by omega⟩)))
+    · have hfin : (⟨(i + 1) % (4 * N), hnext⟩ : Fin (4 * N)) = ⟨i + 1, by omega⟩ :=
+        Fin.ext (by dsimp only; exact Nat.mod_eq_of_lt (by omega))
+      rw [hfin]
+      have hcoord : ∀ (k : ℕ) (hk : k < 4 * N),
+          (gridX N (gridBoundaryPt N ⟨k, hk⟩) =
+            if k < N then k else if k < 2 * N then N else if k < 3 * N then 3 * N - k else 0) ∧
+          (gridY N (gridBoundaryPt N ⟨k, hk⟩) =
+            if k < N then 0 else if k < 2 * N then k - N else if k < 3 * N then N else 4 * N - k) := by
+        intro k hk
+        unfold gridBoundaryPt; dsimp only
+        split_ifs <;> simp only [gridX_gridPt, gridY_gridPt, and_self]
+      have ⟨hx1, hy1⟩ := hcoord i hi'
+      have ⟨hx2, hy2⟩ := hcoord (i + 1) (by omega)
+      change (gridX N _ = gridX N _ + 1 ∧ gridY N _ = gridY N _) ∨
+             (gridX N _ = gridX N _ + 1 ∧ gridY N _ = gridY N _) ∨
+             (gridX N _ = gridX N _ ∧ gridY N _ = gridY N _ + 1) ∨
+             (gridX N _ = gridX N _ ∧ gridY N _ = gridY N _ + 1) ∨
+             (gridX N _ = gridX N _ + 1 ∧ gridY N _ = gridY N _ + 1) ∨
+             (gridX N _ = gridX N _ + 1 ∧ gridY N _ = gridY N _ + 1)
+      rw [hx1, hy1, hx2, hy2]
+      by_cases h1 : i < N
+      · exact Or.inl ⟨by split_ifs <;> omega, by split_ifs <;> omega⟩
+      · by_cases h2 : i < 2 * N
+        · exact Or.inr (Or.inr (Or.inl ⟨by split_ifs <;> omega, by split_ifs <;> omega⟩))
+        · by_cases h3 : i < 3 * N
+          · exact Or.inr (Or.inl ⟨by split_ifs <;> omega, by split_ifs <;> omega⟩)
+          · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by split_ifs <;> omega, by split_ifs <;> omega⟩)))
+
+lemma gridDiskBoundary_area_sum {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
+    (N : ℕ) (hN : 1 ≤ N) :
+    cycleSum (gridDiskAreaFlow (F := F) N) (gridDiskBoundary N) = 2 * (N : F) * (N : F) := by
+  have hlen : (gridDiskBoundary N).length = 4 * N := List.length_ofFn
+  unfold cycleSum
+  rw [dite_eq_left (by omega)]
+  let e : Fin (gridDiskBoundary N).length ≃ Fin (4 * N) := finCongr hlen
+  rw [← Equiv.sum_comp e.symm]
+  have hterm : ∀ k : Fin (4 * N),
+      gridDiskAreaFlow (F := F) N
+        ((gridDiskBoundary N)[(e.symm k).val]'(e.symm k).isLt)
+        ((gridDiskBoundary N)[((e.symm k).val + 1) % (gridDiskBoundary N).length]'(Nat.mod_lt _ (by omega))) =
+      if N ≤ k.val ∧ k.val < 3 * N then (N : F) else 0 := by
+    intro k
+    have hval : (e.symm k).val = k.val := rfl
+    have hget : ∀ (j : ℕ) (hj : j < (gridDiskBoundary N).length),
+        (gridDiskBoundary N)[j]'hj = gridBoundaryPt N ⟨j, by omega⟩ := by
+      intro j hj; simp [gridDiskBoundary]
+    rw [hget _ _, hget _ _]
+    have h1 : (⟨(e.symm k).val, by omega⟩ : Fin (4 * N)) = k := Fin.ext rfl
+    have h2 : (⟨((e.symm k).val + 1) % (gridDiskBoundary N).length, by rw [hval, hlen]; exact Nat.mod_lt _ (by omega)⟩ : Fin (4 * N)) =
+        ⟨(k.val + 1) % (4 * N), Nat.mod_lt _ (by omega)⟩ := Fin.ext (by dsimp only; rw [hval, hlen])
+    rw [h1, h2]
+    by_cases hlast : k.val + 1 = 4 * N
+    · have hfin : (⟨(k.val + 1) % (4 * N), Nat.mod_lt _ (by omega)⟩ : Fin (4 * N)) = ⟨0, by omega⟩ :=
+        Fin.ext (by dsimp only; rw [hlast, Nat.mod_self])
+      rw [hfin]
+      unfold gridDiskAreaFlow gridBoundaryPt; dsimp only
+      have ha : ¬ (k.val < N) := by omega
+      have hb : ¬ (k.val < 2 * N) := by omega
+      have hc : ¬ (k.val < 3 * N) := by omega
+      have hd : ¬ (N ≤ k.val ∧ k.val < 3 * N) := by omega
+      have h0 : 0 < N := by omega
+      rw [dite_eq_right ha, dite_eq_right hb, dite_eq_right hc, dite_eq_left h0, ite_eq_right hd]
+      simp only [gridX_gridPt, gridY_gridPt, Nat.cast_zero]; ring
+    · have hfin : (⟨(k.val + 1) % (4 * N), Nat.mod_lt _ (by omega)⟩ : Fin (4 * N)) = ⟨k.val + 1, by omega⟩ :=
+        Fin.ext (by dsimp only; exact Nat.mod_eq_of_lt (by omega))
+      rw [hfin]
+      unfold gridDiskAreaFlow gridBoundaryPt; dsimp only
+      by_cases hk1 : k.val < N
+      · have hnot : ¬ (N ≤ k.val ∧ k.val < 3 * N) := by omega
+        rw [dite_eq_left hk1, ite_eq_right hnot]
+        by_cases hk1' : k.val + 1 < N
+        · rw [dite_eq_left hk1']; simp only [gridX_gridPt, gridY_gridPt, Nat.cast_zero]; ring
+        · have hk2' : k.val + 1 < 2 * N := by omega
+          rw [dite_eq_right hk1', dite_eq_left hk2']
+          simp only [gridX_gridPt, gridY_gridPt, Nat.cast_zero]
+          have h0 : k.val + 1 - N = 0 := by omega
+          rw [h0, Nat.cast_zero]; ring
+      · by_cases hk2 : k.val < 2 * N
+        · have hin : N ≤ k.val ∧ k.val < 3 * N := by omega
+          have hk1' : ¬ (k.val + 1 < N) := by omega
+          rw [dite_eq_right hk1, dite_eq_left hk2, dite_eq_right hk1', ite_eq_left hin]
+          by_cases hk2' : k.val + 1 < 2 * N
+          · rw [dite_eq_left hk2']; simp only [gridX_gridPt, gridY_gridPt]
+            have hstep : k.val + 1 - N = (k.val - N) + 1 := by omega
+            rw [hstep, Nat.cast_add, Nat.cast_one]; ring
+          · have hk3' : k.val + 1 < 3 * N := by omega
+            rw [dite_eq_right hk2', dite_eq_left hk3']; simp only [gridX_gridPt, gridY_gridPt]
+            have h1' : k.val - N = N - 1 := by omega
+            have h2' : 3 * N - (k.val + 1) = N := by omega
+            rw [h1', h2', Nat.cast_sub (by omega), Nat.cast_one]; ring
+        · by_cases hk3 : k.val < 3 * N
+          · have hin : N ≤ k.val ∧ k.val < 3 * N := by omega
+            have hk1' : ¬ (k.val + 1 < N) := by omega
+            have hk2' : ¬ (k.val + 1 < 2 * N) := by omega
+            rw [dite_eq_right hk1, dite_eq_right hk2, dite_eq_left hk3,
+              dite_eq_right hk1', dite_eq_right hk2', ite_eq_left hin]
+            by_cases hk3' : k.val + 1 < 3 * N
+            · rw [dite_eq_left hk3']; simp only [gridX_gridPt, gridY_gridPt]
+              have hstep : 3 * N - k.val = (3 * N - (k.val + 1)) + 1 := by omega
+              rw [hstep, Nat.cast_add, Nat.cast_one]; ring
+            · rw [dite_eq_right hk3']; simp only [gridX_gridPt, gridY_gridPt, Nat.cast_zero]
+              have h1' : 3 * N - k.val = 1 := by omega
+              have h2' : 4 * N - (k.val + 1) = N := by omega
+              rw [h1', h2', Nat.cast_one]; ring
+          · have hnot : ¬ (N ≤ k.val ∧ k.val < 3 * N) := by omega
+            have hk1' : ¬ (k.val + 1 < N) := by omega
+            have hk2' : ¬ (k.val + 1 < 2 * N) := by omega
+            have hk3' : ¬ (k.val + 1 < 3 * N) := by omega
+            rw [dite_eq_right hk1, dite_eq_right hk2, dite_eq_right hk3,
+              dite_eq_right hk1', dite_eq_right hk2', dite_eq_right hk3', ite_eq_right hnot]
+            simp only [gridX_gridPt, gridY_gridPt, Nat.cast_zero]; ring
+  simp_rw [hterm]
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  have hcard : (Finset.univ.filter (fun k : Fin (4 * N) => N ≤ k.val ∧ k.val < 3 * N)).card = 2 * N := by
+    have hbij : (Finset.univ.filter (fun k : Fin (4 * N) => N ≤ k.val ∧ k.val < 3 * N)) =
+        (Finset.range (2 * N)).attach.image (fun j => ⟨N + j.1, by have := Finset.mem_range.mp j.2; omega⟩) := by
+      ext k
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Finset.mem_attach]
+      constructor
+      · intro hk
+        refine ⟨⟨k.val - N, Finset.mem_range.mpr (by omega)⟩, Fin.ext (by dsimp only; omega)⟩
+      · rintro ⟨⟨j, hj⟩, rfl⟩
+        have := Finset.mem_range.mp hj
+        dsimp only; omega
+    rw [hbij, Finset.card_image_of_injective]
+    · rw [Finset.card_attach, Finset.card_range]
+    · intro a b hab
+      apply Subtype.ext
+      have := congrArg Fin.val hab
+      dsimp only at this
+      omega
+  rw [hcard]; push_cast; ring
+
+lemma gridDisk_h1_zero_and_lower_bound {K : Type*}
+    [Field K] [LinearOrder K] [IsStrictOrderedRing K] (N : ℕ) (hN : 1 ≤ N) :
+    LinearMap.ker (triadMap (F := K) (gridDisk N)) =
+      LinearMap.range (cobdryMap (F := K) (gridDisk N)) ∧
+    (∃ C : K, HUUpperBound (gridDisk N) C) ∧
+    HUAttainedLowerBound (gridDisk N) ((N : K) / 2) ∧
+    (∀ C : K, HUUpperBound (gridDisk N) C → (N : K) / 2 ≤ C) := by
+  have hh1 := gridDisk_h1_zero (F := K) N
+  have hfin : ∃ C : K, HUUpperBound (gridDisk N) C :=
+    (h1_clique_complex_finiteness_iff (F := K) (gridDisk N)).2.mpr hh1
+  have hlb : HUAttainedLowerBound (gridDisk N) ((N : K) / 2) := by
+    refine ⟨gridDiskAreaFlow N, gridDiskAreaFlow_skew N, gridDiskAreaFlow_defect_le_one N, ?_⟩
+    intro c hc hpot
+    have hsc := gridDiskBoundary_isSimpleCycle N hN
+    have hbd := coboundary_cycle_sum_and_lower_bound.2 hpot (gridDiskBoundary N) hsc
+    rw [gridDiskBoundary_area_sum N hN] at hbd
+    have hlen : (gridDiskBoundary N).length = 4 * N := List.length_ofFn
+    rw [hlen] at hbd
+    have hNpos : (0 : K) < (N : K) := by exact_mod_cast (show 0 < N by omega)
+    have hnn : (0 : K) ≤ 2 * (N : K) * (N : K) := by positivity
+    rw [abs_of_nonneg hnn] at hbd
+    push_cast at hbd
+    have h2 : (N : K) / 2 ≤ c := by nlinarith
+    linarith
+  have hall : ∀ C : K, HUUpperBound (gridDisk N) C → (N : K) / 2 ≤ C := by
+    intro C hC
+    by_contra hlt; push Not at hlt
+    obtain ⟨f, hs, hd, hno⟩ := hlb
+    exact hno C hlt (hC f hs hd)
+  exact ⟨hh1, hfin, hlb, hall⟩
+
+/-- **THEOREM 11 (`gridDisk_h1_zero_unbounded_hu`)**:
+Resolves boundedness of `C_HU(G)` across finite graphs with trivial clique-complex first
+cohomology `H¹(Cl(G); F) = 0`:
+1. For EVERY `N ≥ 1` and linearly ordered field `F`, the `N × N` triangulated grid disk
+   `gridDisk N` satisfies `H¹(Cl(gridDisk N); F) = 0` (`ker d¹ = range d⁰`), admits a finite
+   Hyers–Ulam upper bound (`∃ C, HUUpperBound (gridDisk N) C`), and attains the lower bound
+   `HUAttainedLowerBound (gridDisk N) ((N : F) / 2)` (hence `∀ C, HUUpperBound (gridDisk N) C →
+   (N : F) / 2 ≤ C`);
+2. Over `ℝ`, `huConstReal G` is unbounded across finite graphs with `H¹(Cl(G); ℝ) = 0`:
+   `∀ M : ℝ, ∃ n G, ker d¹ = range d⁰ ∧ (∃ C, HUUpperBound G C) ∧ M < huConstReal G`. -/
+theorem gridDisk_h1_zero_unbounded_hu {F : Type*}
+    [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
+    (∀ N : ℕ, 1 ≤ N →
+      LinearMap.ker (triadMap (F := F) (gridDisk N)) =
+        LinearMap.range (cobdryMap (F := F) (gridDisk N)) ∧
+      (∃ C : F, HUUpperBound (gridDisk N) C) ∧
+      HUAttainedLowerBound (gridDisk N) ((N : F) / 2) ∧
+      (∀ C : F, HUUpperBound (gridDisk N) C → (N : F) / 2 ≤ C)) ∧
+    (∀ M : ℝ, ∃ (n : ℕ) (G : SimpleGraph (Fin n)),
+      LinearMap.ker (triadMap (F := ℝ) G) = LinearMap.range (cobdryMap (F := ℝ) G) ∧
+      (∃ C : ℝ, HUUpperBound G C) ∧ M < huConstReal G) := by
+  refine ⟨fun N hN => gridDisk_h1_zero_and_lower_bound (K := F) N hN, fun M => ?_⟩
+  obtain ⟨N0, hN0⟩ := exists_nat_gt (2 * M)
+  let N : ℕ := max N0 1
+  have hN1 : 1 ≤ N := le_max_right N0 1
+  obtain ⟨hh1, ⟨C₀, hC₀⟩, _, hall⟩ := gridDisk_h1_zero_and_lower_bound (K := ℝ) N hN1
+  refine ⟨(N + 1) * (N + 1), gridDisk N, hh1, ⟨C₀, hC₀⟩, ?_⟩
+  have hC₀_ge : (N : ℝ) / 2 ≤ C₀ := hall C₀ hC₀
+  have hC₀_nn : (0 : ℝ) ≤ C₀ := by
+    have : (0 : ℝ) ≤ (N : ℝ) / 2 := by positivity
+    linarith
+  have hne : { C : ℝ | 0 ≤ C ∧ HUUpperBound (gridDisk N) C }.Nonempty := ⟨C₀, hC₀_nn, hC₀⟩
+  have hge : (N : ℝ) / 2 ≤ huConstReal (gridDisk N) := by
+    apply le_csInf hne
+    intro x hx
+    exact hall x hx.2
+  have hNgt : 2 * M < (N : ℝ) := lt_of_lt_of_le hN0 (by exact_mod_cast le_max_left N0 1)
+  linarith
 
 end SincovStabilityChordal
 

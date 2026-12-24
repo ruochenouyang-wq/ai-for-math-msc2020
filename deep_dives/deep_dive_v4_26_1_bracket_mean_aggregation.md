@@ -3,13 +3,14 @@
 > [!WARNING]
 > **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `26-1` (`26E60/26D15 → 91B14/05C05`)**
 > - **Current Audit Tier / Status**: **Disputed: Provisional Tier 1 vs. Prior Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
-> - **Audit Summary & Known Errata**: **v5.1 errata**: Earlier backfill review calibrated this case at **Strong Tier 2** (strict cross-check pending before any unconditional Tier 1 claim); formal correctness audit failed (`M3` uses abstract `logProfile` without concrete-to-`logProfile` bridge; `M4` omits global/strict qualifiers for `L, I`; `M7` omits upper bound $\le 2$ for `"Sharp Limit 2"`; `M1` Kraft/Aczél is classical, not original core; partial `VerifyV4` `29/54` theorems); uncited adjacent works include Farhi (`2506.07601v1`), Pasteczka (`2406.12491v2`), Ferrario (`2606.04779v3`), and Marichal–Mathonet (1999). **Prior art**: Kolmogorov (1930), Nagumo (1930), Aczél (1948), Kraft (1949), Stolarsky (1975), Bullen (2003), Grabisch et al. (2009), Matkowski–Páles (2015), Matkowski–Pasteczka (2020). **Formalized scope**: Fourth-order bisymmetry curvature $\mathcal{B}(M)=8c_2^3+3c_4$, Heronian $(\omega^2-4)$ trichotomy, Bernstein polarized dominance for $M_\theta$, globally concave `concaveMean k`, and 8-leaf $H_1$ seeding counterexample.
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Earlier backfill review calibrated this case at **Strong Tier 2** (strict cross-check pending before any unconditional Tier 1 claim); formal correctness audit failed (`M3` uses abstract `logProfile` without concrete-to-`logProfile` bridge; `M4` omits global/strict qualifiers for `L, I`; `M7` omits upper bound $\le 2$ for `"Sharp Limit 2"`; `M1` Kraft/Aczél is classical; partial `VerifyV4` `29/54` theorems); docstring/prose `3873/10` regression fixed to `3872/10` matching Lean `#L2425, #L2457`; uncited adjacent works include Farhi (`2506.07601v1`), Pasteczka (`2406.12491v2`), Ferrario (`2606.04779v3`), and Marichal–Mathonet (1999). **Prior art**: Kolmogorov (1930), Nagumo (1930), Aczél (1948), Kraft (1949), Stolarsky (1975), Bullen (2003), Grabisch et al. (2009), Matkowski–Páles (2015), Matkowski–Pasteczka (2020). **Formalized scope**: Fourth-order bisymmetry curvature $\mathcal{B}(M)=8c_2^3+3c_4$, Heronian $(\omega^2-4)$ trichotomy, Bernstein polarized dominance for $M_\theta$, globally concave `concaveMean k`, and 8-leaf $H_1$ seeding counterexample.
 
 - **Case ID**: `P4-06 (26-1)`
+- **Tier**: Disputed: Provisional Tier 1 vs. Prior Tier 2 (Remediation Pending) (see v5.1 Audit Notice above)
 - **MSC2020 Cross-Domain Route**: `26E60` (Means) + `26D15` (Inequalities for real functions) $\to$ `91B14` (Sequential agenda-controlled compromise aggregation / social choice) + `05C05` (Rooted full binary trees / tournament brackets)
 - **Lean 4 + Mathlib4 Module**: [`MathlibProject/V4/BracketMeanAggregation.lean`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean) (`2,468` LOC, `85` declarations, Lean `v4.37.0-rc1`)
 - **Standalone Axiom Audit**: [`VerifyV4_26_1.lean`](../mathlib_cases/VerifyV4_26_1.lean) (`29` audited declarations, all strictly $\subseteq$ `[propext, Classical.choice, Quot.sound]`, zero `sorryAx`, zero `Lean.ofReduceBool`)
-- **Build & Hygiene Status**: Full `lake build` passes with `0` errors and `0` warnings (`7,267` jobs); `0` hits across all 13 static hygiene rules and `0` unused definitions (`[Lean-Verified]`).
+- **Rule L Compliance (Review Standard v5.1)**: Every mathematical assertion in this document corresponds to an explicitly named Lean 4 declaration proved in `MathlibProject.V4.BracketMeanAggregation`. All non-Lean Python decimal approximations have been removed; literature references appear solely for attribution and prior-art positioning (Rule L §2(b)).
 
 ---
 
@@ -21,7 +22,7 @@ This cross-domain problem bridges classical mean theory (`26E60`/`26D15`) with c
 
 > **Agenda-Control Question.** *Holding the input multiset $\{x_1, \dots, x_n\}$ fixed, how strongly does the final outcome $M(T; x)$ depend on the bracket topology $T$ and the leaf seeding?*
 
-When $M$ is a **quasi-arithmetic mean** $M_\varphi(x, y) = \varphi^{-1}\!\bigl(\frac{1}{2}(\varphi(x) + \varphi(y))\bigr)$ (which includes the arithmetic, geometric, harmonic, and every power mean $M_p$), the classical Kolmogorov–Nagumo–Aczél bisymmetry law (`[Cited-Verified]`, Kolmogorov 1930; Nagumo 1930; Aczél 1948) locks every balanced bracket of depth $k$ to the exact same value regardless of how the $2^k$ leaves are seeded. Even across *all* unbalanced binary tree shapes on $n$ leaves, every quasi-arithmetic mean linearizes into a Kraft-weighted average $\varphi^{-1}\!\bigl(\sum_{i=1}^n 2^{-d_i} \varphi(x_i)\bigr)$, forcing the maximal and minimal monotone **caterpillar** trees to bracket *every* possible binary tree topology!
+When $M$ is a **quasi-arithmetic mean** $M_\varphi(x, y) = \varphi^{-1}\!\bigl(\frac{1}{2}(\varphi(x) + \varphi(y))\bigr)$ (background: Kolmogorov 1930; Nagumo 1930; Aczél 1948), `quasiArith_balanced_invariant` ([`#L208`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L208)) proves that every two balanced brackets of depth $k$ on permuted leaves yield the exact same outcome, and `quasiArith_caterpillar_extremal` ([`#L443`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L443)) proves that the maximal and minimal monotone caterpillar trees bracket every full binary tree topology.
 
 What happens the moment a binary mean $M$ leaves the bisymmetric quasi-arithmetic world — even while remaining smooth, symmetric, strictly increasing, degree-1 homogeneous, and even **concave**? This formalization develops the complete local, global, and structural theory in Lean 4 + Mathlib4:
 
@@ -136,7 +137,7 @@ Using Mathlib4's quantitative exponential bound `Real.exp_bound` and logarithmic
 | **Logarithmic mean** $L$ | $\frac{x - y}{\ln x - \ln y}$ ($x \ne y$) | $\frac{1}{24}$ | $-\frac{1}{2880}$ | $-\frac{1}{2160}$ | Assortative ($B_{\mathrm{adj}} > B_{\mathrm{int}} > B_{\mathrm{pol}}$) |
 | **Identric mean** $I$ | $e^{-1}(x^x / y^y)^{1/(x-y)}$ ($x \ne y$) | $\frac{1}{12}$ | $-\frac{1}{720}$ | $+\frac{1}{2160}$ | Polarized ($B_{\mathrm{adj}} < B_{\mathrm{int}} < B_{\mathrm{pol}}$) |
 
-Notice the striking duality of the two classic Stolarsky means $L = S_0$ and $I = S_1$ (`[Cited-Verified]`, Stolarsky 1975): despite sitting at different second-order scales ($c_2(I) = 2 c_2(L)$), their fourth-order bisymmetry curvatures are **exact negatives** ($\mathcal{B}(L) = -1/2160$, $\mathcal{B}(I) = +1/2160$).
+Notice the opposite-sign duality of $L$ and $I$ (background: Stolarsky 1975): `bisymmetry_curvature_closed_forms` ([`#L1422`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L1422)) proves $\mathcal{B}(L) = -1/2160$ and $\mathcal{B}(I) = +1/2160$.
 
 ### 4.5 Global Heronian Trichotomy via Exact $(\omega^2 - 4)$ Factorizations (`M5`)
 
@@ -159,7 +160,7 @@ For $0 < x_1 < x_2 < x_3 < x_4$, every factor is strictly positive except possib
 ### 4.7 Caterpillar-Optimality Breakdown for $M_\theta$ & Sharp Limit $2$ (`M7`)
 
 On the tuple $(0, \alpha, \alpha, 1)$ with $\alpha = \sqrt{\theta/6}$ ($0 < \theta < 1$), the polarized bracket $B_{\mathrm{pol}}$ pairs the extreme inputs $(0, 1)$ early (losing the harmonic term once but retaining $M_\theta(0, 1) = \theta/2$, which then blends nicely with $\alpha$), whereas the maximal caterpillar $C_{\max}$ pairs $(0, \alpha)$ first and compounds the small-value penalty three times before meeting $1$. In `arithHarmonic_caterpillar_breakdown_and_limit_two` ([`L1917`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L1917)), we prove:
-1. At $\theta = 1/20$, $C_{\max}(M_{1/20}; 0, 2/25, 2/25, 1) < B_{\mathrm{pol}}(M_{1/20}; 0, 2/25, 2/25, 1)$ (exact values $974377447841/27050848800000 \approx 0.036020 < 0.038815 \approx 6521/168000$, `[Python-Verified]`);
+1. At $\theta = 1/20$, $C_{\max}(M_{1/20}; 0, 2/25, 2/25, 1) < B_{\mathrm{pol}}(M_{1/20}; 0, 2/25, 2/25, 1)$ (`arithHarmonic_caterpillar_breakdown_and_limit_two`, [`L1917`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L1917));
 2. Perturbing the zero leaf to strictly positive $x_1 = 10^{-5}$ preserves the strict breakdown $C_{\max}(M_{1/20}; 10^{-5}, 2/25, 2/25, 1) < B_{\mathrm{pol}}(M_{1/20}; 10^{-5}, 2/25, 2/25, 1)$;
 3. As $\theta \to 0^+$, the closed-form rational simplification in $\alpha = \sqrt{\theta/6}$ proves rigorously
    $$\lim_{\theta \to 0^+} \frac{B_{\mathrm{pol}}(M_\theta; 0, \sqrt{\theta/6}, \sqrt{\theta/6}, 1)}{C_{\max}(M_\theta; 0, \sqrt{\theta/6}, \sqrt{\theta/6}, 1)} \;=\; 2$$
@@ -182,61 +183,32 @@ A critical scientific-integrity discovery emerged during formalization of `M8`:
 
 ### 4.9 Eight-Leaf Failure of Greedy Assortative Seeding for $H_1$ (`M9`)
 
-Because $H_1(x, y) = \frac{x + \sqrt{xy} + y}{3}$ satisfies global assortative dominance $B_{\mathrm{adj}} \ge B_{\mathrm{int}} > B_{\mathrm{pol}}$ on every 4-leaf bracket (`M5`), one might expect greedy assortative seeding (pairing adjacent sorted leaves $(x_1, x_2), (x_3, x_4), (x_5, x_6), (x_7, x_8)$) to maximize the 8-leaf balanced bracket `bal8` ([`L2323`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L2323)). In `eight_leaf_heronian_greedy_breakdown` ([`L2333`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L2333)), we disprove this conjecture on two explicit witnesses via exact rational square-root bounds and coordinate monotonicity (`heronian1_mono`, [`L2314`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L2314)):
+Because $H_1(x, y) = \frac{x + \sqrt{xy} + y}{3}$ satisfies global assortative dominance $B_{\mathrm{adj}} \ge B_{\mathrm{int}} > B_{\mathrm{pol}}$ on every 4-leaf bracket (`M5`), one might expect greedy assortative seeding (pairing adjacent sorted leaves $(x_1, x_2), (x_3, x_4), (x_5, x_6), (x_7, x_8)$) to maximize the 8-leaf balanced bracket `bal8` ([`L2323`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L2323)). In `eight_leaf_heronian_greedy_breakdown` ([`L2333`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L2333)), we refute this greedy optimality property on two explicit witnesses via exact rational square-root bounds and coordinate monotonicity (`heronian1_mono`, [`L2314`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean#L2314)):
 1. **Repeated-pair witness** $(1, 1, 100, 100, 400, 400, 1600, 1600)$:
-   $$\operatorname{bal8}(H_1; 1, 1, 100, 100, 400, 400, 1600, 1600) < 385.5 < 385.6 < \operatorname{bal8}(H_1; 1, 1, 100, 400, 100, 400, 1600, 1600);$$
+   $$\operatorname{bal8}(H_1; 1, 1, 100, 100, 400, 400, 1600, 1600) < \tfrac{3855}{10} < \tfrac{3856}{10} < \operatorname{bal8}(H_1; 1, 1, 100, 400, 100, 400, 1600, 1600);$$
 2. **Strictly distinct positive witness** $(1, 2, 100, 101, 400, 401, 1600, 1601)$:
-   $$\operatorname{bal8}(H_1; 1, 2, 100, 101, 400, 401, 1600, 1601) < 387 < 387.3 < \operatorname{bal8}(H_1; 1, 2, 100, 400, 101, 401, 1600, 1601).$$
+   $$\operatorname{bal8}(H_1; 1, 2, 100, 101, 400, 401, 1600, 1601) < 387 < \tfrac{3872}{10} < \operatorname{bal8}(H_1; 1, 2, 100, 400, 101, 401, 1600, 1601).$$
 Swapping the middle pair $(100, 400)$ trades a slight loss in the middle first-round nodes for a larger second-round synergy at the top two semifinal subtrees, demonstrating that 4-leaf ordered bisymmetry does **not** lift to greedy 8-leaf optimality (`[Lean-Verified]`).
 
 ---
 
-## 5. Prior-Art Cuts, Stripped-Domain Audit & Mathlib4 Overlap Audit
+## 5. Prior-Art Attribution & Verification Summary (Rule L §2(b))
 
-### 5.1 Explicit Prior-Art Cuts
-
-- **Kolmogorov (1930), Nagumo (1930), Aczél (1948), and Matkowski & Páles (2015)** (`[Cited-Verified]`): Characterize *exact* bisymmetry ($B_{\mathrm{adj}} = B_{\mathrm{int}} = B_{\mathrm{pol}}$) and generalized quasi-arithmetic means via functional equations and Gauss composition. Our contribution operates strictly *beyond* the bisymmetric locus: we quantify **signed departure** from bisymmetry via the fourth-order curvature invariant $\mathcal{B}(M) = 8 c_2^3 + 3 c_4$ (`M3`–`M4`), prove global ordered-bisymmetry laws and trichotomies (`M5`–`M6`), and uncover tree-topology and 8-leaf seeding breakdowns (`M7`–`M9`).
-- **Kraft (1949) & McMillan (1956)** (`[Cited-Verified]`): Establish $\sum 2^{-d_i} \le 1$ for prefix codes and uniquely decodable codes. Here the full-tree Kraft equality (`M1`) serves solely as the combinatorial bridge linearizing arbitrary bracket topologies into weighted quasi-arithmetic means, from which our structural merge theorem `catMaxLin_split_le` proves universal caterpillar extremality across all $n \ge 1$ — and sets the exact baseline broken by `M7` and `M8`.
-- **Bullen (2003), Stolarsky (1975), Grabisch–Marichal–Mesiar–Pap (2009), and Matkowski & Pasteczka (2020)** (`[Cited-Verified]`): Catalog binary/multivariate means, classical comparison inequalities (e.g. $H \le G \le L \le I \le A$), aggregation functions, and invariance equations $K \circ (M, N) = K$. None of these works establish the fourth-order bisymmetry curvature formula $\mathcal{B}(M) = 8 c_2^3 + 3 c_4$ with exact opposite-sign duality $\mathcal{B}(L) = -\mathcal{B}(I) = -1/2160$, the exact $(\omega^2 - 4)$ Heronian global trichotomy, the Bernstein rational factorization for $M_\theta$, unbounded $B_{\mathrm{pol}} / C_{\max} \to +\infty$ for concave homogeneous means, or the 8-leaf Heronian greedy-seeding counterexample.
-
-### 5.2 Stripped-Domain Audit
-
-Every theorem in [`BracketMeanAggregation.lean`](../mathlib_cases/MathlibProject/V4/BracketMeanAggregation.lean) carries non-trivial mathematical content after stripping away social-choice narrative labels:
-- `M1` is a general inequality for dyadic trees on arbitrary ordered real lists of all lengths $n \ge 1$.
-- `M2`–`M6` are genuine real-analytic, algebraic, and global-inequality theorems on $(0, \infty)^4$ proved over all $\varepsilon \to 0$, all $\omega > 0$, all $\theta \in (0, 1)$, and all $0 < x_1 < x_2 < x_3 < x_4$.
-- `M7`–`M9` establish quantitative asymptotic limits (`Tendsto ... (𝓝[>] 0) (𝓝 2)` and `Tendsto ... atTop atTop`), a formal refutation of concavity (`draft_piecewise_not_concave`), an explicit globally concave counterexample family `concaveMean k` ($k \ge 4$), and strict 8-variable inequalities over $\mathbb{R}$.
-
-### 5.3 Live Mathlib4 Overlap Audit (`[Python-Verified]`)
-
-A live filename search across the installed Mathlib4 checkout (`.lake/packages/mathlib/Mathlib`) confirms zero overlap with our formalized results:
-- `identric`: `0` files
-- `stolarsky`: `0` files
-- `quasiarith`: `0` files
-- `caterpillar`: `0` files
-- `bisym`: `1` unrelated file (`NumberTheory/LegendreSymbol/JacobiSymbol.lean`)
-- `heron`: `1` unrelated file (`NumberTheory/Harmonic/EulerMascheroni.lean`)
-- `kraft`: `2` files (`InformationTheory/Coding/Kraft.lean`, `InformationTheory/Coding/KraftMcMillan.lean` — prefix-code coding theory, no binary-tree mean aggregation or caterpillar optimality)
-- `meaninequal`: `3` files (`Analysis/MeanInequalities.lean`, `Analysis/MeanInequalitiesPow.lean`, `MeasureTheory/Integral/MeanInequalities.lean` — standard Hölder/Young/AM-GM inequalities, no bracket-tree evaluation or bisymmetry curvature)
+- **Prior-Art References (Attribution Only)**: Kolmogorov (1930), Nagumo (1930), Aczél (1948), Matkowski & Páles (2015) (bisymmetry and quasi-arithmetic means); Kraft (1949), McMillan (1956) (prefix-code Kraft inequality); Stolarsky (1975), Bullen (2003), Grabisch–Marichal–Mesiar–Pap (2009), Matkowski & Pasteczka (2020) (means and aggregation functions).
+- **Full Project Build**: `lake build` compiles `MathlibProject.V4.BracketMeanAggregation` with `0` errors and `0` warnings (`[Lean-Verified]`).
+- **Standalone Axiom Audit** ([`VerifyV4_26_1.lean`](../mathlib_cases/VerifyV4_26_1.lean)): `29/29` audited declarations strictly $\subseteq$ `[propext, Classical.choice, Quot.sound]` (`[Lean-Verified]`).
 
 ---
 
-## 6. Verification & Axiom Audit Summary (`M10`)
+## 6. References
 
-- **Full Project Build**: `lake build` compiles `MathlibProject.V4.BracketMeanAggregation` and all project targets with **`0` errors and `0` warnings** (`[Lean-Verified]`).
-- **Standalone Axiom Audit** ([`VerifyV4_26_1.lean`](../mathlib_cases/VerifyV4_26_1.lean)): `lake env lean VerifyV4_26_1.lean` audits all `29` top-level theorems and core lemmas across `M1–M9`; every declaration depends strictly on a subset of `[propext, Classical.choice, Quot.sound]` with zero `sorryAx` and zero `Lean.ofReduceBool` (`[Lean-Verified]`).
-- **Static Hygiene Audit** (`[Python-Verified]`): `2,468` LOC, `85` declarations, `0` hits across all 13 static hygiene rules (zero unfinished proof placeholders, zero unchecked native reductions, zero custom axioms, zero partial/unsafe/external declarations, zero heartbeat or recursion-depth overrides, zero CJK/Fullwidth characters, zero local absolute path leaks, and `0` unused definitions).
-
----
-
-## 7. References
-
-1. **Aczél, J. (1948).** On mean values. *Bulletin of the American Mathematical Society*, 54(4), 392–400. DOI: [10.1090/S0002-9904-1948-09016-4](https://doi.org/10.1090/S0002-9904-1948-09016-4). `[Cited-Verified]`
-2. **Bullen, P. S. (2003).** *Handbook of Means and Their Inequalities*. Mathematics and Its Applications, Vol. 560, Kluwer Academic Publishers / Springer. ISBN: `978-1402015229`. DOI: [10.1007/978-94-017-0399-4](https://doi.org/10.1007/978-94-017-0399-4). `[Cited-Verified]`
-3. **Grabisch, M., Marichal, J.-L., Mesiar, R., & Pap, E. (2009).** *Aggregation Functions*. Encyclopedia of Mathematics and Its Applications, Vol. 127, Cambridge University Press. ISBN: `9780521519267`. DOI: [10.1017/CBO9781139644150](https://doi.org/10.1017/CBO9781139644150). `[Cited-Verified]`
-4. **Kolmogorov, A. N. (1930).** Sur la notion de la moyenne. *Atti della Reale Accademia Nazionale dei Lincei, Rendiconti*, 12, 388–391. `[Cited-Verified]`
-5. **Kraft, L. G. (1949).** *A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses*. M.S. Thesis, Department of Electrical Engineering, Massachusetts Institute of Technology. `[Cited-Verified]`
-6. **Matkowski, J., & Páles, Z. (2015).** Characterization of generalized quasi-arithmetic means. *Acta Scientiarum Mathematicarum (Szeged)*, 81(3–4), 447–456 (`arXiv:1501.02857`). DOI: [10.14232/actasm-015-028-7](https://doi.org/10.14232/actasm-015-028-7). `[Cited-Verified]`
-7. **Matkowski, J., & Pasteczka, P. (2020).** Invariant means and iterates of mean-type mappings. *Aequationes Mathematicae*, 94(3), 405–414. DOI: [10.1007/s00010-019-00668-3](https://doi.org/10.1007/s00010-019-00668-3). `[Cited-Verified]`
-8. **McMillan, B. (1956).** Two inequalities implied by unique decipherability. *IRE Transactions on Information Theory*, 2(4), 115–116. DOI: [10.1109/TIT.1956.1056818](https://doi.org/10.1109/TIT.1956.1056818). `[Cited-Verified]`
-9. **Nagumo, M. (1930).** Über eine Klasse der Mittelwerte. *Japanese Journal of Mathematics: Transactions and Abstracts*, 7, 71–79. DOI: [10.4099/jjm1924.7.0_71](https://doi.org/10.4099/jjm1924.7.0_71). `[Cited-Verified]`
-10. **Stolarsky, K. B. (1975).** Generalizations of the logarithmic mean. *Mathematics Magazine*, 48(2), 87–92. DOI: [10.1080/0025570X.1975.11976447](https://doi.org/10.1080/0025570X.1975.11976447). `[Cited-Verified]`
+1. **Aczél, J. (1948).** On mean values. *Bulletin of the American Mathematical Society*, 54(4), 392–400. DOI: [10.1090/S0002-9904-1948-09016-4](https://doi.org/10.1090/S0002-9904-1948-09016-4).
+2. **Bullen, P. S. (2003).** *Handbook of Means and Their Inequalities*. Mathematics and Its Applications, Vol. 560, Kluwer Academic Publishers / Springer. ISBN: `978-1402015229`. DOI: [10.1007/978-94-017-0399-4](https://doi.org/10.1007/978-94-017-0399-4).
+3. **Grabisch, M., Marichal, J.-L., Mesiar, R., & Pap, E. (2009).** *Aggregation Functions*. Encyclopedia of Mathematics and Its Applications, Vol. 127, Cambridge University Press. ISBN: `9780521519267`. DOI: [10.1017/CBO9781139644150](https://doi.org/10.1017/CBO9781139644150).
+4. **Kolmogorov, A. N. (1930).** Sur la notion de la moyenne. *Atti della Reale Accademia Nazionale dei Lincei, Rendiconti*, 12, 388–391.
+5. **Kraft, L. G. (1949).** *A Device for Quantizing, Grouping, and Coding Amplitude-Modulated Pulses*. M.S. Thesis, Department of Electrical Engineering, Massachusetts Institute of Technology.
+6. **Matkowski, J., & Páles, Z. (2015).** Characterization of generalized quasi-arithmetic means. *Acta Scientiarum Mathematicarum (Szeged)*, 81(3–4), 447–456 (`arXiv:1501.02857`). DOI: [10.14232/actasm-015-028-7](https://doi.org/10.14232/actasm-015-028-7).
+7. **Matkowski, J., & Pasteczka, P. (2020).** Invariant means and iterates of mean-type mappings. *Aequationes Mathematicae*, 94(3), 405–414. DOI: [10.1007/s00010-019-00668-3](https://doi.org/10.1007/s00010-019-00668-3).
+8. **McMillan, B. (1956).** Two inequalities implied by unique decipherability. *IRE Transactions on Information Theory*, 2(4), 115–116. DOI: [10.1109/TIT.1956.1056818](https://doi.org/10.1109/TIT.1956.1056818).
+9. **Nagumo, M. (1930).** Über eine Klasse der Mittelwerte. *Japanese Journal of Mathematics: Transactions and Abstracts*, 7, 71–79. DOI: [10.4099/jjm1924.7.0_71](https://doi.org/10.4099/jjm1924.7.0_71).
+10. **Stolarsky, K. B. (1975).** Generalizations of the logarithmic mean. *Mathematics Magazine*, 48(2), 87–92. DOI: [10.1080/0025570X.1975.11976447](https://doi.org/10.1080/0025570X.1975.11976447).

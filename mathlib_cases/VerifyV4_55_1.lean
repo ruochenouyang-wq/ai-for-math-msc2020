@@ -42,3 +42,14 @@ open MatroidPortHomology
 #print axioms conM_eq_dualM_delM_dualM
 #print axioms FinMatroid.toMatroid_conM
 #print axioms mathlib_matroid_port_homology_theorem
+
+-- Section 12: Strict 3-Way Axiom Independence, Vector-Space Bridge, & Exposed Witnesses
+#print axioms vamos_v8_no_finDim_vectorSpace_rep
+#print axioms vamos_v8_ingleton_16_gt_15
+#print axioms k4_nonpure_explicit_facets
+#print axioms redBetti_eq_zero_of_maxCard
+#print axioms redBetti_all_zero_of_rref
+#print axioms not_H3_asPhi
+#print axioms psi3_satisfies_H3
+#print axioms strip6_satisfies_H1_notH2_H3
+#print axioms strict_three_way_axiom_independence

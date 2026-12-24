@@ -26,17 +26,18 @@ All foundations reuse native Mathlib4 structures: `ZMod p` (`[Fact (Nat.Prime p)
 `Matrix (Fin n) (Fin n) (ZMod p)`, `IsUnit`, `Matrix.mulVec`, `Matrix.vecMul`, `dotProduct`,
 `Finset.card`, and `Fintype.card` (zero custom field or matrix boilerplate; pure kernel reduction).
 
-## Main Theorems (M1–M9)
+## Main Theorems (M1–M9, Section 8, Section 9)
 1. `similarity_and_block_basis_invariance` (`M1`): `GL_n(F_p)` similarity invariance, arbitrary
-   consecutive `n`-step Krylov block spanning, and finite multiplicative order `1 ≤ P ≤ p^(n^2)`.
-2. `binary_reachability_invertibility_dichotomy` (`M2`): Odd-prime singular obstruction
-   `|R_T(A, b)| ≤ 2 * p^(n-1) < p^n` for all `T` vs. finite-time full reachability for invertible
-   controllable pairs over every prime `p`.
+   consecutive `n`-step Krylov block spanning, and finite multiplicative period `1 ≤ P ≤ p^(n^2)`.
+2. `binary_reachability_invertibility_dichotomy` (`M2`) & `odd_prime_true_invertibility_dichotomy`
+   (Section 9): Odd-prime singular obstruction `|R_T(A, b)| ≤ 2 * p^(n-1) < p^n` for all `T`
+   (upgraded in Section 9 to all singular controllable pairs via `singular_controllable_exists_left_kernel`)
+   vs. finite-time full reachability for invertible controllable pairs over every prime `p`.
 3. `binary_kneser_stabilizer_and_krylov_upper_bound` (`M3`): Iterated binary Kneser–stabilizer
    lower bound `(1 + N_H(T)) * |H| ≤ |R_T|` and period-independent Krylov–Kneser universal upper
    bound `p^n - 1 ≤ k * n → IsFullReach A b (k * n)`.
 4. `nilpotent_block_companion_orbit_formula` (`M4`): Explicit block inverse, closed-form orbit,
-   Kalman controllability, and exact period `p * d` for `compNilBlock d` (`(t - 1)(t^d - 1)`).
+   Kalman controllability, and exact minimal orbit period `p * d` for `compNilBlock d`.
 5. `odd_prime_parity_obstruction_and_exact_missed_set` (`M5`): Universal odd-prime half-sum
    vanishing `∑ q : ZMod p, q = 0` and exact unreachability of all `p - 1` states `(-y, 0, ..., 0, y)`
    at `T = p * d`.
@@ -45,12 +46,16 @@ All foundations reuse native Mathlib4 structures: `ZMod p` (`[Fact (Nat.Prime p)
    exact super-Davenport horizon `p * d + 1`, and linear excess `n - p + 1` for `n ≥ p`.
 7. `davenport_basis_repetition_and_n1_exact_benchmark` (`M7`): Exact Davenport benchmark `n * (p - 1)`
    for cyclic shift `C_n` and exact `n = 1` maximum `M(1, p) = p - 1`.
-8. `exceptional_2_3_exhaustive_classification` & `concrete_super_davenport_witnesses_3_3_to_5_5` (`M8`):
-   Sound-and-complete in-kernel DP evaluator (pure kernel `decide`) classifying all `6` nonsingular
-   quadratics over `F_3^2` (`M(2, 3) = 5`) and all `18` nonsingular cubics over `F_3^3` (`M(3, 3) = 7`),
-   plus explicit witnesses at `(5, 5)`, `(6, 5)`, and `(7, 7)`.
+8. `exceptional_2_3_exhaustive_classification`, `concrete_super_davenport_witnesses_3_3_to_5_5`,
+   and `exact_minimax_2_3_and_3_3` (`M8` + Section 9): Sound-and-complete in-kernel DP evaluator
+   plus controllable canonical form similarity proving exact general minimax horizons `M(2, 3) = 5`
+   and `M(3, 3) = 7` over all invertible controllable pairs (with companion counts `6 = 4 + 2` and
+   `18 = 12 + 6`), plus explicit witnesses at `(5, 5)`, `(6, 5)`, and `(7, 7)`.
 9. `three_sharp_failure_boundaries` (`M9`): Singular odd-prime shift `J_n`, characteristic-2 collapse,
    and exact multi-input cokernel bypass threshold `m = p - 1` vs `m = p - 2` on `J_2`.
+10. `char2_exact_minimax_horizon` (Section 8) & `refute_OddPrimeMinimaxHorizonProp_4_7` (Section 9):
+    Exact characteristic-2 minimax horizon `M(n, 2) = n` (`n < 2*(n-1)+1` for `n ≥ 2`) and pure-kernel
+    refutation of `OddPrimeMinimaxHorizonProp 4 7` (`M(4, 7) ≥ 25 > 24 = max(4*6, 7*3+1)`).
 -/
 
 namespace BinaryKrylovHorizon
@@ -285,7 +290,9 @@ lemma hyperplane_card_eq {p n : ℕ} [Fact (Nat.Prime p)]
   simp only [Rest, Fintype.card_fun, ZMod.card, hcardSub]
 
 /-- **Main Theorem 2 (`binary_reachability_invertibility_dichotomy`, M2)**:
-Exact invertibility dichotomy for controllable single-input systems `(A, b)` over `F_p^n`:
+Left-kernel obstruction and invertible sufficiency for single-input systems `(A, b)` over `F_p^n`
+(upgraded to the full singular-vs-invertible dichotomy via `singular_controllable_exists_left_kernel`
+and `odd_prime_true_invertibility_dichotomy` in Section 9):
 1. For ALL odd primes `3 ≤ p`, ALL `n ≥ 1`, and ALL horizons `T : ℕ`, if `A` has a left kernel
    vector `w` (`w ᵥ* A = 0`) with `w ⬝ᵥ b ≠ 0`, then `w ⬝ᵥ x ∈ {0, w ⬝ᵥ b}` for every `x ∈ R_T`,
    `|R_T| ≤ 2 * p^(n-1) < p^n`, and `¬ IsFullReach A b T`;
@@ -1151,7 +1158,7 @@ matrix `A = compNilBlock d` of `P_n(t) = (t - 1)(t^d - 1)` satisfies:
 1. Explicit block invertibility `A * compNilBlockInv d = 1 ∧ compNilBlockInv d * A = 1` (`IsUnit A`);
 2. Closed-form orbit `krylovVec A e_0 (q * d + r) = nilBlockOrbitVec d q r` for all `q : ℕ, r < d`;
 3. Kalman controllability `IsControllable A e_0`;
-4. Exact period `p * d`: `krylovVec A e_0 (p * d) = e_0` and `∀ k, 0 < k → k < p * d → krylovVec A e_0 k ≠ e_0`. -/
+4. Exact minimal orbit period `p * d` of `e_0`: `krylovVec A e_0 (p * d) = e_0` and `∀ k, 0 < k → k < p * d → krylovVec A e_0 k ≠ e_0`. -/
 theorem nilpotent_block_companion_orbit_formula {p d : ℕ} [Fact (Nat.Prime p)] (hd : 2 ≤ d) :
     let A : Mat p (d + 1) := compNilBlock d
     let Ainv : Mat p (d + 1) := compNilBlockInv d
@@ -2524,12 +2531,12 @@ def isMaxPoly3F3 (c0 c1 c2 : ZMod 3) : Bool :=
   (c0 == 2 && c1 == 2 && c2 == 1)
 
 /-- **Main Theorem 8 (`exceptional_2_3_exhaustive_classification`, M8 part 1)**:
-Exhaustive in-kernel classification (pure kernel `decide`) of ALL `6` nonsingular companion
-polynomials `t^2 + c1 * t + c0` over `(ZMod 3)^2` (`c0 ≠ 0`):
-1. Every nonsingular quadratic companion reaches `(ZMod 3)^2` in `T = 5` steps (`M(2, 3) ≤ 5`);
+Exhaustive in-kernel classification (pure kernel `decide`) of all companion matrices `compMat2F3 c0 c1`
+(`c0 ≠ 0`) with `e_0` over `(ZMod 3)^2` (lifted to all invertible controllable pairs `(A, b)` with
+exact companion counts `6 = 4 + 2` in `exact_minimax_2_3_and_3_3`, Section 9):
+1. Every `compMat2F3 c0 c1` (`c0 ≠ 0`) reaches `(ZMod 3)^2` in `T = 5` steps;
 2. Full reachability at `T = 4` holds iff `¬ (c0 = 2 ∧ (c1 = 1 ∨ c1 = 2))`;
-3. The `2` primitive irreducible quadratics achieve exact horizon `T = 5 > 4 = max(n(p-1), p(n-1)+1)`:
-   `t^2 + t + 2` misses `(2, 1)` at `T = 4`, and `t^2 + 2t + 2` misses `(0, 2)` at `T = 4`. -/
+3. `compMat2F3 2 1` misses `(2, 1)` at `T = 4`, and `compMat2F3 2 2` misses `(0, 2)` at `T = 4`. -/
 theorem exceptional_2_3_exhaustive_classification :
     let e0 : Vec 3 2 := basisVec ⟨0, by omega⟩
     (∀ (c0 c1 : ZMod 3), c0 ≠ 0 → IsFullReach (compMat2F3 c0 c1) e0 5) ∧
@@ -2562,10 +2569,11 @@ theorem exceptional_2_3_exhaustive_classification :
     rw [hm2_dec] at h1; exact Bool.false_ne_true h1
 
 /-- **Main Theorem 9 (`concrete_super_davenport_witnesses_3_3_to_5_5`, M8 part 2)**:
-1. **Exhaustive `(3, 3)` Classification (`M(3, 3) = 7`)**: Across ALL `18` nonsingular cubic
-   companion polynomials over `(ZMod 3)^3` (pure kernel `decide`): all `18` reach in `T = 7` steps,
-   `12` (`isMaxPoly3F3 = false`) reach in `T = 6`, and `6` (`isMaxPoly3F3 = true`, including
-   `(t - 1)(t^2 - 1) ↔ (1, 2, 2)`) achieve exact horizon `T = 7 > 6 = n(p - 1)`;
+1. **Exhaustive `(3, 3)` Companion Classification** (lifted to all invertible controllable pairs `(A, b)`
+   with total companion count `18` and `compMat3F3 1 2 2 = compNilBlock 2` in `exact_minimax_2_3_and_3_3`,
+   Section 9): across all `compMat3F3 c0 c1 c2` (`c0 ≠ 0`) over `(ZMod 3)^3`, every matrix reaches in
+   `T = 7` steps, `12` (`isMaxPoly3F3 = false`) reach in `T = 6`, and `6` (`isMaxPoly3F3 = true`)
+   achieve exact horizon `T = 7`;
 2. **Higher-Prime Super-Davenport Witnesses** (direct instantiations of Theorem 6):
    - `(n = 5, p = 5)`: exact horizon `21 > 20`, missed-set cardinality `4`;
    - `(n = 6, p = 5)`: exact horizon `26 > 24`, missed-set cardinality `4`;
@@ -2858,5 +2866,700 @@ theorem three_sharp_failure_boundaries :
         have hv := congrArg ZMod.val h0
         rw [ZMod.val_natCast_of_lt (by omega), hneg1] at hv
         omega
+
+/-! ## Section 8: Exact Characteristic-2 Minimax Horizon (`M(n, 2) = n`) & Odd-Prime Predicate -/
+
+/-- **Theorem 11 (`char2_exact_minimax_horizon`)**:
+Over `ZMod 2`, for every dimension `n ≥ 1` and every Kalman-controllable pair `(A, b)` (invertible
+or singular), full binary reachability fails at `T = n - 1` (by cardinality `2^(n - 1) < 2^n`) and
+holds at `T = n` (since `{0, 1} = ZMod 2`). Hence `M(n, 2) = n` for all `n ≥ 1`, and for `n ≥ 2`
+we have `n < 2 * (n - 1) + 1`, explicitly refuting the unguarded formula `2 * (n - 1) + 1` at `p = 2`. -/
+theorem char2_exact_minimax_horizon :
+    (∀ (n : ℕ) (_hn : 1 ≤ n) (A : Mat 2 n) (b : Vec 2 n),
+      IsControllable A b → ¬ IsFullReach A b (n - 1) ∧ IsFullReach A b n) ∧
+    (∀ n : ℕ, 2 ≤ n → n < 2 * (n - 1) + 1) := by
+  refine ⟨?_, ?_⟩
+  · intro n hn A b hctrl
+    constructor
+    · intro hfull
+      have hsurj : Function.Surjective (binarySum A b (n - 1)) := fun x => hfull x
+      have hle : Fintype.card (Vec 2 n) ≤ Fintype.card (Fin (n - 1) → Bool) :=
+        Fintype.card_le_of_surjective _ hsurj
+      simp only [Vec, Fintype.card_fun, ZMod.card, Fintype.card_fin, Fintype.card_bool] at hle
+      have hlt : 2 ^ (n - 1) < 2 ^ n := Nat.pow_lt_pow_right (by omega) (by omega)
+      omega
+    · intro x
+      rcases hctrl x with ⟨c, hc⟩
+      refine ⟨fun j => decide (c j = 1), ?_⟩
+      dsimp only [binarySum]
+      have hterm : ∀ j : Fin n,
+          (if decide (c j = 1) = true then krylovVec A b j.val else 0) =
+            c j • krylovVec A b j.val := by
+        intro j
+        have hc01 : c j = 0 ∨ c j = 1 := by
+          have hlt := (c j).val_lt
+          have hval : (c j).val = 0 ∨ (c j).val = 1 := by omega
+          rcases hval with h0 | h1
+          · left; rw [← ZMod.natCast_zmod_val (c j), h0]; rfl
+          · right; rw [← ZMod.natCast_zmod_val (c j), h1]; rfl
+        rcases hc01 with h0 | h1
+        · simp [h0]
+        · simp [h1]
+      simp_rw [hterm]
+      exact hc
+  · intro n hn
+    omega
+
+/-- Candidate odd-prime minimax horizon predicate: every invertible controllable pair `(A, b)` over
+    `ZMod p` (`3 ≤ p`, `1 ≤ n`, `(n, p) ≠ (2, 3)`) reaches `Vec p n` within
+    `max (n * (p - 1)) (p * (n - 1) + 1)` steps. Refuted at `(n, p) = (4, 7)` in Section 9
+    (`refute_OddPrimeMinimaxHorizonProp_4_7`). -/
+def OddPrimeMinimaxHorizonProp (n p : ℕ) [Fact (Nat.Prime p)] : Prop :=
+  3 ≤ p → 1 ≤ n → ¬ (n = 2 ∧ p = 3) →
+    ∀ (A : Mat p n) (b : Vec p n), IsUnit A → IsControllable A b →
+      IsFullReach A b (max (n * (p - 1)) (p * (n - 1) + 1))
+
+/-! ## Section 9: Full M2 Dichotomy, Controllable Canonical Form (`M(2,3)=5`, `M(3,3)=7`), & `(4, 7)` Refutation -/
+
+/-- Over `ZMod p`, if `A.mulVec` is surjective on `Vec p n`, then `A` has a two-sided matrix inverse. -/
+lemma mulVec_surjective_imp_exists_inv {p n : ℕ} [Fact (Nat.Prime p)] (A : Mat p n)
+    (hsurj : Function.Surjective A.mulVec) :
+    ∃ Ainv : Mat p n, A * Ainv = 1 ∧ Ainv * A = 1 := by
+  have hbij : Function.Bijective A.mulVec :=
+    ⟨Finite.injective_iff_surjective.mpr hsurj, hsurj⟩
+  let e : Vec p n ≃ Vec p n := Equiv.ofBijective A.mulVec hbij
+  have he_apply : ∀ x, e x = A.mulVec x := fun _ => rfl
+  have he_symm_add : ∀ x y : Vec p n, e.symm (x + y) = e.symm x + e.symm y := by
+    intro x y
+    apply e.injective
+    rw [e.apply_symm_apply, he_apply, Matrix.mulVec_add, ← he_apply, ← he_apply,
+        e.apply_symm_apply, e.apply_symm_apply]
+  have he_symm_smul : ∀ (a : ZMod p) (x : Vec p n), e.symm (a • x) = a • e.symm x := by
+    intro a x
+    apply e.injective
+    rw [e.apply_symm_apply, he_apply, Matrix.mulVec_smul, ← he_apply, e.apply_symm_apply]
+  have he_symm_zero : e.symm 0 = 0 := by
+    apply e.injective
+    rw [e.apply_symm_apply, he_apply, Matrix.mulVec_zero]
+  have he_symm_sum : ∀ (f : Fin n → Vec p n), e.symm (∑ j : Fin n, f j) = ∑ j : Fin n, e.symm (f j) := by
+    intro f
+    classical
+    induction (Finset.univ : Finset (Fin n)) using Finset.induction_on with
+    | empty => simpa using he_symm_zero
+    | @insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, he_symm_add, ih]
+  let Ainv : Mat p n := fun i j => e.symm (basisVec j) i
+  have hAinv_mulVec : ∀ x : Vec p n, Ainv.mulVec x = e.symm x := by
+    intro x
+    have hx : x = ∑ j : Fin n, x j • basisVec j := by
+      ext i
+      simp [basisVec, Pi.single_apply]
+    have h1 : e.symm x = ∑ j : Fin n, x j • e.symm (basisVec j) := by
+      conv_lhs => rw [hx]
+      rw [he_symm_sum]
+      refine Finset.sum_congr rfl fun j _ => he_symm_smul (x j) (basisVec j)
+    rw [h1]
+    ext i
+    simp [Ainv, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+  refine ⟨Ainv, ?_, ?_⟩
+  · ext i j
+    have hcol : (A * Ainv).mulVec (basisVec j) = basisVec j := by
+      rw [← Matrix.mulVec_mulVec, hAinv_mulVec]
+      exact e.apply_symm_apply (basisVec j)
+    have hi := congrFun hcol i
+    simpa [Matrix.mulVec, dotProduct, basisVec, Pi.single_apply, Matrix.one_apply] using hi
+  · ext i j
+    have hcol : (Ainv * A).mulVec (basisVec j) = basisVec j := by
+      rw [← Matrix.mulVec_mulVec, hAinv_mulVec]
+      exact e.symm_apply_apply (basisVec j)
+    have hi := congrFun hcol i
+    simpa [Matrix.mulVec, dotProduct, basisVec, Pi.single_apply, Matrix.one_apply] using hi
+
+/-- **Left-Kernel Existence Bridge for M2 (`singular_controllable_exists_left_kernel`)**:
+For every prime `p`, every `n : ℕ`, and every singular controllable pair `(A, b)` over `ZMod p`,
+there exists a left kernel vector `w : Vec p n` with `Matrix.vecMul w A = 0` and `dotProduct w b ≠ 0`. -/
+theorem singular_controllable_exists_left_kernel {p n : ℕ} [Fact (Nat.Prime p)]
+    (A : Mat p n) (b : Vec p n) (hsing : ¬ IsUnit A) (hctrl : IsControllable A b) :
+    ∃ w : Vec p n, Matrix.vecMul w A = 0 ∧ dotProduct w b ≠ 0 := by
+  have hAt_not_surj : ¬ Function.Surjective Aᵀ.mulVec := by
+    intro hsurj
+    rcases mulVec_surjective_imp_exists_inv Aᵀ hsurj with ⟨B, hAB, hBA⟩
+    have h1 : A * Bᵀ = 1 := by
+      have ht := congrArg Matrix.transpose hBA
+      simpa [Matrix.transpose_mul, Matrix.transpose_transpose] using ht
+    have h2 : Bᵀ * A = 1 := by
+      have ht := congrArg Matrix.transpose hAB
+      simpa [Matrix.transpose_mul, Matrix.transpose_transpose] using ht
+    exact hsing ⟨⟨A, Bᵀ, h1, h2⟩, rfl⟩
+  have hAt_not_inj : ¬ Function.Injective Aᵀ.mulVec := by
+    intro hinj
+    exact hAt_not_surj (Finite.injective_iff_surjective.mp hinj)
+  have hex : ∃ u v : Vec p n, Aᵀ.mulVec u = Aᵀ.mulVec v ∧ u ≠ v := by
+    by_contra h
+    push Not at h
+    exact hAt_not_inj (fun u v huv => h u v huv)
+  rcases hex with ⟨u, v, huv, hne⟩
+  let w : Vec p n := u - v
+  have hw_ne : w ≠ 0 := sub_ne_zero.mpr hne
+  have hwA : Matrix.vecMul w A = 0 := by
+    rw [← Matrix.mulVec_transpose]
+    change Aᵀ.mulVec (u - v) = 0
+    rw [Matrix.mulVec_sub, huv, sub_self]
+  refine ⟨w, hwA, ?_⟩
+  intro hwb
+  have hdot_k : ∀ k : ℕ, dotProduct w (krylovVec A b k) = 0 := by
+    intro k
+    induction k with
+    | zero => exact hwb
+    | succ m _ =>
+      rw [krylovVec, Matrix.dotProduct_mulVec, hwA, zero_dotProduct]
+  have hex_i : ∃ i : Fin n, w i ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hw_ne (funext h)
+  rcases hex_i with ⟨i, hwi⟩
+  rcases hctrl (basisVec i) with ⟨c, hc⟩
+  have hdot_e : dotProduct w (basisVec i) = 0 := by
+    rw [← hc]
+    have hsum : dotProduct w (∑ j : Fin n, c j • krylovVec A b j.val) =
+        ∑ j : Fin n, c j * dotProduct w (krylovVec A b j.val) := by
+      simp only [dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      refine Finset.sum_congr rfl fun r _ => by ring
+    rw [hsum]
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rw [hdot_k j.val, mul_zero]
+  have hdot_wi : dotProduct w (basisVec i) = w i := by
+    simp [dotProduct, basisVec, Pi.single_apply]
+  rw [hdot_wi] at hdot_e
+  exact hwi hdot_e
+
+/-- **Theorem 12 (`odd_prime_true_invertibility_dichotomy`, Full M2 Dichotomy)**:
+For EVERY odd prime `3 ≤ p`, EVERY `n ≥ 1`, and EVERY controllable pair `(A, b)` over `ZMod p`
+(with NO extra `w` hypothesis):
+1. If `¬ IsUnit A`, then for every horizon `T`, `|R_T(A, b)| ≤ 2 * p^(n - 1) < p^n` and
+   `¬ IsFullReach A b T`;
+2. `(∃ T : ℕ, IsFullReach A b T) ↔ IsUnit A`. -/
+theorem odd_prime_true_invertibility_dichotomy {p n : ℕ} [Fact (Nat.Prime p)]
+    (hp3 : 3 ≤ p) (hn : 1 ≤ n) (A : Mat p n) (b : Vec p n) (hctrl : IsControllable A b) :
+    (¬ IsUnit A → ∀ T : ℕ,
+      (Finset.univ.filter (fun x => Reachable A b T x)).card ≤ 2 * p ^ (n - 1) ∧
+      2 * p ^ (n - 1) < p ^ n ∧
+      ¬ IsFullReach A b T) ∧
+    ((∃ T : ℕ, IsFullReach A b T) ↔ IsUnit A) := by
+  have hsing_trap : ¬ IsUnit A → ∀ T : ℕ,
+      (Finset.univ.filter (fun x => Reachable A b T x)).card ≤ 2 * p ^ (n - 1) ∧
+      2 * p ^ (n - 1) < p ^ n ∧
+      ¬ IsFullReach A b T := by
+    intro hsing T
+    rcases singular_controllable_exists_left_kernel A b hsing hctrl with ⟨w, hwA, hwb⟩
+    have hM2 := binary_reachability_invertibility_dichotomy.1 hp3 hn A b w hwA hwb T
+    exact ⟨hM2.2.1, hM2.2.2.1, hM2.2.2.2⟩
+  refine ⟨hsing_trap, ?_⟩
+  constructor
+  · rintro ⟨T, hT⟩
+    by_contra hsing
+    exact (hsing_trap hsing T).2.2 hT
+  · intro hunit
+    exact binary_reachability_invertibility_dichotomy.2 A b hctrl hunit
+
+/-- Every companion matrix `compMat c` (`1 ≤ n`) with `e_0` has `krylovVec = e_k` for `k < n`
+    and is therefore Kalman-controllable. -/
+lemma compMat_krylovVec_lt {p n : ℕ} (c : Fin n → ZMod p) (hn : 1 ≤ n) :
+    ∀ k : ℕ, (hk : k < n) →
+      krylovVec (compMat c) (basisVec ⟨0, hn⟩) k = basisVec ⟨k, hk⟩ := by
+  intro k
+  induction k with
+  | zero => intro _; rfl
+  | succ m ih =>
+    intro hm
+    have hm' : m < n := by omega
+    rw [krylovVec, ih hm']
+    ext i
+    simp only [Matrix.mulVec, dotProduct, basisVec, Pi.single_apply]
+    rw [Finset.sum_eq_single ⟨m, hm'⟩]
+    · have hlt : (⟨m, hm'⟩ : Fin n).val + 1 < n := by simpa using hm
+      simp only [↓reduceIte, mul_one, compMat, hlt]
+      by_cases hi : i.val = m + 1
+      · have hfin : i = ⟨m + 1, hm⟩ := Fin.ext hi
+        simp [hfin]
+      · have hfin : i ≠ ⟨m + 1, hm⟩ := fun h => hi (congrArg Fin.val h)
+        simp [hi, hfin]
+    · intro j _ hne
+      simp [hne]
+    · intro hmem; exact absurd (Finset.mem_univ _) hmem
+
+lemma compMat_isControllable {p n : ℕ} (c : Fin n → ZMod p) (hn : 1 ≤ n) :
+    IsControllable (compMat c) (basisVec ⟨0, hn⟩) := by
+  intro x
+  refine ⟨x, ?_⟩
+  ext i
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  have hterm : ∀ j : Fin n, x j * krylovVec (compMat c) (basisVec ⟨0, hn⟩) j.val i =
+      if i = j then x j else 0 := by
+    intro j
+    rw [compMat_krylovVec_lt c hn j.val j.isLt]
+    simp [basisVec, Pi.single_apply]
+  simp_rw [hterm]
+  simp
+
+/-- Explicit inverse of a nonsingular companion matrix `compMat c` (`c 0 ≠ 0`, `1 ≤ n`). -/
+def compMatInv {p n : ℕ} [Fact (Nat.Prime p)] (c : Fin n → ZMod p) (hn : 1 ≤ n) : Mat p n :=
+  fun i j =>
+    if j.val = 0 then
+      if h : i.val + 1 < n then
+        -(c ⟨0, hn⟩)⁻¹ * c ⟨i.val + 1, h⟩
+      else
+        -(c ⟨0, hn⟩)⁻¹
+    else
+      if i.val + 1 = j.val then 1 else 0
+
+lemma compMat_isUnit_of_ne_zero {p n : ℕ} [Fact (Nat.Prime p)]
+    (c : Fin n → ZMod p) (hn : 1 ≤ n) (hc0 : c ⟨0, hn⟩ ≠ 0) :
+    IsUnit (compMat c) := by
+  let A := compMat c
+  let B := compMatInv c hn
+  have hAB : A * B = 1 := by
+    ext i j
+    simp only [Matrix.mul_apply, Matrix.one_apply]
+    by_cases hj0 : j.val = 0
+    · have hj_eq : j = ⟨0, hn⟩ := Fin.ext hj0
+      by_cases hi0 : i.val = 0
+      · have hi_eq : i = ⟨0, hn⟩ := Fin.ext hi0
+        have hij : i = j := hi_eq.trans hj_eq.symm
+        simp only [hij, ↓reduceIte]
+        rw [Finset.sum_eq_single ⟨n - 1, by omega⟩]
+        · have hnotlt : ¬ (n - 1 + 1 < n) := by omega
+          simp only [A, B, compMat, compMatInv, hj0, ↓reduceIte, ↓reduceDIte, hnotlt]
+          rw [hj_eq, neg_mul_neg, mul_inv_cancel₀ hc0]
+        · intro k _ hne
+          have hklt : k.val + 1 < n := by
+            have := k.isLt
+            have hne' : k.val ≠ n - 1 := fun h => hne (Fin.ext h)
+            omega
+          have hne0 : ¬ (j.val = k.val + 1) := by omega
+          simp only [A, compMat, hklt, hne0, ↓reduceIte, zero_mul]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · have hij : i ≠ j := fun h => hi0 (by rw [h]; exact hj0)
+        simp only [hij, ↓reduceIte]
+        have him : i.val - 1 < n := by omega
+        let k1 : Fin n := ⟨i.val - 1, him⟩
+        let k2 : Fin n := ⟨n - 1, by omega⟩
+        have hk12 : k1 ≠ k2 := by
+          intro h
+          have hv := congrArg Fin.val h
+          dsimp [k1, k2] at hv
+          have := i.isLt
+          omega
+        have hsum2 : ∑ k : Fin n, A i k * B k j = A i k1 * B k1 j + A i k2 * B k2 j := by
+          calc ∑ k : Fin n, A i k * B k j
+              = ∑ k ∈ ({k1, k2} : Finset (Fin n)), A i k * B k j := by
+                  symm
+                  refine Finset.sum_subset (Finset.subset_univ _) ?_
+                  intro k _ hnotmem
+                  have hne1 : k ≠ k1 := fun h => hnotmem (by simp [h])
+                  have hne2 : k ≠ k2 := fun h => hnotmem (by simp [h])
+                  have hklt : k.val + 1 < n := by
+                    have := k.isLt
+                    have hne2' : k.val ≠ n - 1 := fun h => hne2 (Fin.ext h)
+                    omega
+                  have hnei : ¬ (i.val = k.val + 1) := by
+                    intro h
+                    apply hne1
+                    exact Fin.ext (by dsimp [k1]; omega)
+                  simp only [A, compMat, hklt, ↓reduceIte, hnei, zero_mul]
+            _ = A i k1 * B k1 j + A i k2 * B k2 j := Finset.sum_pair hk12
+        rw [hsum2]
+        have hk1_lt : k1.val + 1 < n := by dsimp [k1]; omega
+        have hk2_nlt : ¬ (k2.val + 1 < n) := by dsimp [k2]; omega
+        have hi_eq1 : i.val = k1.val + 1 := by dsimp [k1]; omega
+        have hi_fin : (⟨k1.val + 1, hk1_lt⟩ : Fin n) = i := Fin.ext hi_eq1.symm
+        simp only [A, B, compMat, compMatInv, hj0, ↓reduceIte, ↓reduceDIte, hk1_lt, hk2_nlt, hi_eq1, hi_fin]
+        ring
+    · have hjm : j.val - 1 < n := by omega
+      let k0 : Fin n := ⟨j.val - 1, hjm⟩
+      rw [Finset.sum_eq_single k0]
+      · have hk0_lt : k0.val + 1 < n := by dsimp [k0]; have := j.isLt; omega
+        have hk0_eq : k0.val + 1 = j.val := by dsimp [k0]; omega
+        simp only [A, B, compMat, compMatInv, hj0, ↓reduceIte, hk0_eq, mul_one]
+        by_cases hij : i = j
+        · simp [hij]
+        · have hne_val : i.val ≠ j.val := fun h => hij (Fin.ext h)
+          simp [hij, hne_val]
+      · intro k _ hne
+        have hne_val : ¬ (k.val + 1 = j.val) := by
+          intro h
+          apply hne
+          exact Fin.ext (by dsimp [k0]; omega)
+        simp only [B, compMatInv, hj0, ↓reduceIte, hne_val, mul_zero]
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  have hsurj : Function.Surjective A.mulVec := by
+    intro y
+    refine ⟨B.mulVec y, ?_⟩
+    rw [Matrix.mulVec_mulVec, hAB, Matrix.one_mulVec]
+  rcases mulVec_surjective_imp_exists_inv A hsurj with ⟨Ainv, h1, h2⟩
+  exact ⟨⟨A, Ainv, h1, h2⟩, rfl⟩
+
+/-- **Controllable Canonical Form Theorem (`controllable_similar_to_compMat`)**:
+For every prime `p`, every `n ≥ 1`, and every controllable pair `(A, b)` over `ZMod p`, there exist
+coefficients `c : Fin n → ZMod p` and an invertible similarity matrix `S` (`S * Sinv = 1 ∧ Sinv * S = 1`)
+such that `S * A = compMat c * S`, `S.mulVec b = basisVec 0`, and `IsUnit A → c 0 ≠ 0`. -/
+theorem controllable_similar_to_compMat {p n : ℕ} [Fact (Nat.Prime p)] (hn : 1 ≤ n)
+    (A : Mat p n) (b : Vec p n) (hctrl : IsControllable A b) :
+    ∃ (c : Fin n → ZMod p) (S Sinv : Mat p n),
+      S * Sinv = 1 ∧ Sinv * S = 1 ∧
+      S * A = compMat c * S ∧
+      S.mulVec b = basisVec ⟨0, hn⟩ ∧
+      (IsUnit A → c ⟨0, hn⟩ ≠ 0) := by
+  let K : Mat p n := fun i j => krylovVec A b j.val i
+  have hK_mulVec : ∀ x : Vec p n, K.mulVec x = ∑ j : Fin n, x j • krylovVec A b j.val := by
+    intro x
+    ext i
+    simp [K, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+  have hK_surj : Function.Surjective K.mulVec := by
+    intro x
+    rcases hctrl x with ⟨d, hd⟩
+    exact ⟨d, by rw [hK_mulVec, hd]⟩
+  rcases mulVec_surjective_imp_exists_inv K hK_surj with ⟨S, hKS, hSK⟩
+  let v : Vec p n := S.mulVec (krylovVec A b n)
+  let c : Fin n → ZMod p := fun i => -(v i)
+  have hAK : A * K = K * compMat c := by
+    ext i j
+    have hAK_ij : (A * K) i j = krylovVec A b (j.val + 1) i := by
+      change (A.mulVec (krylovVec A b j.val)) i = krylovVec A b (j.val + 1) i
+      rfl
+    rw [hAK_ij]
+    by_cases hj : j.val + 1 < n
+    · simp only [Matrix.mul_apply, compMat, hj, ↓reduceIte]
+      rw [Finset.sum_eq_single ⟨j.val + 1, hj⟩]
+      · simp [K]
+      · intro k _ hne
+        have hne' : ¬ (k.val = j.val + 1) := fun h => hne (Fin.ext h)
+        simp [hne']
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+    · have hjn : j.val + 1 = n := by have := j.isLt; omega
+      rw [hjn]
+      have hKv : (K * compMat c) i j = K.mulVec v i := by
+        simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, compMat, hj, ↓reduceIte, c, neg_neg]
+      rw [hKv, Matrix.mulVec_mulVec, hKS, Matrix.one_mulVec]
+  have hSA : S * A = compMat c * S := by
+    calc S * A = S * (A * (K * S)) := by rw [hKS, Matrix.mul_one]
+      _ = S * ((A * K) * S) := by rw [Matrix.mul_assoc]
+      _ = S * ((K * compMat c) * S) := by rw [hAK]
+      _ = (S * K) * (compMat c * S) := by simp only [Matrix.mul_assoc]
+      _ = compMat c * S := by rw [hSK, Matrix.one_mul]
+  have hSb : S.mulVec b = basisVec ⟨0, hn⟩ := by
+    have hKe0 : K.mulVec (basisVec ⟨0, hn⟩) = b := by
+      rw [hK_mulVec]
+      rw [Finset.sum_eq_single ⟨0, hn⟩]
+      · simp [basisVec, krylovVec]
+      · intro j _ hne
+        simp [basisVec, hne]
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+    calc S.mulVec b = S.mulVec (K.mulVec (basisVec ⟨0, hn⟩)) := by rw [hKe0]
+      _ = (S * K).mulVec (basisVec ⟨0, hn⟩) := by rw [Matrix.mulVec_mulVec]
+      _ = basisVec ⟨0, hn⟩ := by rw [hSK, Matrix.one_mulVec]
+  refine ⟨c, S, K, hSK, hKS, hSA, hSb, ?_⟩
+  intro hunit hc0
+  rcases hunit with ⟨uA, rfl⟩
+  let A_mat : Mat p n := uA.val
+  let A_inv : Mat p n := uA.inv
+  have hAAinv : A_mat * A_inv = 1 := uA.val_inv
+  have hcomp_eq : compMat c = S * A_mat * K := by
+    calc compMat c = (compMat c * S) * K := by rw [Matrix.mul_assoc, hSK, Matrix.mul_one]
+      _ = (S * A_mat) * K := by rw [← hSA]
+  have hinv : compMat c * (S * A_inv * K) = 1 := by
+    rw [hcomp_eq]
+    calc (S * A_mat * K) * (S * A_inv * K)
+        = S * (A_mat * ((K * S) * A_inv)) * K := by simp only [Matrix.mul_assoc]
+      _ = S * (A_mat * A_inv) * K := by rw [hKS, Matrix.one_mul]
+      _ = S * K := by rw [hAAinv, Matrix.mul_one]
+      _ = 1 := hSK
+  have hrow0 : Matrix.vecMul (basisVec ⟨0, hn⟩) (compMat c) = 0 := by
+    ext j
+    simp only [Matrix.vecMul, dotProduct, basisVec, Pi.single_apply, Pi.zero_apply]
+    rw [Finset.sum_eq_single ⟨0, hn⟩]
+    · simp only [↓reduceIte, one_mul, compMat]
+      split_ifs with hlt h0
+      · exact absurd h0 (by simp)
+      · rfl
+      · rw [hc0, neg_zero]
+    · intro i _ hne
+      simp [hne]
+    · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  have hcontra : (basisVec (p := p) ⟨0, hn⟩) = 0 := by
+    calc basisVec ⟨0, hn⟩
+        = Matrix.vecMul (basisVec ⟨0, hn⟩) (1 : Mat p n) := by simp
+      _ = Matrix.vecMul (basisVec ⟨0, hn⟩) (compMat c * (S * A_inv * K)) := by rw [hinv]
+      _ = Matrix.vecMul (Matrix.vecMul (basisVec ⟨0, hn⟩) (compMat c)) (S * A_inv * K) := by
+          rw [Matrix.vecMul_vecMul]
+      _ = 0 := by rw [hrow0, Matrix.zero_vecMul]
+  have h10 : (1 : ZMod p) = 0 := by
+    have := congrFun hcontra ⟨0, hn⟩
+    simp [basisVec] at this
+  exact one_ne_zero h10
+
+/-- **Theorem 13 (`exact_minimax_2_3_and_3_3`, Full General M8 Minimax Theorem)**:
+Combining `controllable_similar_to_compMat` with Theorems 1, 8, and 9 establishes:
+1. Over `(ZMod 3)^2`: EVERY invertible controllable pair `(A, b)` satisfies `IsFullReach A b 5`,
+   while `(compMat2F3 2 1, e_0)` is invertible, controllable, and satisfies `¬ IsFullReach ... 4`
+   (proving exact general minimax horizon `M(2, 3) = 5`), with companion cardinalities `6`, `4`, `2`;
+2. Over `(ZMod 3)^3`: EVERY invertible controllable pair `(A, b)` satisfies `IsFullReach A b 7`,
+   while `(compMat3F3 1 2 2, e_0)` equals `(compNilBlock 2, e_0)`, is invertible, controllable, and
+   satisfies `¬ IsFullReach ... 6` (proving exact general minimax horizon `M(3, 3) = 7`), with total
+   nonsingular cubic companion cardinality `18` (`= 12 + 6`). -/
+theorem exact_minimax_2_3_and_3_3 :
+    let e0_2 : Vec 3 2 := basisVec ⟨0, by omega⟩
+    let e0_3 : Vec 3 3 := basisVec ⟨0, by omega⟩
+    -- (1) General M(2, 3) = 5 over ALL invertible controllable (A, b)
+    (∀ (A : Mat 3 2) (b : Vec 3 2), IsUnit A → IsControllable A b → IsFullReach A b 5) ∧
+    (IsUnit (compMat2F3 2 1) ∧ IsControllable (compMat2F3 2 1) e0_2 ∧
+      ¬ IsFullReach (compMat2F3 2 1) e0_2 4) ∧
+    -- Exact quadratic companion counts 6 = 4 + 2
+    ((Finset.univ.filter fun c : ZMod 3 × ZMod 3 => c.1 ≠ 0).card = 6 ∧
+     (Finset.univ.filter fun c : ZMod 3 × ZMod 3 => c.1 ≠ 0 ∧ ¬ (c.1 = 2 ∧ (c.2 = 1 ∨ c.2 = 2))).card = 4 ∧
+     (Finset.univ.filter fun c : ZMod 3 × ZMod 3 => c.1 ≠ 0 ∧ (c.1 = 2 ∧ (c.2 = 1 ∨ c.2 = 2))).card = 2) ∧
+    -- (2) General M(3, 3) = 7 over ALL invertible controllable (A, b)
+    (∀ (A : Mat 3 3) (b : Vec 3 3), IsUnit A → IsControllable A b → IsFullReach A b 7) ∧
+    (compMat3F3 1 2 2 = compNilBlock (p := 3) 2 ∧
+      IsUnit (compMat3F3 1 2 2) ∧ IsControllable (compMat3F3 1 2 2) e0_3 ∧
+      ¬ IsFullReach (compMat3F3 1 2 2) e0_3 6) ∧
+    -- Exact total nonsingular cubic companion count 18
+    (Finset.univ.filter fun c : ZMod 3 × ZMod 3 × ZMod 3 => c.1 ≠ 0).card = 18 := by
+  dsimp only
+  have hc21 : (fun i : Fin 2 => if i.val = 0 then (2 : ZMod 3) else 1) ⟨0, by omega⟩ ≠ 0 := by decide
+  have hc122 : (fun i : Fin 3 => if i.val = 0 then (1 : ZMod 3) else if i.val = 1 then 2 else 2) ⟨0, by omega⟩ ≠ 0 := by decide
+  have h1ne0 : (1 : ZMod 3) ≠ 0 := by decide
+  have hcomp_eq_nil : compMat3F3 1 2 2 = compNilBlock (p := 3) 2 := by
+    ext i j; fin_cases i <;> fin_cases j <;> decide
+  have hcard6 : (Finset.univ.filter fun c : ZMod 3 × ZMod 3 => c.1 ≠ 0).card = 6 := by decide
+  have hcard4 : (Finset.univ.filter fun c : ZMod 3 × ZMod 3 => c.1 ≠ 0 ∧ ¬ (c.1 = 2 ∧ (c.2 = 1 ∨ c.2 = 2))).card = 4 := by decide
+  have hcard2 : (Finset.univ.filter fun c : ZMod 3 × ZMod 3 => c.1 ≠ 0 ∧ (c.1 = 2 ∧ (c.2 = 1 ∨ c.2 = 2))).card = 2 := by decide
+  have hcard18 : (Finset.univ.filter fun c : ZMod 3 × ZMod 3 × ZMod 3 => c.1 ≠ 0).card = 18 := by decide
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let e0_2 : Vec 3 2 := basisVec ⟨0, by omega⟩
+  let e0_3 : Vec 3 3 := basisVec ⟨0, by omega⟩
+  refine ⟨?_, ?_, ⟨hcard6, hcard4, hcard2⟩, ?_, ?_, hcard18⟩
+  · intro A b hunit hctrl
+    rcases controllable_similar_to_compMat (by omega) A b hctrl with
+      ⟨c, S, Sinv, hSS, hinvS, hSA, hSb, hc0⟩
+    have hcomp_eq : compMat c = compMat2F3 (c ⟨0, by omega⟩) (c ⟨1, by omega⟩) := by
+      ext i j
+      simp only [compMat2F3, compMat]
+      fin_cases i <;> fin_cases j <;> simp
+    have hfull_comp : IsFullReach (compMat c) e0_2 5 := by
+      rw [hcomp_eq]
+      exact exceptional_2_3_exhaustive_classification.1 _ _ (hc0 hunit)
+    exact ((similarity_and_block_basis_invariance.1 A (compMat c) S Sinv b e0_2 hSA hSb).2 hSS hinvS 5).mpr hfull_comp
+  · refine ⟨?_, ?_, ?_⟩
+    · exact compMat_isUnit_of_ne_zero (fun i : Fin 2 => if i.val = 0 then (2 : ZMod 3) else 1) (by omega) hc21
+    · exact compMat_isControllable (fun i : Fin 2 => if i.val = 0 then (2 : ZMod 3) else 1) (by omega)
+    · intro hfull
+      exact exceptional_2_3_exhaustive_classification.2.2.1 (hfull _)
+  · intro A b hunit hctrl
+    rcases controllable_similar_to_compMat (by omega) A b hctrl with
+      ⟨c, S, Sinv, hSS, hinvS, hSA, hSb, hc0⟩
+    have hcomp_eq : compMat c = compMat3F3 (c ⟨0, by omega⟩) (c ⟨1, by omega⟩) (c ⟨2, by omega⟩) := by
+      ext i j
+      simp only [compMat3F3, compMat]
+      fin_cases i <;> fin_cases j <;> simp
+    have hfull_comp : IsFullReach (compMat c) e0_3 7 := by
+      rw [hcomp_eq]
+      exact concrete_super_davenport_witnesses_3_3_to_5_5.1 _ _ _ (hc0 hunit)
+    exact ((similarity_and_block_basis_invariance.1 A (compMat c) S Sinv b e0_3 hSA hSb).2 hSS hinvS 7).mpr hfull_comp
+  · refine ⟨hcomp_eq_nil, ?_, ?_, ?_⟩
+    · exact compMat_isUnit_of_ne_zero (fun i : Fin 3 => if i.val = 0 then (1 : ZMod 3) else if i.val = 1 then 2 else 2) (by omega) hc122
+    · exact compMat_isControllable (fun i : Fin 3 => if i.val = 0 then (1 : ZMod 3) else if i.val = 1 then 2 else 2) (by omega)
+    · intro hfull
+      have hfalse := (concrete_super_davenport_witnesses_3_3_to_5_5.2.1 1 2 2 h1ne0).mp hfull
+      have htrue : isMaxPoly3F3 1 2 2 = true := rfl
+      rw [htrue] at hfalse
+      exact Bool.noConfusion hfalse
+
+/-- Coefficient vector `(1, 5, 2, 2)` of the anti-involution quartic `t^4 + 2t^3 + 2t^2 + 5t + 1`
+    dividing `t^8 + 1` over `ZMod 7`. -/
+def c47 : Fin 4 → ZMod 7 :=
+  fun i =>
+    match i.val with
+    | 0 => 1
+    | 1 => 5
+    | 2 => 2
+    | _ => 2
+
+/-- Companion matrix `A47` over `(ZMod 7)^4` for `c47`, satisfying `A47 ^ 8 = -1`. -/
+def A47 : Mat 7 4 := compMat c47
+
+/-- Explicit missed state `(6, 3, 6, 2) ∈ (ZMod 7)^4` unreachable from `0` in `T = 24` steps under `(A47, e_0)`. -/
+def target47 : Vec 7 4 :=
+  fun i =>
+    match i.val with
+    | 0 => 6
+    | 1 => 3
+    | 2 => 6
+    | _ => 2
+
+/-- Decidable membership predicate for the 4-element coefficient set `{-1, 0, 1, 2} = {6, 0, 1, 2} ⊂ ZMod 7`. -/
+def inCoeff47 (a : ZMod 7) : Bool :=
+  a == 6 || a == 0 || a == 1 || a == 2
+
+/-- Pure-kernel 256-case meet-in-the-middle test certifying that `target47` cannot be written as
+    `∑_{j < 8} c_j • v_j` with every `c_j ∈ {6, 0, 1, 2} ⊂ ZMod 7`. -/
+def checkTarget47Missed : Bool :=
+  let S : List (ZMod 7) := [6, 0, 1, 2]
+  S.all fun c4 => S.all fun c5 => S.all fun c6 => S.all fun c7 =>
+    !(inCoeff47 ((6 : ZMod 7) - c4 * 6 - c5 * 2 - c6 * 5 - c7 * 5) &&
+      inCoeff47 ((3 : ZMod 7) - c4 * 2 - c5 * 2 - c6 * 6 - c7 * 2) &&
+      inCoeff47 ((6 : ZMod 7) - c4 * 5 - c5 * 6 - c6 * 5 - c7 * 2) &&
+      inCoeff47 ((2 : ZMod 7) - c4 * 5 - c5 * 2 - c6 * 2 - c7 * 1))
+
+/-- **Theorem 14 (`refute_OddPrimeMinimaxHorizonProp_4_7`, Odd-Prime Rule O Refutation at `(4, 7)`)**:
+The anti-involution companion matrix `A47` over `(ZMod 7)^4` is invertible and controllable with
+`e_0`, satisfies `A47 ^ 8 = -1`, misses `target47 = (6, 3, 6, 2)` at `T = 24 = max(4 * 6, 7 * 3 + 1)`,
+and therefore formally refutes `OddPrimeMinimaxHorizonProp 4 7` (`M(4, 7) ≥ 25 > 24`). -/
+theorem refute_OddPrimeMinimaxHorizonProp_4_7 :
+    let : Fact (Nat.Prime 7) := ⟨by decide⟩
+    let e0 : Vec 7 4 := basisVec ⟨0, by omega⟩
+    IsUnit A47 ∧
+    IsControllable A47 e0 ∧
+    A47 ^ 8 = -1 ∧
+    ¬ Reachable A47 e0 24 target47 ∧
+    ¬ IsFullReach A47 e0 24 ∧
+    ¬ OddPrimeMinimaxHorizonProp 4 7 := by
+  have hc47_0 : c47 ⟨0, by omega⟩ ≠ 0 := by decide
+  have hpow8 : A47 ^ 8 = -1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> decide
+  have hv4 : krylovVec A47 (basisVec ⟨0, by omega⟩) 4 =
+      (fun i : Fin 4 => match i.val with | 0 => (6 : ZMod 7) | 1 => 2 | 2 => 5 | _ => 5) := by
+    ext i; fin_cases i <;> decide
+  have hv5 : krylovVec A47 (basisVec ⟨0, by omega⟩) 5 =
+      (fun i : Fin 4 => match i.val with | 0 => (2 : ZMod 7) | 1 => 2 | 2 => 6 | _ => 2) := by
+    ext i; fin_cases i <;> decide
+  have hv6 : krylovVec A47 (basisVec ⟨0, by omega⟩) 6 =
+      (fun i : Fin 4 => match i.val with | 0 => (5 : ZMod 7) | 1 => 6 | 2 => 5 | _ => 2) := by
+    ext i; fin_cases i <;> decide
+  have hv7 : krylovVec A47 (basisVec ⟨0, by omega⟩) 7 =
+      (fun i : Fin 4 => match i.val with | 0 => (5 : ZMod 7) | 1 => 2 | 2 => 2 | _ => 1) := by
+    ext i; fin_cases i <;> decide
+  have hchk : checkTarget47Missed = true := by decide
+  have hb_mem : ∀ a b c : Bool,
+      ((if a then (1 : ZMod 7) else 0) - (if b then 1 else 0) + (if c then 1 else 0)) ∈
+        ([6, 0, 1, 2] : List (ZMod 7)) := by
+    decide
+  have hb_in : ∀ a b c : Bool,
+      inCoeff47 ((if a then (1 : ZMod 7) else 0) - (if b then 1 else 0) + (if c then 1 else 0)) = true := by
+    decide
+  have hmax : max (4 * (7 - 1)) (7 * (4 - 1) + 1) = 24 := by decide
+  have : Fact (Nat.Prime 7) := ⟨by decide⟩
+  let e0 : Vec 7 4 := basisVec ⟨0, by omega⟩
+  have hunit : IsUnit A47 := compMat_isUnit_of_ne_zero c47 (by omega) hc47_0
+  have hctrl : IsControllable A47 e0 := compMat_isControllable c47 (by omega)
+  have hv_shift8 : ∀ j : ℕ, krylovVec A47 e0 (8 + j) = -(krylovVec A47 e0 j) := by
+    intro j
+    rw [krylovVec_add, hpow8, Matrix.neg_mulVec, Matrix.one_mulVec]
+  have hv_shift16 : ∀ j : ℕ, krylovVec A47 e0 (16 + j) = krylovVec A47 e0 j := by
+    intro j
+    have h16 : 16 + j = 8 + (8 + j) := by omega
+    rw [h16, hv_shift8, hv_shift8, neg_neg]
+  have hv0 : krylovVec A47 e0 0 = basisVec ⟨0, by omega⟩ := compMat_krylovVec_lt c47 (by omega) 0 (by omega)
+  have hv1 : krylovVec A47 e0 1 = basisVec ⟨1, by omega⟩ := compMat_krylovVec_lt c47 (by omega) 1 (by omega)
+  have hv2 : krylovVec A47 e0 2 = basisVec ⟨2, by omega⟩ := compMat_krylovVec_lt c47 (by omega) 2 (by omega)
+  have hv3 : krylovVec A47 e0 3 = basisVec ⟨3, by omega⟩ := compMat_krylovVec_lt c47 (by omega) 3 (by omega)
+  have hnot_reach : ¬ Reachable A47 e0 24 target47 := by
+    rintro ⟨u, hu⟩
+    let c : Fin 8 → ZMod 7 := fun j =>
+      (if u ⟨j.val, by omega⟩ then (1 : ZMod 7) else 0) -
+      (if u ⟨8 + j.val, by omega⟩ then 1 else 0) +
+      (if u ⟨16 + j.val, by omega⟩ then 1 else 0)
+    have hc_mem : ∀ j : Fin 8, c j ∈ ([6, 0, 1, 2] : List (ZMod 7)) :=
+      fun j => hb_mem _ _ _
+    have hc_in : ∀ j : Fin 8, inCoeff47 (c j) = true :=
+      fun j => hb_in _ _ _
+    have hfold : binarySum A47 e0 24 u = ∑ j : Fin 8, c j • krylovVec A47 e0 j.val := by
+      ext i
+      dsimp only [binarySum]
+      rw [Finset.sum_apply, Finset.sum_apply]
+      have hsplit : ∀ (f : Fin 24 → ZMod 7),
+          ∑ t : Fin 24, f t =
+            ∑ j : Fin 8, (f ⟨j.val, by omega⟩ + f ⟨8 + j.val, by omega⟩ + f ⟨16 + j.val, by omega⟩) := by
+        intro f
+        simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+        dsimp
+        ring
+      rw [hsplit]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have h8 := congrFun (hv_shift8 j.val) i
+      have h16 := congrFun (hv_shift16 j.val) i
+      simp only [Pi.neg_apply, Pi.smul_apply, smul_eq_mul, c] at h8 h16 ⊢
+      cases h_a : u ⟨j.val, by omega⟩ <;> cases h_b : u ⟨8 + j.val, by omega⟩ <;>
+        cases h_c : u ⟨16 + j.val, by omega⟩ <;>
+        simp [h8, h16]
+      ring
+    rw [hfold] at hu
+    have hcoord0 : c 0 = (6 : ZMod 7) - c 4 * 6 - c 5 * 2 - c 6 * 5 - c 7 * 5 := by
+      have hr := congrFun hu ⟨0, by omega⟩
+      rw [Finset.sum_apply] at hr
+      simp only [Fin.sum_univ_eight, Pi.smul_apply, smul_eq_mul] at hr
+      change c 0 * krylovVec A47 e0 0 ⟨0, by omega⟩ + c 1 * krylovVec A47 e0 1 ⟨0, by omega⟩ +
+        c 2 * krylovVec A47 e0 2 ⟨0, by omega⟩ + c 3 * krylovVec A47 e0 3 ⟨0, by omega⟩ +
+        c 4 * krylovVec A47 e0 4 ⟨0, by omega⟩ + c 5 * krylovVec A47 e0 5 ⟨0, by omega⟩ +
+        c 6 * krylovVec A47 e0 6 ⟨0, by omega⟩ + c 7 * krylovVec A47 e0 7 ⟨0, by omega⟩ =
+        target47 ⟨0, by omega⟩ at hr
+      rw [hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7] at hr
+      simp only [basisVec, Pi.single_apply, target47] at hr
+      simp at hr
+      linear_combination hr
+    have hcoord1 : c 1 = (3 : ZMod 7) - c 4 * 2 - c 5 * 2 - c 6 * 6 - c 7 * 2 := by
+      have hr := congrFun hu ⟨1, by omega⟩
+      rw [Finset.sum_apply] at hr
+      simp only [Fin.sum_univ_eight, Pi.smul_apply, smul_eq_mul] at hr
+      change c 0 * krylovVec A47 e0 0 ⟨1, by omega⟩ + c 1 * krylovVec A47 e0 1 ⟨1, by omega⟩ +
+        c 2 * krylovVec A47 e0 2 ⟨1, by omega⟩ + c 3 * krylovVec A47 e0 3 ⟨1, by omega⟩ +
+        c 4 * krylovVec A47 e0 4 ⟨1, by omega⟩ + c 5 * krylovVec A47 e0 5 ⟨1, by omega⟩ +
+        c 6 * krylovVec A47 e0 6 ⟨1, by omega⟩ + c 7 * krylovVec A47 e0 7 ⟨1, by omega⟩ =
+        target47 ⟨1, by omega⟩ at hr
+      rw [hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7] at hr
+      simp only [basisVec, Pi.single_apply, target47] at hr
+      simp at hr
+      linear_combination hr
+    have hcoord2 : c 2 = (6 : ZMod 7) - c 4 * 5 - c 5 * 6 - c 6 * 5 - c 7 * 2 := by
+      have hr := congrFun hu ⟨2, by omega⟩
+      rw [Finset.sum_apply] at hr
+      simp only [Fin.sum_univ_eight, Pi.smul_apply, smul_eq_mul] at hr
+      change c 0 * krylovVec A47 e0 0 ⟨2, by omega⟩ + c 1 * krylovVec A47 e0 1 ⟨2, by omega⟩ +
+        c 2 * krylovVec A47 e0 2 ⟨2, by omega⟩ + c 3 * krylovVec A47 e0 3 ⟨2, by omega⟩ +
+        c 4 * krylovVec A47 e0 4 ⟨2, by omega⟩ + c 5 * krylovVec A47 e0 5 ⟨2, by omega⟩ +
+        c 6 * krylovVec A47 e0 6 ⟨2, by omega⟩ + c 7 * krylovVec A47 e0 7 ⟨2, by omega⟩ =
+        target47 ⟨2, by omega⟩ at hr
+      rw [hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7] at hr
+      simp only [basisVec, Pi.single_apply, target47] at hr
+      simp at hr
+      linear_combination hr
+    have hcoord3 : c 3 = (2 : ZMod 7) - c 4 * 5 - c 5 * 2 - c 6 * 2 - c 7 * 1 := by
+      have hr := congrFun hu ⟨3, by omega⟩
+      rw [Finset.sum_apply] at hr
+      simp only [Fin.sum_univ_eight, Pi.smul_apply, smul_eq_mul] at hr
+      change c 0 * krylovVec A47 e0 0 ⟨3, by omega⟩ + c 1 * krylovVec A47 e0 1 ⟨3, by omega⟩ +
+        c 2 * krylovVec A47 e0 2 ⟨3, by omega⟩ + c 3 * krylovVec A47 e0 3 ⟨3, by omega⟩ +
+        c 4 * krylovVec A47 e0 4 ⟨3, by omega⟩ + c 5 * krylovVec A47 e0 5 ⟨3, by omega⟩ +
+        c 6 * krylovVec A47 e0 6 ⟨3, by omega⟩ + c 7 * krylovVec A47 e0 7 ⟨3, by omega⟩ =
+        target47 ⟨3, by omega⟩ at hr
+      rw [hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7] at hr
+      simp only [basisVec, Pi.single_apply, target47] at hr
+      simp at hr
+      linear_combination hr
+    dsimp only [checkTarget47Missed] at hchk
+    simp only [List.all_eq_true] at hchk
+    have hbad := hchk (c 4) (hc_mem 4) (c 5) (hc_mem 5) (c 6) (hc_mem 6) (c 7) (hc_mem 7)
+    rw [← hcoord0, ← hcoord1, ← hcoord2, ← hcoord3] at hbad
+    rw [hc_in 0, hc_in 1, hc_in 2, hc_in 3] at hbad
+    exact Bool.noConfusion hbad
+  have hnot_full : ¬ IsFullReach A47 e0 24 := fun hf => hnot_reach (hf target47)
+  have hnot_prop : ¬ OddPrimeMinimaxHorizonProp 4 7 := by
+    intro hprop
+    have hfull := hprop (by omega) (by omega) (by omega) A47 e0 hunit hctrl
+    rw [hmax] at hfull
+    exact hnot_full hfull
+  exact ⟨hunit, hctrl, hpow8, hnot_reach, hnot_full, hnot_prop⟩
 
 end BinaryKrylovHorizon

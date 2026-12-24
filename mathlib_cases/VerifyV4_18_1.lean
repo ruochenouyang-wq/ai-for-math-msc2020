@@ -3,8 +3,8 @@ import MathlibEven.V4.MinimaxEulerAdjunction
 /-!
 # Axiom Verification Audit — R18: Case `18-1` (`18A40 → 91A05`)
 
-Audits `#print axioms` on **ALL 46** `theorem` and `lemma` declarations
-(10 Main Theorems `M1`–`M9b` + 36 supporting lemmas) in
+Audits `#print axioms` on **ALL 48** `theorem` and `lemma` declarations
+(10 Main Theorems `M1`–`M9b` + 38 supporting lemmas) in
 `MathlibEven.V4.MinimaxEulerAdjunction`.
 
 Expected: every single declaration depends strictly on a subset of
@@ -77,5 +77,7 @@ open MinimaxEulerAdjunction
 -- Section 9a (M9a): Singular Zeta Survival Beyond Leinster
 #print axioms singular_zeta_survival_beyond_leinster
 
--- Section 9b (M9b): Sharp Failure Boundaries
+-- Section 9b (M9b): Concrete Failure Boundaries
+#print axioms opfibProj_isGrothendieckOpfib
+#print axioms opfibProj_fibers_discrete2
 #print axioms minimax_euler_sharp_failure_boundaries

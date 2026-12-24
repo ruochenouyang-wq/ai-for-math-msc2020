@@ -1,6 +1,6 @@
 import MathlibProject.V4.BinaryKrylovHorizon
 
--- Exhaustive axiom audit for R15 (93-2): ALL 29 theorems and supporting lemmas
+-- Exhaustive axiom audit for R15 (93-2): ALL 39 theorems and supporting lemmas
 -- in MathlibProject.V4.BinaryKrylovHorizon.
 -- Every output must lie strictly within {propext, Classical.choice, Quot.sound}.
 
@@ -46,3 +46,17 @@ import MathlibProject.V4.BinaryKrylovHorizon
 -- Section 7: Three Universal Sharp Failure Boundaries (M9)
 #print axioms BinaryKrylovHorizon.nilShiftMat_krylov
 #print axioms BinaryKrylovHorizon.three_sharp_failure_boundaries
+
+-- Section 8: Exact Characteristic-2 Minimax Horizon (M(n, 2) = n)
+#print axioms BinaryKrylovHorizon.char2_exact_minimax_horizon
+
+-- Section 9: Full M2 Dichotomy, Controllable Canonical Form (M(2,3)=5, M(3,3)=7), & (4,7) Refutation
+#print axioms BinaryKrylovHorizon.mulVec_surjective_imp_exists_inv
+#print axioms BinaryKrylovHorizon.singular_controllable_exists_left_kernel
+#print axioms BinaryKrylovHorizon.odd_prime_true_invertibility_dichotomy
+#print axioms BinaryKrylovHorizon.compMat_krylovVec_lt
+#print axioms BinaryKrylovHorizon.compMat_isControllable
+#print axioms BinaryKrylovHorizon.compMat_isUnit_of_ne_zero
+#print axioms BinaryKrylovHorizon.controllable_similar_to_compMat
+#print axioms BinaryKrylovHorizon.exact_minimax_2_3_and_3_3
+#print axioms BinaryKrylovHorizon.refute_OddPrimeMinimaxHorizonProp_4_7

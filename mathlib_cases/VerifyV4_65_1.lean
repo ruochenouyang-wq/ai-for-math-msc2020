@@ -77,6 +77,7 @@ standard Lean 4 axioms (`⊆ {propext, Classical.choice, Quot.sound}`).
 
 -- Section 8 (M8): Affine D4~ Permanent Jordan-Block Obstruction in Characteristic Zero
 #print axioms CartanSorHecke.isCartan_D4Tilde
+#print axioms CartanSorHecke.isForest_D4Tilde
 #print axioms CartanSorHecke.pot_D4Tilde
 #print axioms CartanSorHecke.d4Tilde_int_jordan_identities
 #print axioms CartanSorHecke.d4Tilde_int_pow_formula

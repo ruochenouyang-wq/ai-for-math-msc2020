@@ -1,9 +1,9 @@
 import MathlibEven.V4.CaratheodorySplitDefectMetric
 
 /-!
-Standalone v4.0 axiom audit driver for `P4-04` (`28-2`, `CaratheodorySplitDefectMetric`).
-Audits 100% of all 63 public `theorem`/`lemma` declarations plus 4 native
-`PseudoMetricSpace`/`MetricSpace` constructions (`67` total declarations).
+Standalone v4.0/v5.1 axiom audit driver for `P4-04` (`28-2`, `CaratheodorySplitDefectMetric`).
+Audits 100% of all 89 public `theorem`/`lemma` declarations plus 4 native
+`PseudoMetricSpace`/`MetricSpace` constructions (`93` total declarations).
 -/
 
 #print axioms CaratheodorySplitDefectMetric.outerMeasure_ne_top
@@ -69,6 +69,32 @@ Audits 100% of all 63 public `theorem`/`lemma` declarations plus 4 native
 #print axioms CaratheodorySplitDefectMetric.nonatomicFourSup_ne_top
 #print axioms CaratheodorySplitDefectMetric.nonatomic_interval_four_sup_witness
 #print axioms CaratheodorySplitDefectMetric.snowflakeDist_triangle_fails_above_log3_2
+#print axioms CaratheodorySplitDefectMetric.symmetric_quasimetric_no_direct_power_metric
+#print axioms CaratheodorySplitDefectMetric.measure_toOuterMeasure_quotient_complete
+#print axioms CaratheodorySplitDefectMetric.measure_toOuterMeasure_snowflake_quotient_complete
+#print axioms CaratheodorySplitDefectMetric.fairBit_isProbabilityMeasure
+#print axioms CaratheodorySplitDefectMetric.fairBit_map_not
+#print axioms CaratheodorySplitDefectMetric.fairCoinMeasure_isProbabilityMeasure
+#print axioms CaratheodorySplitDefectMetric.flipBit_involutive
+#print axioms CaratheodorySplitDefectMetric.flipBit_measurable
+#print axioms CaratheodorySplitDefectMetric.flipBit_image_eq_preimage
+#print axioms CaratheodorySplitDefectMetric.fairCoinMeasure_map_flipBit
+#print axioms CaratheodorySplitDefectMetric.fairCoinMeasure_flipBit_image
+#print axioms CaratheodorySplitDefectMetric.flipOuterMeasure_univ
+#print axioms CaratheodorySplitDefectMetric.flipOuterMeasure_isSubmodular
+#print axioms CaratheodorySplitDefectMetric.cantorSubmodularOM_univ
+#print axioms CaratheodorySplitDefectMetric.cantorSubmodularOM_ne_top
+#print axioms CaratheodorySplitDefectMetric.cantorSubmodularOM_isSubmodular
+#print axioms CaratheodorySplitDefectMetric.cantorSubmodularOM_defect_eq
+#print axioms CaratheodorySplitDefectMetric.parityBit_measurable
+#print axioms CaratheodorySplitDefectMetric.paritySet_measurable
+#print axioms CaratheodorySplitDefectMetric.parityBit_flipBit
+#print axioms CaratheodorySplitDefectMetric.flipOuterMeasure_defect_measurable
+#print axioms CaratheodorySplitDefectMetric.flipOuterMeasure_isCaratheodory_of_inv
+#print axioms CaratheodorySplitDefectMetric.cantor_cylinder_approx
+#print axioms CaratheodorySplitDefectMetric.cantor_parity_cauchy_and_no_limit
+#print axioms CaratheodorySplitDefectMetric.submodular_quotient_not_complete
+#print axioms CaratheodorySplitDefectMetric.cantorSubmodularOM_not_measure_induced
 
 #print axioms CaratheodorySplitDefectMetric.submodularPseudoMetricSpace
 #print axioms CaratheodorySplitDefectMetric.submodularQuotientMetricSpace

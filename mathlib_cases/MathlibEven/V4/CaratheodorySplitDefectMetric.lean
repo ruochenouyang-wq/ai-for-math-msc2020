@@ -5,6 +5,8 @@ public import Mathlib.MeasureTheory.OuterMeasure.Operations
 public import Mathlib.MeasureTheory.Measure.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.Defs
+public import Mathlib.Topology.MetricSpace.Cauchy
+public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Data.Fintype.Card
@@ -20,7 +22,7 @@ public import Mathlib.Tactic.NormNum
 # Quantitative Carathéodory Split-Defect Quasi-Pseudometrics on Outer Measure Spaces (`28A12 → 54E35`)
 
 Mathlib-native v4.0 module (`P4-04`, Case `28-2`; Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`)
-formalizing the complete quantitative Carathéodory split-defect metric theory on finite
+formalizing the quantitative Carathéodory split-defect metric theory on finite
 `MeasureTheory.OuterMeasure X`:
 
 1. (`M1`) Pointwise split defect `splitDefect m A E` and global Carathéodory split defect
@@ -28,14 +30,15 @@ formalizing the complete quantitative Carathéodory split-defect metric theory o
    zero-set characterization `Δ(E) = 0 ↔ m.IsCaratheodory E`, complement symmetry `Δ(Eᶜ) = Δ(E)`,
    exact pointwise-in-`A` invariance under `E △ M` for `m.IsCaratheodory M`, and `Δ(E △ M) = Δ(E)`;
 2. (`M2`) Quantitative Carathéodory `σ`-algebra theorem: finite and countable `1`-subadditivity
-   `Δ(⋃ n, E n) ≤ ∑' n, Δ(E n)` and `Δ(⋂ n, E n) ≤ ∑' n, Δ(E n)` (plus binary union/intersection);
+   `Δ(⋃ n, E n) ≤ ∑' n, Δ(E n)` and `Δ(⋂ n, E n) ≤ ∑' n, Δ(E n)` assuming
+   `Summable (fun n => Δ(E n))` (plus binary union/intersection);
 3. (`M3`) Sharp asymmetric quasi-triangle inequality
    `Δ(E △ F) ≤ Δ(E) + Δ(F) + min (Δ E) (Δ F) ≤ (3 / 2) * (Δ(E) + Δ(F))`;
 4. (`M4`) Exact three-Venn-region collapse theorem: if any of `E ∩ F`, `E \ F`, `F \ E`, or
    `(E ∪ F)ᶜ` is empty (in particular on any finite type with `Fintype.card X ≤ 3`, or when
    `E ⊆ F`, `Disjoint E F`, or `E ∪ F = univ`), then `Δ(E △ F) ≤ Δ(E) + Δ(F)` holds for EVERY
    finite outer measure `m`;
-5. (`M5`) Submodular global-cut collapse & `K = 1` metric dichotomy: every measure-induced outer
+5. (`M5`) Submodular global-cut collapse & `K = 1` sufficiency: every measure-induced outer
    measure `μ.toOuterMeasure` is submodular (`IsSubmodular`), and for any finite submodular outer
    measure `m`, `A ↦ splitDefect m A E` is monotone in `A`, `Δ(E) = m(E) + m(Eᶜ) - m(univ)`
    (collapsing to `μ*(E) - μ_*(E)` for measures), `Δ(E △ F) ≤ Δ(E) + Δ(F)` holds at `K = 1`,
@@ -45,20 +48,30 @@ formalizing the complete quantitative Carathéodory split-defect metric theory o
 7. (`M7`) Universal snowflake `PseudoMetricSpace (Set X)` and quotient
    `MetricSpace (Quotient (caratheodoryRel m))` with distance `d(E, F) = Δ(E △ F) ^ p` for every
    finite outer measure `m` and every `0 < p ≤ Real.log 2 / Real.log 3`;
-8. (`M8`) Complete asymmetric cone attainability on `Fin 4` for ALL `0 < d_F ≤ d_E`
+8. (`M8`) Asymmetric cone attainability on `Fin 4` for ALL `0 ≤ d_F ≤ d_E`
    (`Δ(E) = d_E`, `Δ(F) = d_F`, `Δ(E △ F) = d_E + 2 * d_F`), nonatomic 4-measure supremum
    realization `⨆ i : Fin 4, (ν i).toOuterMeasure` on `[0, 4)` (`m {x} = 0`, `Δ([0,2)) = 1`,
    `Δ([0,1) ∪ [2,3)) = 1`, `Δ([1,3)) = 3`), and sharp triangle-inequality failure on both
    witnesses for EVERY `p > Real.log 2 / Real.log 3`;
 9. (`M9`) Structural functoriality: positive homogeneity `Δ_{c • m}(E) = c * Δ_m(E)`, sum
    subadditivity `Δ_{m₁ + m₂}(E) ≤ Δ_{m₁}(E) + Δ_{m₂}(E)`, direct-sum additivity on `X ⊕ Y`,
-   and pullback inequality `Δ_{m.comap f}(f ⁻¹' E) ≤ Δ_m(E)` with equality when `f` is surjective.
+   and pullback inequality `Δ_{m.comap f}(f ⁻¹' E) ≤ Δ_m(E)` with equality when `f` is surjective;
+10. (`M10`) Contrast with generic symmetric `K`-quasimetrics (`symmetric_quasimetric_no_direct_power_metric`)
+    and regularity separation for Cauchy completeness of `Quotient (caratheodoryRel m)`:
+    every finite measure-induced outer measure `μ.toOuterMeasure` has a `CompleteSpace` quotient
+    metric space (both at `p = 1` and for all `0 < p ≤ log 2 / log 3`), whereas there exists an
+    explicit finite submodular non-measure-induced (`cantorSubmodularOM_not_measure_induced`) outer
+    measure `cantorSubmodularOM` on `ℕ → Bool` whose quotient metric space is NOT `CompleteSpace`
+    at `p = 1` or at any `0 < p ≤ log 2 / log 3` (attribution: the incomplete quotient
+    counterexample was originally proposed by an external contributor via the irrational-rotation
+    outer measure `m(A) = λ*(A) + λ*(A ∪ T⁻¹A)` on `S¹`; formalized here via the Cantor-space
+    bit-flip analogue `cantorSubmodularOM`).
 -/
 
 namespace CaratheodorySplitDefectMetric
 
 open Set MeasureTheory Filter
-open scoped ENNReal NNReal symmDiff Classical
+open scoped ENNReal NNReal symmDiff Classical Topology
 
 /-! ============================================================================
     SECTION 1 (`M1`): SPLIT DEFECT, ZERO-SET CHARACTERIZATION &
@@ -533,7 +546,7 @@ theorem caratheodoryDefect_symmDiff_le_of_card_le_three [Fintype X]
 end M4_ThreeVennRegionCollapse
 
 /-! ============================================================================
-    SECTION 5 (`M5`): SUBMODULAR GLOBAL-CUT COLLAPSE & `K = 1` METRIC DICHOTOMY
+    SECTION 5 (`M5`): SUBMODULAR GLOBAL-CUT COLLAPSE & `K = 1` SUFFICIENCY
     ============================================================================ -/
 
 section M5_SubmodularDichotomy
@@ -765,7 +778,7 @@ theorem log_two_div_log_three_pos : 0 < Real.log 2 / Real.log 3 :=
 
 /-- Core 1-variable barrier on `[0, 1]`: for `0 < p ≤ log 2 / log 3` and `t ∈ [0, 1]`,
 `(1 + 2 * t) ^ p ≤ 1 + t ^ p`, proved via `HasDerivAt` and mean-value monotonicity on
-`[0, t₀]` and `[t₀, 1]` around the unique critical point `t₀ := min (1 / (2^(1/(1-p)) - 2)) 1`. -/
+`[0, t₀]` and `[t₀, 1]` around the split point `t₀ := min (1 / (2^(1/(1-p)) - 2)) 1`. -/
 theorem one_add_two_mul_rpow_le {p t : ℝ}
     (hp0 : 0 < p) (hp : p ≤ Real.log 2 / Real.log 3)
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
@@ -1453,11 +1466,11 @@ theorem witnessFin4Edge_defects :
       hE_eq]
   exact ⟨hE_eq, hF_eq, hEF_eq⟩
 
-/-- **`M8a` (Complete Asymmetric Cone Attainability on `Fin 4`)**:
-For EVERY `0 < dF ≤ dE`, the finite outer measure
+/-- **`M8a` (Asymmetric Cone Attainability on `Fin 4`)**:
+For EVERY `0 ≤ dF ≤ dE`, the finite outer measure
 `m := (dE - dF) • witnessFin4Edge + dF • witnessFin4Base` on `Fin 4` satisfies
 `Δ_m(E) = dE`, `Δ_m(F) = dF`, and `Δ_m(E ∆ F) = dE + 2 * dF` for `E = {0, 1}`, `F = {0, 2}`. -/
-theorem asymmetric_cone_attainability_fin4 {dE dF : ℝ} (hdF : 0 < dF) (hle : dF ≤ dE) :
+theorem asymmetric_cone_attainability_fin4 {dE dF : ℝ} (hdF : 0 ≤ dF) (hle : dF ≤ dE) :
     ∃ (m : OuterMeasure (Fin 4)), m Set.univ ≠ ⊤ ∧
       let E : Set (Fin 4) := {0, 1}
       let F : Set (Fin 4) := {0, 2}
@@ -1465,7 +1478,7 @@ theorem asymmetric_cone_attainability_fin4 {dE dF : ℝ} (hdF : 0 < dF) (hle : d
       caratheodoryDefect m F = dF ∧
       caratheodoryDefect m (E ∆ F) = dE + 2 * dF := by
   let c1 : ℝ≥0 := ⟨dE - dF, by linarith⟩
-  let c2 : ℝ≥0 := ⟨dF, hdF.le⟩
+  let c2 : ℝ≥0 := ⟨dF, hdF⟩
   have hc1 : (c1 : ℝ) = dE - dF := rfl
   have hc2 : (c2 : ℝ) = dF := rfl
   let m : OuterMeasure (Fin 4) := (c1 : ℝ≥0∞) • witnessFin4Edge + (c2 : ℝ≥0∞) • witnessFin4Base
@@ -1992,5 +2005,1216 @@ theorem snowflakeDist_triangle_fails_above_log3_2 {p : ℝ} (hp : Real.log 2 / R
     linarith
 
 end M8_SharpWitnesses
+
+/-! ============================================================================
+    SECTION 10 (`M10`): GENERIC SYMMETRIC `K`-QUASIMETRIC CONTRAST AND
+    REGULARITY SEPARATION FOR CAUCHY COMPLETENESS OF `Quotient (caratheodoryRel m)`
+    ============================================================================ -/
+
+section M10_CompletenessDichotomy
+
+/-! ### Part A: Contrast with Generic Symmetric `K`-Quasimetrics -/
+
+/-- For every `K > 1` and every `p > 0`, there exists a symmetric `K`-quasimetric `d` on `Fin 3`
+(`d x x = 0`, `d x y = d y x`, `0 ≤ d x y`, `d x z ≤ K * (d x y + d y z)`) whose direct power
+`d ^ p` strictly violates the triangle inequality. -/
+theorem symmetric_quasimetric_no_direct_power_metric {K p : ℝ} (hK : 1 < K) (hp : 0 < p) :
+    ∃ d : Fin 3 → Fin 3 → ℝ,
+      (∀ x, d x x = 0) ∧
+      (∀ x y, 0 ≤ d x y) ∧
+      (∀ x y, d x y = d y x) ∧
+      (∀ x y z, d x z ≤ K * (d x y + d y z)) ∧
+      (d 0 2) ^ p > (d 0 1) ^ p + (d 1 2) ^ p := by
+  have hKp : 1 < K ^ p := Real.one_lt_rpow hK hp
+  have hhalf_pos : 0 < (K ^ p - 1) / 2 := by linarith
+  let ε : ℝ := min (1 / 2) (((K ^ p - 1) / 2) ^ (1 / p))
+  have hε_pos : 0 < ε := lt_min (by norm_num) (Real.rpow_pos_of_pos hhalf_pos _)
+  have hε_le1 : ε ≤ 1 / 2 := min_le_left _ _
+  have hεp_le : ε ^ p ≤ (K ^ p - 1) / 2 := by
+    calc ε ^ p ≤ (((K ^ p - 1) / 2) ^ (1 / p)) ^ p :=
+          Real.rpow_le_rpow hε_pos.le (min_le_right _ _) hp.le
+      _ = ((K ^ p - 1) / 2) ^ ((1 / p) * p) := (Real.rpow_mul hhalf_pos.le _ _).symm
+      _ = (K ^ p - 1) / 2 := by rw [one_div_mul_cancel (ne_of_gt hp), Real.rpow_one]
+  let d : Fin 3 → Fin 3 → ℝ := fun x y =>
+    if x = y then 0
+    else if (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) then 1
+    else if (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) then ε
+    else K * (1 + ε)
+  refine ⟨d, ?_, ?_, ?_, ?_, ?_⟩
+  · intro x; simp [d]
+  · intro x y
+    fin_cases x <;> fin_cases y <;> simp [d] <;> positivity
+  · intro x y
+    fin_cases x <;> fin_cases y <;> simp [d]
+  · intro x y z
+    have hK1ε : 0 < K * (1 + ε) := by positivity
+    fin_cases x <;> fin_cases y <;> fin_cases z <;> simp [d] <;> nlinarith
+  · have hd01 : d 0 1 = 1 := by simp [d]
+    have hd12 : d 1 2 = ε := by simp [d]
+    have hd02 : d 0 2 = K * (1 + ε) := by simp [d]
+    rw [hd01, hd12, hd02, Real.one_rpow]
+    have hKlt : K < K * (1 + ε) := by nlinarith
+    have hKplt : K ^ p < (K * (1 + ε)) ^ p :=
+      Real.rpow_lt_rpow (by linarith) hKlt hp
+    linarith
+
+/-! ### Part B: Cauchy Completeness for Every Finite Measure-Induced Outer Measure (`M10a`) -/
+
+section MeasureComplete
+
+variable {X : Type*}
+
+private lemma symmDiff_exists_step {F : ℕ → Set X} {n d : ℕ} {x : X}
+    (hx : (x ∈ F n) ↔ (x ∉ F (n + d))) :
+    ∃ k < d, x ∈ F (n + k + 1) ∆ F (n + k) := by
+  induction d with
+  | zero =>
+    simp only [Nat.add_zero] at hx
+    exact absurd (fun h => (hx.mp h) h) (fun h => h (hx.mpr h))
+  | succ d ih =>
+    by_cases hstep : (x ∈ F (n + d)) ↔ (x ∈ F (n + d + 1))
+    · have hx' : (x ∈ F n) ↔ (x ∉ F (n + d)) := by
+        constructor
+        · intro h1 h2; exact (hx.mp h1) (hstep.mp h2)
+        · intro h1; exact hx.mpr (fun h2 => h1 (hstep.mpr h2))
+      rcases ih hx' with ⟨k, hk, hmem⟩
+      exact ⟨k, Nat.lt_succ_of_lt hk, hmem⟩
+    · refine ⟨d, Nat.lt_succ_self d, ?_⟩
+      simp only [Set.mem_symmDiff]
+      tauto
+
+private lemma symmDiff_liminf_subset (F : ℕ → Set X) (n : ℕ) :
+    (⋃ N : ℕ, ⋂ k ≥ N, F k) ∆ F n ⊆ ⋃ k : ℕ, (F (n + k + 1) ∆ F (n + k)) := by
+  intro x hx
+  simp only [Set.mem_symmDiff, Set.mem_iUnion, Set.mem_iInter] at hx ⊢
+  rcases hx with ⟨⟨N, hN⟩, hnotFn⟩ | ⟨hFn, hnotL⟩
+  · let m := max n N
+    have hm_in : x ∈ F m := hN m (le_max_right n N)
+    have hmn : n + (m - n) = m := Nat.add_sub_of_le (le_max_left n N)
+    have hiff : (x ∈ F n) ↔ (x ∉ F (n + (m - n))) := by
+      rw [hmn]; exact ⟨fun h => absurd h hnotFn, fun h => absurd hm_in h⟩
+    rcases symmDiff_exists_step hiff with ⟨k, _, hk⟩
+    exact ⟨k, hk⟩
+  · push Not at hnotL
+    rcases hnotL n with ⟨m, hnm, hm_out⟩
+    have hmn : n + (m - n) = m := Nat.add_sub_of_le hnm
+    have hiff : (x ∈ F n) ↔ (x ∉ F (n + (m - n))) := by
+      rw [hmn]; exact ⟨fun _ => hm_out, fun _ => hFn⟩
+    rcases symmDiff_exists_step hiff with ⟨k, _, hk⟩
+    exact ⟨k, hk⟩
+
+private lemma caratheodoryDefect_measure_le_toReal [MeasurableSpace X]
+    (μ : Measure X) [IsFiniteMeasure μ] (S : Set X) :
+    caratheodoryDefect μ.toOuterMeasure S ≤ (μ S).toReal := by
+  have hm : μ.toOuterMeasure Set.univ ≠ ⊤ := measure_ne_top μ Set.univ
+  rw [caratheodoryDefect_eq_global_cut_of_isSubmodular μ.toOuterMeasure hm
+    (measure_toOuterMeasure_isSubmodular μ) S]
+  have hle : (μ Sᶜ).toReal ≤ (μ Set.univ).toReal :=
+    ENNReal.toReal_mono (measure_ne_top μ Set.univ) (measure_mono (Set.subset_univ _))
+  change (μ S).toReal + (μ Sᶜ).toReal - (μ Set.univ).toReal ≤ (μ S).toReal
+  linarith
+
+private lemma measurable_kernel_diff_measure [MeasurableSpace X]
+    (μ : Measure X) [IsFiniteMeasure μ] (D : Set X) :
+    let M := (toMeasurable μ Dᶜ)ᶜ
+    MeasurableSet M ∧ M ⊆ D ∧
+      (μ (D \ M)).toReal = caratheodoryDefect μ.toOuterMeasure D := by
+  intro M
+  have hM_meas : MeasurableSet M := (measurableSet_toMeasurable μ Dᶜ).compl
+  have hM_sub : M ⊆ D := by
+    intro x hx
+    by_contra hnot
+    exact hx (subset_toMeasurable μ Dᶜ hnot)
+  have hMc_meas : μ Mᶜ = μ Dᶜ := by
+    change μ (toMeasurable μ Dᶜ)ᶜᶜ = μ Dᶜ
+    rw [compl_compl, measure_toMeasurable Dᶜ]
+  have hsplitD : μ D = μ M + μ (D \ M) := by
+    have h := measure_inter_add_sdiff (μ := μ) D hM_meas
+    rw [Set.inter_eq_right.mpr hM_sub] at h
+    exact h.symm
+  have hsplitU : μ Set.univ = μ M + μ Mᶜ := by
+    have h := measure_inter_add_sdiff (μ := μ) Set.univ hM_meas
+    have huc : Set.univ \ M = Mᶜ := by ext x; simp
+    rw [Set.univ_inter, huc] at h
+    exact h.symm
+  have hm : μ.toOuterMeasure Set.univ ≠ ⊤ := measure_ne_top μ Set.univ
+  have hdef : caratheodoryDefect μ.toOuterMeasure D =
+      (μ D).toReal + (μ Dᶜ).toReal - (μ Set.univ).toReal :=
+    caratheodoryDefect_eq_global_cut_of_isSubmodular μ.toOuterMeasure hm
+      (measure_toOuterMeasure_isSubmodular μ) D
+  have hD_toReal : (μ D).toReal = (μ M).toReal + (μ (D \ M)).toReal := by
+    rw [hsplitD, ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
+  have hU_toReal : (μ Set.univ).toReal = (μ M).toReal + (μ Dᶜ).toReal := by
+    rw [hsplitU, hMc_meas, ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
+  refine ⟨hM_meas, hM_sub, ?_⟩
+  linarith
+
+private lemma symmDiff_sdiff_step_rel (A B C M : Set X) (hM : M ⊆ C ∆ B) :
+    (A ∆ ((C ∆ B) \ M)) ∆ C = (A ∆ B) ∆ M := by
+  ext x
+  have hMx : x ∈ M → x ∈ C ∆ B := fun h => hM h
+  simp only [Set.mem_symmDiff, Set.mem_sdiff] at hMx ⊢
+  tauto
+
+/-- **`M10a` (Cauchy Completeness for Every Finite Measure-Induced Outer Measure at `p = 1`)**:
+For every measurable space `X` and every finite measure `μ : Measure X`, the quotient metric space
+`(Quotient (caratheodoryRel μ.toOuterMeasure), submodularQuotientMetricSpace ...)` is a
+`CompleteSpace`. -/
+theorem measure_toOuterMeasure_quotient_complete [MeasurableSpace X]
+    (μ : Measure X) [IsFiniteMeasure μ] :
+    letI : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) :=
+      submodularQuotientMetricSpace μ.toOuterMeasure (measure_ne_top μ Set.univ)
+        (measure_toOuterMeasure_isSubmodular μ)
+    CompleteSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := by
+  let _ : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) :=
+    submodularQuotientMetricSpace μ.toOuterMeasure (measure_ne_top μ Set.univ)
+      (measure_toOuterMeasure_isSubmodular μ)
+  have hm : μ.toOuterMeasure Set.univ ≠ ⊤ := measure_ne_top μ Set.univ
+  refine Metric.complete_of_convergent_controlled_sequences
+    (fun n : ℕ => (1 / 2 : ℝ) ^ n) (fun n => by positivity) fun u hu => ?_
+  let E : ℕ → Set X := fun n => Quotient.out (u n)
+  have hEu : ∀ n, Quotient.mk (caratheodoryRel μ.toOuterMeasure) (E n) = u n :=
+    fun n => Quotient.out_eq (u n)
+  let D : ℕ → Set X := fun k => E (k + 1) ∆ E k
+  let M : ℕ → Set X := fun k => (toMeasurable μ (D k)ᶜ)ᶜ
+  let Dtilde : ℕ → Set X := fun k => D k \ M k
+  have hM_meas : ∀ k, MeasurableSet (M k) :=
+    fun k => (measurable_kernel_diff_measure μ (D k)).1
+  have hM_sub : ∀ k, M k ⊆ D k :=
+    fun k => (measurable_kernel_diff_measure μ (D k)).2.1
+  have hDtilde_meas : ∀ k, (μ (Dtilde k)).toReal = caratheodoryDefect μ.toOuterMeasure (D k) :=
+    fun k => (measurable_kernel_diff_measure μ (D k)).2.2
+  have hD_bound : ∀ k, caratheodoryDefect μ.toOuterMeasure (D k) < (1 / 2 : ℝ) ^ k := by
+    intro k
+    have h1 := hu k (k + 1) k (Nat.le_succ k) le_rfl
+    rw [← hEu (k + 1), ← hEu k] at h1
+    exact h1
+  let F : ℕ → Set X := Nat.rec (E 0) (fun k Fk => Fk ∆ Dtilde k)
+  have hF_step : ∀ k, F (k + 1) ∆ F k = Dtilde k := by
+    intro k
+    change (F k ∆ Dtilde k) ∆ F k = Dtilde k
+    rw [symmDiff_comm (F k) (Dtilde k), symmDiff_symmDiff_cancel_right]
+  have hF_rel : ∀ k, caratheodoryRel μ.toOuterMeasure (F k) (E k) := by
+    intro k
+    induction k with
+    | zero =>
+      change μ.toOuterMeasure.IsCaratheodory (E 0 ∆ E 0)
+      rw [symmDiff_self]
+      exact μ.toOuterMeasure.isCaratheodory_empty
+    | succ k ih =>
+      have hset : F (k + 1) ∆ E (k + 1) = (F k ∆ E k) ∆ M k :=
+        symmDiff_sdiff_step_rel (F k) (E k) (E (k + 1)) (M k) (hM_sub k)
+      change μ.toOuterMeasure.IsCaratheodory (F (k + 1) ∆ E (k + 1))
+      rw [hset, ← caratheodoryDefect_eq_zero_iff μ.toOuterMeasure hm]
+      have hMc : μ.toOuterMeasure.IsCaratheodory (M k) :=
+        le_toOuterMeasure_caratheodory μ _ (hM_meas k)
+      rw [caratheodoryDefect_symmDiff_caratheodory μ.toOuterMeasure hm (F k ∆ E k) (M k) hMc]
+      exact (caratheodoryDefect_eq_zero_iff μ.toOuterMeasure hm (F k ∆ E k)).mpr ih
+  let L : Set X := ⋃ N : ℕ, ⋂ k ≥ N, F k
+  refine ⟨Quotient.mk (caratheodoryRel μ.toOuterMeasure) L, ?_⟩
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hpow_tend : Tendsto (fun n : ℕ => 2 * (1 / 2 : ℝ) ^ n) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n) atTop (𝓝 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+    simpa using h1.const_mul 2
+  rw [Metric.tendsto_atTop] at hpow_tend
+  rcases hpow_tend ε hε with ⟨N, hN⟩
+  refine ⟨N, fun n hn => ?_⟩
+  have hEq : u n = Quotient.mk (caratheodoryRel μ.toOuterMeasure) (F n) := by
+    rw [← hEu n]
+    exact Quotient.sound ((caratheodoryRel μ.toOuterMeasure).symm (hF_rel n))
+  rw [hEq]
+  have hdist_eq : dist (Quotient.mk (caratheodoryRel μ.toOuterMeasure) (F n))
+      (Quotient.mk (caratheodoryRel μ.toOuterMeasure) L) =
+      caratheodoryDefect μ.toOuterMeasure (L ∆ F n) := by
+    rw [symmDiff_comm]; rfl
+  rw [hdist_eq]
+  have hsub : L ∆ F n ⊆ ⋃ k : ℕ, Dtilde (n + k) := by
+    have h1 := symmDiff_liminf_subset F n
+    refine h1.trans (Set.iUnion_mono fun k => ?_)
+    rw [hF_step (n + k)]
+  have hmeas_le : μ (L ∆ F n) ≤ ∑' k : ℕ, ENNReal.ofReal ((1 / 2 : ℝ) ^ (n + k)) := by
+    calc μ (L ∆ F n) ≤ μ (⋃ k : ℕ, Dtilde (n + k)) := measure_mono hsub
+      _ ≤ ∑' k : ℕ, μ (Dtilde (n + k)) := measure_iUnion_le _
+      _ ≤ ∑' k : ℕ, ENNReal.ofReal ((1 / 2 : ℝ) ^ (n + k)) := by
+          refine tsum_le_tsum fun k => ?_
+          rw [← ENNReal.ofReal_toReal (measure_ne_top μ (Dtilde (n + k)))]
+          apply ENNReal.ofReal_le_ofReal
+          rw [hDtilde_meas (n + k)]
+          exact (hD_bound (n + k)).le
+  have hgeom : (∑' k : ℕ, (1 / 2 : ℝ) ^ (n + k)) = 2 * (1 / 2 : ℝ) ^ n := by
+    have hrew : (fun k : ℕ => (1 / 2 : ℝ) ^ (n + k)) = fun k => (1 / 2 : ℝ) ^ n * (1 / 2 : ℝ) ^ k := by
+      ext k; rw [pow_add]
+    rw [hrew, tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+    ring
+  have hsumm : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (n + k)) := by
+    have hrew : (fun k : ℕ => (1 / 2 : ℝ) ^ (n + k)) = fun k => (1 / 2 : ℝ) ^ n * (1 / 2 : ℝ) ^ k := by
+      ext k; rw [pow_add]
+    rw [hrew]
+    exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+  have htsum_eq : (∑' k : ℕ, ENNReal.ofReal ((1 / 2 : ℝ) ^ (n + k))) =
+      ENNReal.ofReal (2 * (1 / 2 : ℝ) ^ n) := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hsumm, hgeom]
+  have htoReal_le : (μ (L ∆ F n)).toReal ≤ 2 * (1 / 2 : ℝ) ^ n := by
+    rw [htsum_eq] at hmeas_le
+    exact ENNReal.toReal_le_of_le_ofReal (by positivity) hmeas_le
+  have hdef_le : caratheodoryDefect μ.toOuterMeasure (L ∆ F n) ≤ 2 * (1 / 2 : ℝ) ^ n :=
+    le_trans (caratheodoryDefect_measure_le_toReal μ _) htoReal_le
+  have hlt := hN n hn
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hlt
+  linarith
+
+/-- **`M10a'` (Snowflake Cauchy Completeness for Every Finite Measure-Induced Outer Measure)**:
+For every measurable space `X`, finite measure `μ : Measure X`, and `0 < p ≤ log 2 / log 3`,
+the snowflake quotient metric space `(Quotient (caratheodoryRel μ.toOuterMeasure), d_Δ^p)` is
+also a `CompleteSpace`. -/
+theorem measure_toOuterMeasure_snowflake_quotient_complete [MeasurableSpace X]
+    (μ : Measure X) [IsFiniteMeasure μ]
+    {p : ℝ} (hp0 : 0 < p) (hp : p ≤ Real.log 2 / Real.log 3) :
+    letI : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) :=
+      snowflakeQuotientMetricSpace μ.toOuterMeasure (measure_ne_top μ Set.univ) hp0 hp
+    CompleteSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := by
+  let mP : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) :=
+    snowflakeQuotientMetricSpace μ.toOuterMeasure (measure_ne_top μ Set.univ) hp0 hp
+  let m1 : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) :=
+    submodularQuotientMetricSpace μ.toOuterMeasure (measure_ne_top μ Set.univ)
+      (measure_toOuterMeasure_isSubmodular μ)
+  have hcomp1 : @CompleteSpace _ m1.toUniformSpace :=
+    measure_toOuterMeasure_quotient_complete μ
+  have hdist_rel : ∀ q₁ q₂ : Quotient (caratheodoryRel μ.toOuterMeasure),
+      @dist _ mP.toDist q₁ q₂ = (@dist _ m1.toDist q₁ q₂) ^ p := fun q₁ q₂ =>
+    Quotient.inductionOn₂ q₁ q₂ fun E F => rfl
+  refine @Metric.complete_of_cauchySeq_tendsto _ mP.toPseudoMetricSpace fun u hu => ?_
+  have hu1 : @CauchySeq _ _ m1.toUniformSpace _ u := by
+    let _ : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := m1
+    rw [Metric.cauchySeq_iff]
+    have huP : ∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, @dist _ mP.toDist (u m) (u n) < ε := by
+      let _ : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := mP
+      exact Metric.cauchySeq_iff.mp hu
+    intro ε hε
+    rcases huP (ε ^ p) (Real.rpow_pos_of_pos hε p) with ⟨N, hN⟩
+    refine ⟨N, fun m hmN n hnN => ?_⟩
+    have hlt := hN m hmN n hnN
+    rw [hdist_rel] at hlt
+    have hnn : 0 ≤ @dist _ m1.toDist (u m) (u n) := @dist_nonneg _ m1.toPseudoMetricSpace _ _
+    by_contra hge
+    push Not at hge
+    have : ε ^ p ≤ (@dist _ m1.toDist (u m) (u n)) ^ p := Real.rpow_le_rpow hε.le hge hp0.le
+    linarith
+  have hex : ∃ a, @Tendsto ℕ _ u atTop (@nhds _ m1.toUniformSpace.toTopologicalSpace a) := by
+    let _ : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := m1
+    have _ : CompleteSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := hcomp1
+    exact cauchySeq_tendsto_of_complete hu1
+  rcases hex with ⟨a, ha⟩
+  refine ⟨a, ?_⟩
+  let _ : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := mP
+  rw [Metric.tendsto_atTop]
+  have ha1 : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, @dist _ m1.toDist (u n) a < ε := by
+    let _ : MetricSpace (Quotient (caratheodoryRel μ.toOuterMeasure)) := m1
+    exact Metric.tendsto_atTop.mp ha
+  intro ε hε
+  rcases ha1 (ε ^ (1 / p)) (Real.rpow_pos_of_pos hε (1 / p)) with ⟨N, hN⟩
+  refine ⟨N, fun n hn => ?_⟩
+  rw [hdist_rel]
+  have hnn : 0 ≤ @dist _ m1.toDist (u n) a := @dist_nonneg _ m1.toPseudoMetricSpace _ _
+  calc (@dist _ m1.toDist (u n) a) ^ p
+      < (ε ^ (1 / p)) ^ p := Real.rpow_lt_rpow hnn (hN n hn) hp0
+    _ = ε ^ ((1 / p) * p) := (Real.rpow_mul hε.le _ _).symm
+    _ = ε := by rw [one_div_mul_cancel (ne_of_gt hp0), Real.rpow_one]
+
+end MeasureComplete
+
+/-! ### Part C: Explicit Finite Submodular Outer Measure Failing Cauchy Completeness (`M10b`)
+Attribution: The incomplete quotient counterexample was originally proposed by an external
+contributor (the irrational-rotation outer measure `m(A) = λ*(A) + λ*(A ∪ T⁻¹A)` on `S¹`);
+below is a Lean 4 formalization of the Cantor-space bit-flip analogue `cantorSubmodularOM`. -/
+
+section SubmodularIncomplete
+
+/-- Fair-coin probability measure on `Bool`: `(1/2) δ_true + (1/2) δ_false`. -/
+noncomputable def fairBit : Measure Bool :=
+  (1 / 2 : ℝ≥0∞) • Measure.dirac true + (1 / 2 : ℝ≥0∞) • Measure.dirac false
+
+theorem fairBit_isProbabilityMeasure : IsProbabilityMeasure fairBit := by
+  constructor
+  simp only [fairBit, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
+    Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, smul_eq_mul,
+    mul_one]
+  exact ENNReal.add_halves 1
+
+theorem fairBit_map_not : fairBit.map Bool.not = fairBit := by
+  ext s _
+  rw [Measure.map_apply (measurable_of_countable _) (MeasurableSet.of_discrete)]
+  simp only [fairBit, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
+    Measure.dirac_apply' _ (MeasurableSet.of_discrete), smul_eq_mul, Set.indicator_apply,
+    Pi.one_apply, Set.mem_preimage, Bool.not_true, Bool.not_false, add_comm]
+
+/-- Fair-coin infinite product probability measure on Cantor space `ℕ → Bool`. -/
+noncomputable def fairCoinMeasure : Measure (ℕ → Bool) :=
+  Measure.infinitePi (fun _ : ℕ => fairBit)
+
+theorem fairCoinMeasure_isProbabilityMeasure : IsProbabilityMeasure fairCoinMeasure := by
+  have : ∀ _ : ℕ, IsProbabilityMeasure fairBit := fun _ => fairBit_isProbabilityMeasure
+  unfold fairCoinMeasure
+  infer_instance
+
+/-- Coordinate-`k` bit-flip involution on Cantor space `ℕ → Bool`. -/
+def flipBit (k : ℕ) (x : ℕ → Bool) : ℕ → Bool :=
+  fun i => if i = k then !x i else x i
+
+theorem flipBit_involutive (k : ℕ) : Function.Involutive (flipBit k) := by
+  intro x; ext i; unfold flipBit; split_ifs <;> simp
+
+theorem flipBit_measurable (k : ℕ) : Measurable (flipBit k) := by
+  rw [measurable_pi_iff]
+  intro i
+  by_cases hi : i = k
+  · subst hi
+    change Measurable (fun x : ℕ → Bool => if i = i then !x i else x i)
+    simp only [↓reduceIte]
+    exact (measurable_of_countable Bool.not).comp (measurable_pi_apply i)
+  · simpa [flipBit, hi] using measurable_pi_apply i
+
+theorem flipBit_image_eq_preimage (k : ℕ) (S : Set (ℕ → Bool)) :
+    flipBit k '' S = flipBit k ⁻¹' S := by
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    simpa [Set.mem_preimage, flipBit_involutive k y] using hy
+  · intro hx
+    exact ⟨flipBit k x, hx, flipBit_involutive k x⟩
+
+theorem fairCoinMeasure_map_flipBit (k : ℕ) :
+    fairCoinMeasure.map (flipBit k) = fairCoinMeasure := by
+  have : IsProbabilityMeasure fairBit := fairBit_isProbabilityMeasure
+  unfold fairCoinMeasure
+  have h := Measure.infinitePi_map_pi (μ := fun _ : ℕ => fairBit)
+    (f := fun (i : ℕ) (b : Bool) => if i = k then !b else b)
+    (fun i => measurable_of_countable _)
+  change (Measure.infinitePi fun _ : ℕ => fairBit).map (fun x i => if i = k then !x i else x i) = _
+  rw [h]
+  congr 1
+  ext i
+  by_cases hi : i = k
+  · simp [hi, fairBit_map_not]
+  · simp [hi]
+
+theorem fairCoinMeasure_flipBit_image (k : ℕ) {S : Set (ℕ → Bool)} (hS : MeasurableSet S) :
+    fairCoinMeasure (flipBit k '' S) = fairCoinMeasure S := by
+  rw [flipBit_image_eq_preimage, ← Measure.map_apply (flipBit_measurable k) hS,
+    fairCoinMeasure_map_flipBit k]
+
+/-- Orbit-symmetrized outer measure `ν_k(A) := μ(A ∪ flipBit k '' A)` on `ℕ → Bool`. -/
+noncomputable def flipOuterMeasure (k : ℕ) : OuterMeasure (ℕ → Bool) where
+  measureOf A := fairCoinMeasure (A ∪ flipBit k '' A)
+  empty := by simp
+  mono h := measure_mono (Set.union_subset_union h (Set.image_mono h))
+  iUnion_nat s _ := by
+    have hrew : (⋃ i, s i) ∪ flipBit k '' (⋃ i, s i) = ⋃ i, (s i ∪ flipBit k '' s i) := by
+      rw [Set.image_iUnion, Set.iUnion_union_distrib]
+    rw [hrew]
+    exact measure_iUnion_le _
+
+theorem flipOuterMeasure_univ (k : ℕ) : flipOuterMeasure k Set.univ = 1 := by
+  have _ := fairCoinMeasure_isProbabilityMeasure
+  change fairCoinMeasure (Set.univ ∪ flipBit k '' Set.univ) = 1
+  rw [Set.univ_union, measure_univ]
+
+theorem flipOuterMeasure_isSubmodular (k : ℕ) : IsSubmodular (flipOuterMeasure k) := by
+  intro A B
+  change fairCoinMeasure ((A ∪ B) ∪ flipBit k '' (A ∪ B)) +
+      fairCoinMeasure ((A ∩ B) ∪ flipBit k '' (A ∩ B)) ≤
+    fairCoinMeasure (A ∪ flipBit k '' A) + fairCoinMeasure (B ∪ flipBit k '' B)
+  have hu : (A ∪ B) ∪ flipBit k '' (A ∪ B) = (A ∪ flipBit k '' A) ∪ (B ∪ flipBit k '' B) := by
+    rw [Set.image_union]; ext x; simp only [Set.mem_union]; tauto
+  have hi : (A ∩ B) ∪ flipBit k '' (A ∩ B) ⊆ (A ∪ flipBit k '' A) ∩ (B ∪ flipBit k '' B) := by
+    rintro x (⟨hA, hB⟩ | ⟨y, ⟨hA, hB⟩, rfl⟩)
+    · exact ⟨Or.inl hA, Or.inl hB⟩
+    · exact ⟨Or.inr ⟨y, hA, rfl⟩, Or.inr ⟨y, hB, rfl⟩⟩
+  rw [hu]
+  exact le_trans (add_le_add le_rfl (measure_mono hi))
+    (measure_toOuterMeasure_isSubmodular fairCoinMeasure _ _)
+
+/-- Explicit finite submodular (non-measure-induced) outer measure on Cantor space `ℕ → Bool`:
+`m(A) := μ(A) + ∑' k, (1 / 2) ^ (k + 1) * ν_k(A)`. -/
+noncomputable def cantorSubmodularOM : OuterMeasure (ℕ → Bool) where
+  measureOf A := fairCoinMeasure A + ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A
+  empty := by simp
+  mono h := add_le_add (measure_mono h)
+    (tsum_le_tsum fun k => mul_le_mul_right ((flipOuterMeasure k).mono h) _)
+  iUnion_nat s hs := by
+    have h1 : fairCoinMeasure (⋃ i, s i) ≤ ∑' i, fairCoinMeasure (s i) := measure_iUnion_le s
+    have h2 : (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (⋃ i, s i)) ≤
+        ∑' i : ℕ, ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (s i) := by
+      calc (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (⋃ i, s i))
+          ≤ ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * ∑' i, flipOuterMeasure k (s i) :=
+            tsum_le_tsum fun k =>
+              mul_le_mul_right ((flipOuterMeasure k).iUnion_nat s hs) _
+        _ = ∑' k : ℕ, ∑' i : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (s i) := by
+            congr 1; ext k; rw [ENNReal.tsum_mul_left]
+        _ = ∑' i : ℕ, ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (s i) :=
+            tsum_comm
+    calc fairCoinMeasure (⋃ i, s i) +
+          ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (⋃ i, s i)
+        ≤ (∑' i, fairCoinMeasure (s i)) +
+          ∑' i : ℕ, ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (s i) :=
+          add_le_add h1 h2
+      _ = ∑' i, (fairCoinMeasure (s i) +
+          ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (s i)) :=
+          (Summable.tsum_add CompleteLattice.summable CompleteLattice.summable).symm
+
+private lemma ennreal_tsum_half_succ :
+    (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1)) = 1 := by
+  have h1 : (fun k : ℕ => (1 / 2 : ℝ≥0∞) ^ (k + 1)) = fun k => (1 / 2 : ℝ≥0∞) * (1 / 2 : ℝ≥0∞) ^ k := by
+    ext k; rw [pow_succ']
+  rw [h1, ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
+  have hsub : (1 : ℝ≥0∞) - 1 / 2 = 1 / 2 := by
+    rw [ENNReal.sub_eq_of_eq_add (by norm_num) (ENNReal.add_halves 1).symm]
+  rw [hsub, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]
+
+theorem cantorSubmodularOM_univ : cantorSubmodularOM Set.univ = 2 := by
+  have _ := fairCoinMeasure_isProbabilityMeasure
+  change fairCoinMeasure Set.univ +
+    ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k Set.univ = 2
+  simp only [measure_univ, flipOuterMeasure_univ, mul_one, ennreal_tsum_half_succ]
+  norm_num
+
+theorem cantorSubmodularOM_ne_top : cantorSubmodularOM Set.univ ≠ ⊤ := by
+  rw [cantorSubmodularOM_univ]; exact ENNReal.ofNat_ne_top
+
+theorem cantorSubmodularOM_isSubmodular : IsSubmodular cantorSubmodularOM := by
+  intro A B
+  change (fairCoinMeasure (A ∪ B) +
+      ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∪ B)) +
+    (fairCoinMeasure (A ∩ B) +
+      ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∩ B)) ≤
+    (fairCoinMeasure A + ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A) +
+    (fairCoinMeasure B + ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k B)
+  have hbase : fairCoinMeasure (A ∪ B) + fairCoinMeasure (A ∩ B) ≤
+      fairCoinMeasure A + fairCoinMeasure B :=
+    measure_toOuterMeasure_isSubmodular fairCoinMeasure A B
+  have hseries :
+      (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∪ B)) +
+        (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∩ B)) ≤
+      (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A) +
+        (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k B) := by
+    rw [← Summable.tsum_add CompleteLattice.summable CompleteLattice.summable,
+      ← Summable.tsum_add CompleteLattice.summable CompleteLattice.summable]
+    refine tsum_le_tsum fun k => ?_
+    rw [← mul_add, ← mul_add]
+    exact mul_le_mul_right (flipOuterMeasure_isSubmodular k A B) _
+  calc (fairCoinMeasure (A ∪ B) +
+        ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∪ B)) +
+      (fairCoinMeasure (A ∩ B) +
+        ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∩ B))
+      = (fairCoinMeasure (A ∪ B) + fairCoinMeasure (A ∩ B)) +
+        ((∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∪ B)) +
+         (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k (A ∩ B))) := by ring
+    _ ≤ (fairCoinMeasure A + fairCoinMeasure B) +
+        ((∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A) +
+         (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k B)) :=
+        add_le_add hbase hseries
+    _ = (fairCoinMeasure A + ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A) +
+        (fairCoinMeasure B + ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k B) := by ring
+
+private lemma flipOuterMeasure_ne_top (k : ℕ) : flipOuterMeasure k Set.univ ≠ ⊤ := by
+  rw [flipOuterMeasure_univ]; exact ENNReal.one_ne_top
+
+theorem cantorSubmodularOM_defect_eq (S : Set (ℕ → Bool)) :
+    caratheodoryDefect cantorSubmodularOM S =
+      caratheodoryDefect fairCoinMeasure.toOuterMeasure S +
+        ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * caratheodoryDefect (flipOuterMeasure k) S := by
+  have _ := fairCoinMeasure_isProbabilityMeasure
+  have hfm : fairCoinMeasure.toOuterMeasure Set.univ ≠ ⊤ := measure_ne_top fairCoinMeasure Set.univ
+  rw [caratheodoryDefect_eq_global_cut_of_isSubmodular cantorSubmodularOM
+      cantorSubmodularOM_ne_top cantorSubmodularOM_isSubmodular S,
+    caratheodoryDefect_eq_global_cut_of_isSubmodular fairCoinMeasure.toOuterMeasure
+      hfm (measure_toOuterMeasure_isSubmodular fairCoinMeasure) S]
+  have hsumm_half : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) := by
+    have hrew : (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) = fun k => (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k := by
+      ext k; rw [pow_succ']
+    rw [hrew]
+    exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+  have htoReal_series : ∀ A : Set (ℕ → Bool),
+      (cantorSubmodularOM A).toReal = (fairCoinMeasure A).toReal +
+        ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k A).toReal := by
+    intro A
+    have hser_le : (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A) ≤ 1 := by
+      calc (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A)
+          ≤ ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * 1 :=
+            tsum_le_tsum fun k => mul_le_mul_right
+              (by rw [← flipOuterMeasure_univ k]; exact (flipOuterMeasure k).mono (Set.subset_univ A))
+              ((1 / 2 : ℝ≥0∞) ^ (k + 1))
+        _ = ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) := by simp
+        _ = 1 := ennreal_tsum_half_succ
+    have hser_ne_top : (∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A) ≠ ⊤ :=
+      ne_top_of_le_ne_top ENNReal.one_ne_top hser_le
+    have hterm_ne_top : ∀ k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A ≠ ⊤ := fun k =>
+      ENNReal.mul_ne_top (ENNReal.pow_ne_top (by norm_num))
+        (outerMeasure_ne_top (flipOuterMeasure k) (flipOuterMeasure_ne_top k) A)
+    change (fairCoinMeasure A + ∑' k : ℕ, (1 / 2 : ℝ≥0∞) ^ (k + 1) * flipOuterMeasure k A).toReal = _
+    rw [ENNReal.toReal_add (measure_ne_top fairCoinMeasure A) hser_ne_top,
+      ENNReal.tsum_toReal_eq hterm_ne_top]
+    congr 1; apply tsum_congr; intro k
+    rw [ENNReal.toReal_mul, ENNReal.toReal_pow]
+    simp
+  rw [htoReal_series S, htoReal_series Sᶜ, htoReal_series Set.univ]
+  have hsS : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k S).toReal) := by
+    refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => ?_) hsumm_half
+    have hle : (flipOuterMeasure k S).toReal ≤ 1 := by
+      simpa [flipOuterMeasure_univ] using
+        ENNReal.toReal_mono (flipOuterMeasure_ne_top k) ((flipOuterMeasure k).mono (Set.subset_univ S))
+    nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (k + 1)]
+  have hsSc : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k Sᶜ).toReal) := by
+    refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => ?_) hsumm_half
+    have hle : (flipOuterMeasure k Sᶜ).toReal ≤ 1 := by
+      simpa [flipOuterMeasure_univ] using
+        ENNReal.toReal_mono (flipOuterMeasure_ne_top k) ((flipOuterMeasure k).mono (Set.subset_univ Sᶜ))
+    nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (k + 1)]
+  have hsU : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k Set.univ).toReal) := by
+    simpa [flipOuterMeasure_univ] using hsumm_half
+  have htsum_comb :
+      (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k S).toReal) +
+        (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k Sᶜ).toReal) -
+        (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k Set.univ).toReal) =
+      ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * caratheodoryDefect (flipOuterMeasure k) S := by
+    rw [← hsS.tsum_add hsSc, ← (hsS.add hsSc).tsum_sub hsU]
+    apply tsum_congr; intro k
+    rw [caratheodoryDefect_eq_global_cut_of_isSubmodular (flipOuterMeasure k)
+      (flipOuterMeasure_ne_top k) (flipOuterMeasure_isSubmodular k) S]
+    ring
+  change (fairCoinMeasure S).toReal +
+      (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k S).toReal) +
+      ((fairCoinMeasure Sᶜ).toReal +
+        ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k Sᶜ).toReal) -
+      ((fairCoinMeasure Set.univ).toReal +
+        ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * (flipOuterMeasure k Set.univ).toReal) =
+    (fairCoinMeasure S).toReal + (fairCoinMeasure Sᶜ).toReal - (fairCoinMeasure Set.univ).toReal +
+      ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * caratheodoryDefect (flipOuterMeasure k) S
+  linarith
+
+/-- Parity of the first `n` coordinates on Cantor space `ℕ → Bool`. -/
+def parityBit : ℕ → (ℕ → Bool) → Bool
+  | 0, _ => false
+  | n + 1, x => xor (parityBit n x) (x n)
+
+/-- Parity cylinder set `E_n := {x : ℕ → Bool | parityBit n x = true}`. -/
+def paritySet (n : ℕ) : Set (ℕ → Bool) := {x | parityBit n x = true}
+
+theorem parityBit_measurable (n : ℕ) : Measurable (parityBit n) := by
+  induction n with
+  | zero => exact measurable_const
+  | succ n ih =>
+    have hxor : Measurable (fun p : Bool × Bool => xor p.1 p.2) := measurable_of_countable _
+    exact hxor.comp (ih.prodMk (measurable_pi_apply n))
+
+theorem paritySet_measurable (n : ℕ) : MeasurableSet (paritySet n) :=
+  (parityBit_measurable n) (MeasurableSet.singleton true)
+
+theorem parityBit_flipBit (n k : ℕ) (x : ℕ → Bool) :
+    parityBit n (flipBit k x) = if k < n then !parityBit n x else parityBit n x := by
+  induction n with
+  | zero => simp [parityBit]
+  | succ n ih =>
+    simp only [parityBit, ih, flipBit]
+    by_cases hkn : k < n
+    · have hkn1 : k < n + 1 := Nat.lt_succ_of_lt hkn
+      have hne : n ≠ k := by omega
+      simp only [hkn, hkn1, hne, ↓reduceIte]
+      cases parityBit n x <;> cases x n <;> rfl
+    · by_cases hkeq : k = n
+      · subst hkeq
+        simp only [lt_irrefl, Nat.lt_succ_self, ↓reduceIte]
+        cases parityBit k x <;> cases x k <;> rfl
+      · have hnot : ¬ k < n + 1 := by omega
+        have hne : n ≠ k := by omega
+        simp only [hkn, hnot, hne, ↓reduceIte]
+
+theorem flipOuterMeasure_defect_measurable (k : ℕ) {S : Set (ℕ → Bool)} (hS : MeasurableSet S) :
+    caratheodoryDefect (flipOuterMeasure k) S =
+      (fairCoinMeasure (S ∆ (flipBit k '' S))).toReal := by
+  have _ := fairCoinMeasure_isProbabilityMeasure
+  rw [caratheodoryDefect_eq_global_cut_of_isSubmodular (flipOuterMeasure k)
+    (flipOuterMeasure_ne_top k) (flipOuterMeasure_isSubmodular k) S]
+  have hSf_meas : MeasurableSet (flipBit k '' S) := by
+    rw [flipBit_image_eq_preimage]; exact flipBit_measurable k hS
+  have h1 : S ∪ flipBit k '' S = S ∪ (flipBit k '' S \ S) := by ext x; simp
+  have h2 : Sᶜ ∪ flipBit k '' Sᶜ = Sᶜ ∪ (S \ flipBit k '' S) := by
+    ext x
+    simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_sdiff, flipBit_image_eq_preimage,
+      Set.mem_preimage]
+    tauto
+  have hdisj1 : Disjoint S (flipBit k '' S \ S) :=
+    Set.disjoint_left.mpr fun _ hA hB => hB.2 hA
+  have hm1 : fairCoinMeasure (S ∪ flipBit k '' S) =
+      fairCoinMeasure S + fairCoinMeasure (flipBit k '' S \ S) := by
+    rw [h1, measure_union hdisj1 (hSf_meas.diff hS)]
+  have hm2 : fairCoinMeasure (Sᶜ ∪ flipBit k '' Sᶜ) =
+      fairCoinMeasure Sᶜ + fairCoinMeasure (S \ flipBit k '' S) := by
+    rw [h2, measure_union (Set.disjoint_compl_left_iff_subset.mpr Set.sdiff_subset) (hS.diff hSf_meas)]
+  have hmU : fairCoinMeasure Set.univ = fairCoinMeasure S + fairCoinMeasure Sᶜ := by
+    have h := measure_inter_add_sdiff (μ := fairCoinMeasure) Set.univ hS
+    have huc : Set.univ \ S = Sᶜ := by ext x; simp only [Set.mem_sdiff, Set.mem_univ, true_and, Set.mem_compl_iff]
+    rw [Set.univ_inter, huc] at h
+    exact h.symm
+  have hdisj_d : Disjoint (S \ flipBit k '' S) (flipBit k '' S \ S) :=
+    Set.disjoint_left.mpr fun _ hA hB => hB.2 hA.1
+  have hmd : fairCoinMeasure (S ∆ (flipBit k '' S)) =
+      fairCoinMeasure (S \ flipBit k '' S) + fairCoinMeasure (flipBit k '' S \ S) :=
+    measure_union hdisj_d (hSf_meas.diff hS)
+  change (fairCoinMeasure (S ∪ flipBit k '' S)).toReal +
+      (fairCoinMeasure (Sᶜ ∪ flipBit k '' Sᶜ)).toReal -
+      (fairCoinMeasure (Set.univ ∪ flipBit k '' Set.univ)).toReal = _
+  rw [Set.univ_union, hm1, hm2, hmU, hmd,
+    ENNReal.toReal_add (measure_ne_top fairCoinMeasure _) (measure_ne_top fairCoinMeasure _),
+    ENNReal.toReal_add (measure_ne_top fairCoinMeasure _) (measure_ne_top fairCoinMeasure _),
+    ENNReal.toReal_add (measure_ne_top fairCoinMeasure _) (measure_ne_top fairCoinMeasure _),
+    ENNReal.toReal_add (measure_ne_top fairCoinMeasure _) (measure_ne_top fairCoinMeasure _)]
+  ring
+
+theorem flipOuterMeasure_isCaratheodory_of_inv (k : ℕ) {S : Set (ℕ → Bool)}
+    (hS : MeasurableSet S) (hinv : flipBit k '' S = S) :
+    (flipOuterMeasure k).IsCaratheodory S := by
+  rw [← caratheodoryDefect_eq_zero_iff (flipOuterMeasure k) (flipOuterMeasure_ne_top k),
+    flipOuterMeasure_defect_measurable k hS, hinv, symmDiff_self]
+  simp
+
+private lemma ennreal_finset_sum_lt_of_lt {N : ℕ} {f : ℕ → ℝ≥0∞} {c : ℝ≥0∞}
+    (hN : N ≠ 0) (hf : ∀ n ∈ Finset.range N, f n < c) :
+    (∑ n ∈ Finset.range N, f n) < (N : ℝ≥0∞) * c := by
+  induction N with
+  | zero => exact absurd rfl hN
+  | succ m ih =>
+    rw [Finset.sum_range_succ, Nat.cast_succ, add_mul, one_mul]
+    by_cases hm : m = 0
+    · subst hm
+      simpa using hf 0 (Finset.mem_range.mpr Nat.zero_lt_one)
+    · exact ENNReal.add_lt_add
+        (ih hm fun n hn => hf n (Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp hn))))
+        (hf m (Finset.mem_range.mpr (Nat.lt_succ_self m)))
+
+/-- Every measurable subset of Cantor space `ℕ → Bool` can be approximated arbitrarily closely in
+`fairCoinMeasure` by a measurable finite-coordinate cylinder set (invariant under `flipBit k`
+for all `k ≥ K`). -/
+theorem cantor_cylinder_approx {B : Set (ℕ → Bool)} (hB : MeasurableSet B) :
+    ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : ℕ, ∃ C : Set (ℕ → Bool),
+      MeasurableSet C ∧ (∀ k ≥ K, flipBit k '' C = C) ∧ fairCoinMeasure (B ∆ C) < ε := by
+  have _ := fairCoinMeasure_isProbabilityMeasure
+  let P : Set (ℕ → Bool) → Prop := fun A =>
+    MeasurableSet A ∧
+    ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : ℕ, ∃ C : Set (ℕ → Bool),
+      MeasurableSet C ∧ (∀ k ≥ K, flipBit k '' C = C) ∧ fairCoinMeasure (A ∆ C) < ε
+  let ℳ : MeasurableSpace (ℕ → Bool) :=
+    { MeasurableSet' := P
+      measurableSet_empty := ⟨MeasurableSet.empty, fun ε hε =>
+        ⟨0, ∅, MeasurableSet.empty, fun _ _ => Set.image_empty _, by simpa using hε⟩⟩
+      measurableSet_compl := fun A hA => ⟨hA.1.compl, fun ε hε => by
+        rcases hA.2 ε hε with ⟨K, C, hCm, hCinv, hCdist⟩
+        refine ⟨K, Cᶜ, hCm.compl, fun k hk => ?_, ?_⟩
+        · rw [flipBit_image_eq_preimage, Set.preimage_compl, ← flipBit_image_eq_preimage, hCinv k hk]
+        · have hcompl : Aᶜ ∆ Cᶜ = A ∆ C := by ext x; simp [Set.mem_symmDiff]
+          rwa [hcompl]⟩
+      measurableSet_iUnion := fun f hf =>
+        ⟨MeasurableSet.iUnion (fun n => (hf n).1), fun ε hε => by
+          have hε2_pos : (0 : ℝ≥0∞) < ε / 2 := ENNReal.div_pos hε.ne' (by norm_num)
+          have hfin : fairCoinMeasure (⋃ n, f n) ≠ ⊤ := measure_ne_top fairCoinMeasure _
+          let U : ℕ → Set (ℕ → Bool) := fun N => ⋃ n ∈ Finset.range N, f n
+          have hU_meas : ∀ N, MeasurableSet (U N) := fun N =>
+            Finset.measurableSet_biUnion _ fun n _ => (hf n).1
+          have hU_mono : Monotone U := fun a b hab =>
+            Set.biUnion_subset_biUnion_left fun n hn =>
+              Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_range.mp hn) hab)
+          have hU_union : (⋃ N, U N) = ⋃ n, f n := by
+            ext x
+            simp only [U, Set.mem_iUnion, Finset.mem_range]
+            exact ⟨fun ⟨_, n, _, h⟩ => ⟨n, h⟩, fun ⟨n, h⟩ => ⟨n + 1, n, Nat.lt_succ_self n, h⟩⟩
+          have htend : Tendsto (fun N => fairCoinMeasure (U N)) atTop
+              (𝓝 (fairCoinMeasure (⋃ n, f n))) := by
+            rw [← hU_union]; exact tendsto_measure_iUnion_atTop hU_mono
+          obtain ⟨N, hN⟩ : ∃ N, fairCoinMeasure ((⋃ n, f n) \ U N) < ε / 2 := by
+            by_cases h0 : fairCoinMeasure (⋃ n, f n) = 0
+            · refine ⟨0, ?_⟩
+              have : fairCoinMeasure ((⋃ n, f n) \ U 0) = 0 :=
+                le_antisymm (le_trans (measure_mono Set.sdiff_subset) h0.le) bot_le
+              rw [this]; exact hε2_pos
+            · have hlt : fairCoinMeasure (⋃ n, f n) - ε / 2 < fairCoinMeasure (⋃ n, f n) :=
+                ENNReal.sub_lt_self hfin h0 hε2_pos.ne'
+              rcases (tendsto_order.mp htend).1 _ hlt |>.exists with ⟨N, hN⟩
+              refine ⟨N, ?_⟩
+              have hsub : U N ⊆ ⋃ n, f n := by
+                intro x hx; rw [← hU_union]; exact Set.mem_iUnion.mpr ⟨N, hx⟩
+              rw [measure_sdiff hsub (hU_meas N).nullMeasurableSet (measure_ne_top fairCoinMeasure _)]
+              have h1 := ENNReal.lt_add_of_sub_lt_left (Or.inl hfin) hN
+              exact ENNReal.sub_lt_of_lt_add (measure_mono hsub) h1
+          have hstep : ∀ n : ℕ, ∃ K : ℕ, ∃ C : Set (ℕ → Bool),
+              MeasurableSet C ∧ (∀ k ≥ K, flipBit k '' C = C) ∧
+              fairCoinMeasure (f n ∆ C) < (ε / 2) / ((N + 1 : ℕ) : ℝ≥0∞) := by
+            intro n
+            apply (hf n).2
+            exact ENNReal.div_pos hε2_pos.ne' (ENNReal.natCast_ne_top _)
+          choose Kc Cc hCm hCinv hCdist using hstep
+          let K : ℕ := (Finset.range N).sup Kc
+          let C : Set (ℕ → Bool) := ⋃ n ∈ Finset.range N, Cc n
+          refine ⟨K, C, Finset.measurableSet_biUnion _ fun n _ => hCm n, ?_, ?_⟩
+          · intro k hk
+            simp only [C, Set.image_iUnion]
+            refine Set.iUnion₂_congr fun n hn => ?_
+            exact hCinv n k (le_trans (Finset.le_sup (f := Kc) hn) hk)
+          · have htri : (⋃ n, f n) ∆ C ⊆
+                ((⋃ n, f n) \ U N) ∪ (⋃ n ∈ Finset.range N, (f n ∆ Cc n)) := by
+              intro x hx
+              simp only [Set.mem_symmDiff, Set.mem_sdiff, Set.mem_union, Set.mem_iUnion,
+                Finset.mem_range, U, C] at hx ⊢
+              rcases hx with ⟨⟨m, hfm⟩, hnotC⟩ | ⟨⟨m, hmN, hCm_x⟩, hnotU⟩
+              · by_cases hm : m < N
+                · exact Or.inr ⟨m, hm, Or.inl ⟨hfm, fun h => hnotC ⟨m, hm, h⟩⟩⟩
+                · by_cases hU : ∃ n, ∃ (_ : n < N), x ∈ f n
+                  · rcases hU with ⟨n, hnN, hfn⟩
+                    exact Or.inr ⟨n, hnN, Or.inl ⟨hfn, fun h => hnotC ⟨n, hnN, h⟩⟩⟩
+                  · exact Or.inl ⟨⟨m, hfm⟩, hU⟩
+              · exact Or.inr ⟨m, hmN, Or.inr ⟨hCm_x, fun h => hnotU ⟨m, h⟩⟩⟩
+            have hsum_lt : fairCoinMeasure (⋃ n ∈ Finset.range N, (f n ∆ Cc n)) < ε / 2 := by
+              have hle1 : fairCoinMeasure (⋃ n ∈ Finset.range N, (f n ∆ Cc n)) ≤
+                  ∑ n ∈ Finset.range N, fairCoinMeasure (f n ∆ Cc n) :=
+                measure_biUnion_finset_le _ _
+              by_cases hN0 : N = 0
+              · subst hN0; simp [hε2_pos]
+              · have hle2 : (∑ n ∈ Finset.range N, fairCoinMeasure (f n ∆ Cc n)) <
+                    (N : ℝ≥0∞) * ((ε / 2) / ((N + 1 : ℕ) : ℝ≥0∞)) :=
+                  ennreal_finset_sum_lt_of_lt hN0 fun n _ => hCdist n
+                have hle3 : (N : ℝ≥0∞) * ((ε / 2) / ((N + 1 : ℕ) : ℝ≥0∞)) ≤ ε / 2 := by
+                  rw [div_eq_mul_inv, ← mul_assoc, mul_comm (N : ℝ≥0∞), mul_assoc]
+                  have hinv : (N : ℝ≥0∞) * (((N + 1 : ℕ) : ℝ≥0∞))⁻¹ ≤ 1 := by
+                    rw [← div_eq_mul_inv]
+                    exact ENNReal.div_le_of_le_mul (by
+                      rw [one_mul]; exact_mod_cast Nat.le_succ N)
+                  calc (ε / 2) * ((N : ℝ≥0∞) * (((N + 1 : ℕ) : ℝ≥0∞))⁻¹)
+                      ≤ (ε / 2) * 1 := mul_le_mul_right hinv (ε / 2)
+                    _ = ε / 2 := mul_one _
+                exact lt_of_le_of_lt hle1 (lt_of_lt_of_le hle2 hle3)
+            calc fairCoinMeasure ((⋃ n, f n) ∆ C)
+                ≤ fairCoinMeasure (((⋃ n, f n) \ U N) ∪
+                    (⋃ n ∈ Finset.range N, (f n ∆ Cc n))) := measure_mono htri
+              _ ≤ fairCoinMeasure ((⋃ n, f n) \ U N) +
+                    fairCoinMeasure (⋃ n ∈ Finset.range N, (f n ∆ Cc n)) := measure_union_le _ _
+              _ < ε / 2 + ε / 2 := ENNReal.add_lt_add hN hsum_lt
+              _ = ε := ENNReal.add_halves ε⟩ }
+  have hle : (MeasurableSpace.pi : MeasurableSpace (ℕ → Bool)) ≤ ℳ := by
+    refine iSup_le fun i => MeasurableSpace.comap_le_iff_le_map.mpr fun s _ => ?_
+    refine ⟨measurable_pi_apply i MeasurableSet.of_discrete, fun ε hε => ?_⟩
+    refine ⟨i + 1, (fun x : ℕ → Bool => x i) ⁻¹' s,
+      measurable_pi_apply i MeasurableSet.of_discrete, ?_, by simpa using hε⟩
+    intro k hk
+    rw [flipBit_image_eq_preimage]
+    ext x
+    have hne : i ≠ k := by omega
+    simp [Set.mem_preimage, flipBit, hne]
+  exact (hle B hB).2
+
+/-- The parity sequence `(paritySet n)` is Cauchy in `cantorSubmodularOM` with respect to
+`caratheodoryDefect`, yet admits NO limit `E : Set (ℕ → Bool)` satisfying
+`caratheodoryDefect cantorSubmodularOM (E ∆ paritySet n) → 0`. -/
+theorem cantor_parity_cauchy_and_no_limit :
+    (∀ n r : ℕ, n ≤ r →
+      caratheodoryDefect cantorSubmodularOM (paritySet r ∆ paritySet n) ≤ (1 / 2 : ℝ) ^ n) ∧
+    (¬ ∃ E : Set (ℕ → Bool),
+      Tendsto (fun n => caratheodoryDefect cantorSubmodularOM (E ∆ paritySet n)) atTop (𝓝 0)) := by
+  have _ := fairCoinMeasure_isProbabilityMeasure
+  have hfm : fairCoinMeasure.toOuterMeasure Set.univ ≠ ⊤ := measure_ne_top fairCoinMeasure Set.univ
+  constructor
+  · intro n r hnr
+    rw [cantorSubmodularOM_defect_eq]
+    have hS_meas : MeasurableSet (paritySet r ∆ paritySet n) :=
+      (paritySet_measurable r).symmDiff (paritySet_measurable n)
+    have hbase0 : caratheodoryDefect fairCoinMeasure.toOuterMeasure (paritySet r ∆ paritySet n) = 0 :=
+      (caratheodoryDefect_eq_zero_iff fairCoinMeasure.toOuterMeasure hfm _).mpr
+        (le_toOuterMeasure_caratheodory fairCoinMeasure _ hS_meas)
+    rw [hbase0, zero_add]
+    have hzero_lt : ∀ k < n,
+        caratheodoryDefect (flipOuterMeasure k) (paritySet r ∆ paritySet n) = 0 := by
+      intro k hk
+      rw [flipOuterMeasure_defect_measurable k hS_meas]
+      have hinv : flipBit k '' (paritySet r ∆ paritySet n) = paritySet r ∆ paritySet n := by
+        rw [flipBit_image_eq_preimage]
+        ext x
+        have hkr : k < r := lt_of_lt_of_le hk hnr
+        simp only [Set.mem_preimage, Set.mem_symmDiff, paritySet, Set.mem_ofPred_eq,
+          parityBit_flipBit, hk, hkr, ↓reduceIte]
+        cases parityBit r x <;> cases parityBit n x <;> simp
+      rw [hinv, symmDiff_self]; simp
+    have hle1 : ∀ k : ℕ,
+        caratheodoryDefect (flipOuterMeasure k) (paritySet r ∆ paritySet n) ≤ 1 := by
+      intro k
+      have h := caratheodoryDefect_le_univ (flipOuterMeasure k) (flipOuterMeasure_ne_top k)
+        (paritySet r ∆ paritySet n)
+      simpa [flipOuterMeasure_univ] using h
+    have hsumm_lhs : Summable (fun k : ℕ =>
+        (1 / 2 : ℝ) ^ (k + 1) * caratheodoryDefect (flipOuterMeasure k) (paritySet r ∆ paritySet n)) := by
+      have hsumm_half : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) := by
+        have hrew : (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) = fun k => (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k := by
+          ext k; rw [pow_succ']
+        rw [hrew]
+        exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+      refine Summable.of_nonneg_of_le
+        (fun k => mul_nonneg (by positivity) (caratheodoryDefect_nonneg _ (flipOuterMeasure_ne_top k) _))
+        (fun k => by
+          have := hle1 k
+          nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (k + 1)])
+        hsumm_half
+    have hsumm_rhs : Summable (fun k : ℕ => if k < n then (0 : ℝ) else (1 / 2 : ℝ) ^ (k + 1)) := by
+      have hsumm_half : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) := by
+        have hrew : (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) = fun k => (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k := by
+          ext k; rw [pow_succ']
+        rw [hrew]
+        exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+      refine Summable.of_nonneg_of_le (fun k => by split_ifs <;> positivity)
+        (fun k => by split_ifs <;> [positivity; exact le_rfl]) hsumm_half
+    have htsum_le : (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) *
+          caratheodoryDefect (flipOuterMeasure k) (paritySet r ∆ paritySet n)) ≤
+        ∑' k : ℕ, (if k < n then (0 : ℝ) else (1 / 2 : ℝ) ^ (k + 1)) := by
+      refine hsumm_lhs.tsum_le_tsum (fun k => ?_) hsumm_rhs
+      split_ifs with hk
+      · rw [hzero_lt k hk, mul_zero]
+      · have := hle1 k; nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (k + 1)]
+    have htail_eq : (∑' k : ℕ, (if k < n then (0 : ℝ) else (1 / 2 : ℝ) ^ (k + 1))) =
+        (1 / 2 : ℝ) ^ n := by
+      have hshift : (∑' k : ℕ, (if k < n then (0 : ℝ) else (1 / 2 : ℝ) ^ (k + 1))) =
+          ∑' j : ℕ, (1 / 2 : ℝ) ^ (n + j + 1) := by
+        rw [← Summable.sum_add_tsum_nat_add n hsumm_rhs]
+        have hsum0 : (∑ k ∈ Finset.range n, (if k < n then (0 : ℝ) else (1 / 2 : ℝ) ^ (k + 1))) = 0 := by
+          refine Finset.sum_eq_zero fun k hk => ?_
+          rw [ite_eq_left (Finset.mem_range.mp hk)]
+        rw [hsum0, zero_add]
+        apply tsum_congr; intro j
+        have hnot : ¬ (j + n < n) := by omega
+        rw [ite_eq_right hnot, add_comm j n]
+      rw [hshift]
+      have hrew : (fun j : ℕ => (1 / 2 : ℝ) ^ (n + j + 1)) =
+          fun j => ((1 / 2 : ℝ) ^ n * (1 / 2 : ℝ)) * (1 / 2 : ℝ) ^ j := by
+        ext j; rw [pow_succ, pow_add]; ring
+      rw [hrew, tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+      ring
+    linarith
+  · rintro ⟨E, hE⟩
+    have hsumm_term : ∀ S : Set (ℕ → Bool), Summable (fun k : ℕ =>
+        (1 / 2 : ℝ) ^ (k + 1) * caratheodoryDefect (flipOuterMeasure k) S) := by
+      intro S
+      have hsumm_half : Summable (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) := by
+        have hrew : (fun k : ℕ => (1 / 2 : ℝ) ^ (k + 1)) = fun k => (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k := by
+          ext k; rw [pow_succ']
+        rw [hrew]
+        exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+      refine Summable.of_nonneg_of_le
+        (fun k => mul_nonneg (by positivity) (caratheodoryDefect_nonneg _ (flipOuterMeasure_ne_top k) _))
+        (fun k => by
+          have h1 : caratheodoryDefect (flipOuterMeasure k) S ≤ 1 := by
+            simpa [flipOuterMeasure_univ] using
+              caratheodoryDefect_le_univ (flipOuterMeasure k) (flipOuterMeasure_ne_top k) S
+          nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (k + 1)])
+        hsumm_half
+    have hE_base0 : caratheodoryDefect fairCoinMeasure.toOuterMeasure E = 0 := by
+      apply le_antisymm _ (caratheodoryDefect_nonneg fairCoinMeasure.toOuterMeasure hfm E)
+      have hle_n : ∀ n : ℕ, caratheodoryDefect fairCoinMeasure.toOuterMeasure E ≤
+          caratheodoryDefect cantorSubmodularOM (E ∆ paritySet n) := by
+        intro n
+        have hcar : fairCoinMeasure.toOuterMeasure.IsCaratheodory (paritySet n) :=
+          le_toOuterMeasure_caratheodory fairCoinMeasure _ (paritySet_measurable n)
+        rw [← caratheodoryDefect_symmDiff_caratheodory fairCoinMeasure.toOuterMeasure hfm E
+          (paritySet n) hcar, cantorSubmodularOM_defect_eq]
+        have hnn : 0 ≤ ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) *
+            caratheodoryDefect (flipOuterMeasure k) (E ∆ paritySet n) :=
+          tsum_nonneg fun k => mul_nonneg (by positivity)
+            (caratheodoryDefect_nonneg _ (flipOuterMeasure_ne_top k) _)
+        linarith
+      exact ge_of_tendsto hE (Eventually.of_forall hle_n)
+    let B : Set (ℕ → Bool) := toMeasurable fairCoinMeasure E
+    have hB_meas : MeasurableSet B := measurableSet_toMeasurable fairCoinMeasure E
+    have hEB_sub : E ⊆ B := subset_toMeasurable fairCoinMeasure E
+    have hEB_null : fairCoinMeasure (B \ E) = 0 := by
+      have hdef0 : (fairCoinMeasure E).toReal + (fairCoinMeasure Eᶜ).toReal -
+          (fairCoinMeasure Set.univ).toReal = 0 := by
+        change (fairCoinMeasure.toOuterMeasure E).toReal +
+          (fairCoinMeasure.toOuterMeasure Eᶜ).toReal -
+          (fairCoinMeasure.toOuterMeasure Set.univ).toReal = 0
+        rw [← caratheodoryDefect_eq_global_cut_of_isSubmodular fairCoinMeasure.toOuterMeasure hfm
+          (measure_toOuterMeasure_isSubmodular fairCoinMeasure) E]
+        exact hE_base0
+      have hB_eq : fairCoinMeasure B = fairCoinMeasure E := measure_toMeasurable E
+      have hsplitU : fairCoinMeasure Set.univ = fairCoinMeasure B + fairCoinMeasure Bᶜ := by
+        have h := measure_inter_add_sdiff (μ := fairCoinMeasure) Set.univ hB_meas
+        have huc : Set.univ \ B = Bᶜ := by ext x; simp
+        rw [Set.univ_inter, huc] at h
+        exact h.symm
+      have hsplitEc : fairCoinMeasure Eᶜ = fairCoinMeasure Bᶜ + fairCoinMeasure (B \ E) := by
+        have h := measure_inter_add_sdiff (μ := fairCoinMeasure) Eᶜ hB_meas.compl
+        rw [Set.inter_eq_right.mpr (Set.compl_subset_compl.mpr hEB_sub)] at h
+        have hdiff : Eᶜ \ Bᶜ = B \ E := by ext x; simp; tauto
+        rw [hdiff] at h
+        exact h.symm
+      have hU_r : (fairCoinMeasure Set.univ).toReal =
+          (fairCoinMeasure E).toReal + (fairCoinMeasure Bᶜ).toReal := by
+        rw [hsplitU, hB_eq,
+          ENNReal.toReal_add (measure_ne_top fairCoinMeasure _) (measure_ne_top fairCoinMeasure _)]
+      have hEc_r : (fairCoinMeasure Eᶜ).toReal =
+          (fairCoinMeasure Bᶜ).toReal + (fairCoinMeasure (B \ E)).toReal := by
+        rw [hsplitEc,
+          ENNReal.toReal_add (measure_ne_top fairCoinMeasure _) (measure_ne_top fairCoinMeasure _)]
+      have h0_r : (fairCoinMeasure (B \ E)).toReal = 0 := by linarith
+      exact (ENNReal.toReal_eq_zero_iff _).mp h0_r |>.resolve_right (measure_ne_top fairCoinMeasure _)
+    have hEB_diff : E ∆ B = B \ E := by
+      ext x; have hx : x ∈ E → x ∈ B := fun h => hEB_sub h
+      simp only [Set.mem_symmDiff, Set.mem_sdiff]; tauto
+    have hEB_car : cantorSubmodularOM.IsCaratheodory (E ∆ B) := by
+      rw [← caratheodoryDefect_eq_zero_iff cantorSubmodularOM cantorSubmodularOM_ne_top,
+        cantorSubmodularOM_defect_eq]
+      have h0 : fairCoinMeasure (E ∆ B) = 0 := by rw [hEB_diff]; exact hEB_null
+      have hbase : caratheodoryDefect fairCoinMeasure.toOuterMeasure (E ∆ B) = 0 := by
+        apply le_antisymm _ (caratheodoryDefect_nonneg _ hfm _)
+        calc caratheodoryDefect fairCoinMeasure.toOuterMeasure (E ∆ B)
+            ≤ (fairCoinMeasure (E ∆ B)).toReal := caratheodoryDefect_measure_le_toReal _ _
+          _ = 0 := by simp [h0]
+      have hflip0 : ∀ k : ℕ, caratheodoryDefect (flipOuterMeasure k) (E ∆ B) = 0 := by
+        intro k
+        apply le_antisymm _ (caratheodoryDefect_nonneg _ (flipOuterMeasure_ne_top k) _)
+        rw [caratheodoryDefect_eq_global_cut_of_isSubmodular (flipOuterMeasure k)
+          (flipOuterMeasure_ne_top k) (flipOuterMeasure_isSubmodular k)]
+        have hfk0 : flipOuterMeasure k (E ∆ B) = 0 := by
+          let N := toMeasurable fairCoinMeasure (E ∆ B)
+          have hN_meas : MeasurableSet N := measurableSet_toMeasurable fairCoinMeasure (E ∆ B)
+          have hN0 : fairCoinMeasure N = 0 := by rw [measure_toMeasurable, h0]
+          have hfk_sub : (E ∆ B) ∪ flipBit k '' (E ∆ B) ⊆ N ∪ flipBit k '' N :=
+            Set.union_subset_union (subset_toMeasurable _ _)
+              (Set.image_mono (subset_toMeasurable _ _))
+          apply le_antisymm _ bot_le
+          calc fairCoinMeasure ((E ∆ B) ∪ flipBit k '' (E ∆ B))
+              ≤ fairCoinMeasure (N ∪ flipBit k '' N) := measure_mono hfk_sub
+            _ ≤ fairCoinMeasure N + fairCoinMeasure (flipBit k '' N) := measure_union_le _ _
+            _ = 0 := by rw [fairCoinMeasure_flipBit_image k hN_meas, hN0, add_zero]
+        have hleU : (flipOuterMeasure k (E ∆ B)ᶜ).toReal ≤ (flipOuterMeasure k Set.univ).toReal :=
+          ENNReal.toReal_mono (flipOuterMeasure_ne_top k)
+            ((flipOuterMeasure k).mono (Set.subset_univ _))
+        rw [hfk0, ENNReal.toReal_zero, zero_add]
+        linarith
+      simp [hbase, hflip0]
+    have hB_tend : Tendsto (fun n => caratheodoryDefect cantorSubmodularOM (B ∆ paritySet n))
+        atTop (𝓝 0) := by
+      have heq : ∀ n, caratheodoryDefect cantorSubmodularOM (B ∆ paritySet n) =
+          caratheodoryDefect cantorSubmodularOM (E ∆ paritySet n) := by
+        intro n
+        have hset : B ∆ paritySet n = (E ∆ paritySet n) ∆ (E ∆ B) := by
+          ext x; simp only [Set.mem_symmDiff]; tauto
+        rw [hset, caratheodoryDefect_symmDiff_caratheodory cantorSubmodularOM
+          cantorSubmodularOM_ne_top _ _ hEB_car]
+      simpa [heq] using hE
+    have hflip_one : ∀ k : ℕ, fairCoinMeasure (B ∆ (flipBit k '' B)) = 1 := by
+      intro k
+      have hdefk0 : caratheodoryDefect (flipOuterMeasure k) (B ∆ paritySet (k + 1)) = 0 := by
+        apply le_antisymm _ (caratheodoryDefect_nonneg _ (flipOuterMeasure_ne_top k) _)
+        have hle_ev : ∀ n ≥ k + 1,
+            (1 / 2 : ℝ) ^ (k + 1) *
+              caratheodoryDefect (flipOuterMeasure k) (B ∆ paritySet (k + 1)) ≤
+            caratheodoryDefect cantorSubmodularOM (B ∆ paritySet n) := by
+          intro n hn
+          have hpn_inv : flipBit k '' (paritySet n ∆ paritySet (k + 1)) =
+              paritySet n ∆ paritySet (k + 1) := by
+            rw [flipBit_image_eq_preimage]
+            ext x
+            have hk1 : k < k + 1 := Nat.lt_succ_self k
+            have hkn : k < n := lt_of_lt_of_le hk1 hn
+            simp only [Set.mem_preimage, Set.mem_symmDiff, paritySet,
+              Set.mem_ofPred_eq, parityBit_flipBit, hk1, hkn, ↓reduceIte]
+            cases parityBit n x <;> cases parityBit (k + 1) x <;> simp
+          have hpn_car : (flipOuterMeasure k).IsCaratheodory (paritySet n ∆ paritySet (k + 1)) :=
+            flipOuterMeasure_isCaratheodory_of_inv k
+              ((paritySet_measurable n).symmDiff (paritySet_measurable (k + 1))) hpn_inv
+          have hsymm : B ∆ paritySet (k + 1) =
+              (B ∆ paritySet n) ∆ (paritySet n ∆ paritySet (k + 1)) := by
+            ext x; simp only [Set.mem_symmDiff]; tauto
+          rw [hsymm, caratheodoryDefect_symmDiff_caratheodory (flipOuterMeasure k)
+            (flipOuterMeasure_ne_top k) _ _ hpn_car, cantorSubmodularOM_defect_eq]
+          have hbase_nn : 0 ≤ caratheodoryDefect fairCoinMeasure.toOuterMeasure (B ∆ paritySet n) :=
+            caratheodoryDefect_nonneg _ hfm _
+          have hterm_le_tsum : (1 / 2 : ℝ) ^ (k + 1) *
+                caratheodoryDefect (flipOuterMeasure k) (B ∆ paritySet n) ≤
+              ∑' j : ℕ, (1 / 2 : ℝ) ^ (j + 1) *
+                caratheodoryDefect (flipOuterMeasure j) (B ∆ paritySet n) :=
+            (hsumm_term (B ∆ paritySet n)).le_tsum k fun j _ =>
+              mul_nonneg (by positivity)
+                (caratheodoryDefect_nonneg _ (flipOuterMeasure_ne_top j) _)
+          linarith
+        have hprod_le : (1 / 2 : ℝ) ^ (k + 1) *
+            caratheodoryDefect (flipOuterMeasure k) (B ∆ paritySet (k + 1)) ≤ 0 :=
+          ge_of_tendsto hB_tend (eventually_atTop.mpr ⟨k + 1, hle_ev⟩)
+        have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (k + 1) := by positivity
+        nlinarith
+      have hS_meas : MeasurableSet (B ∆ paritySet (k + 1)) :=
+        hB_meas.symmDiff (paritySet_measurable (k + 1))
+      rw [flipOuterMeasure_defect_measurable k hS_meas] at hdefk0
+      have hsymm_compl : (B ∆ paritySet (k + 1)) ∆ (flipBit k '' (B ∆ paritySet (k + 1))) =
+          (B ∆ (flipBit k '' B))ᶜ := by
+        ext x
+        have hk1 : k < k + 1 := Nat.lt_succ_self k
+        simp only [Set.mem_symmDiff, Set.mem_compl_iff, flipBit_image_eq_preimage,
+          Set.mem_preimage, paritySet, Set.mem_ofPred_eq, parityBit_flipBit, hk1, ↓reduceIte]
+        cases parityBit (k + 1) x <;> simp <;> tauto
+      rw [hsymm_compl] at hdefk0
+      have hcompl0 : fairCoinMeasure (B ∆ (flipBit k '' B))ᶜ = 0 :=
+        (ENNReal.toReal_eq_zero_iff _).mp hdefk0 |>.resolve_right (measure_ne_top fairCoinMeasure _)
+      have hBf_meas : MeasurableSet (B ∆ (flipBit k '' B)) := by
+        refine hB_meas.symmDiff ?_
+        rw [flipBit_image_eq_preimage]; exact flipBit_measurable k hB_meas
+      have hsplit := measure_inter_add_sdiff (μ := fairCoinMeasure) Set.univ hBf_meas
+      have huc : Set.univ \ (B ∆ (flipBit k '' B)) = (B ∆ (flipBit k '' B))ᶜ := by
+        ext x; simp only [Set.mem_sdiff, Set.mem_univ, true_and, Set.mem_compl_iff]
+      rw [Set.univ_inter, huc, hcompl0, add_zero, measure_univ] at hsplit
+      exact hsplit
+    rcases cantor_cylinder_approx hB_meas (1 / 4 : ℝ≥0∞) (by norm_num) with
+      ⟨K, C, hCm, hCinv, hCdist⟩
+    have htri : B ∆ (flipBit K '' B) ⊆ (B ∆ C) ∪ flipBit K '' (B ∆ C) := by
+      intro x hx
+      have hCK : flipBit K '' C = C := hCinv K le_rfl
+      have hxC : x ∈ C ↔ flipBit K x ∈ C := by
+        constructor
+        · intro h; rw [← hCK] at h; rcases h with ⟨y, hy, hyx⟩
+          rw [← hyx, flipBit_involutive K y]; exact hy
+        · intro h; rw [← hCK]; exact ⟨flipBit K x, h, flipBit_involutive K x⟩
+      simp only [Set.mem_symmDiff, Set.mem_union, flipBit_image_eq_preimage,
+        Set.mem_preimage] at hx ⊢
+      tauto
+    have hBC_meas : MeasurableSet (B ∆ C) := hB_meas.symmDiff hCm
+    have hcontra : (1 : ℝ≥0∞) < 1 / 2 := by
+      calc (1 : ℝ≥0∞) = fairCoinMeasure (B ∆ (flipBit K '' B)) := (hflip_one K).symm
+        _ ≤ fairCoinMeasure ((B ∆ C) ∪ flipBit K '' (B ∆ C)) := measure_mono htri
+        _ ≤ fairCoinMeasure (B ∆ C) + fairCoinMeasure (flipBit K '' (B ∆ C)) := measure_union_le _ _
+        _ = fairCoinMeasure (B ∆ C) + fairCoinMeasure (B ∆ C) := by
+            rw [fairCoinMeasure_flipBit_image K hBC_meas]
+        _ < 1 / 4 + 1 / 4 := ENNReal.add_lt_add hCdist hCdist
+        _ = 1 / 2 := by
+            have : (1 / 4 : ℝ≥0∞) = (1 / 2 : ℝ≥0∞) / 2 := by
+              rw [ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul, ENNReal.div_eq_inv_mul,
+                mul_one, mul_one, ← ENNReal.mul_inv (Or.inl (by norm_num)) (Or.inl (by norm_num))]
+              norm_num
+            rw [this, ENNReal.add_halves]
+    have hnot : ¬ ((1 : ℝ≥0∞) < 1 / 2) := not_lt.mpr (by
+      rw [ENNReal.div_le_iff_le_mul (Or.inl (by norm_num)) (Or.inl (by norm_num))]
+      norm_num)
+    exact hnot hcontra
+
+/-- **`M10b` (Incompleteness Counterexample for a Finite Submodular Outer Measure)**:
+On Cantor space `ℕ → Bool`, the finite submodular outer measure `cantorSubmodularOM` yields a
+quotient metric space `Quotient (caratheodoryRel cantorSubmodularOM)` that is NOT a
+`CompleteSpace` — neither under the `p = 1` metric `submodularQuotientMetricSpace` nor under
+the snowflake metric `snowflakeQuotientMetricSpace` for any `0 < p ≤ log 2 / log 3`. -/
+theorem submodular_quotient_not_complete :
+    (¬ @CompleteSpace _
+        (submodularQuotientMetricSpace cantorSubmodularOM cantorSubmodularOM_ne_top
+          cantorSubmodularOM_isSubmodular).toUniformSpace) ∧
+    (∀ {p : ℝ} (hp0 : 0 < p) (hp : p ≤ Real.log 2 / Real.log 3),
+      ¬ @CompleteSpace _
+          (snowflakeQuotientMetricSpace cantorSubmodularOM cantorSubmodularOM_ne_top
+            hp0 hp).toUniformSpace) := by
+  let u : ℕ → Quotient (caratheodoryRel cantorSubmodularOM) :=
+    fun n => Quotient.mk (caratheodoryRel cantorSubmodularOM) (paritySet n)
+  have hcauchy_bound := cantor_parity_cauchy_and_no_limit.1
+  have hno_lim := cantor_parity_cauchy_and_no_limit.2
+  constructor
+  · intro hcomp
+    let _ : MetricSpace (Quotient (caratheodoryRel cantorSubmodularOM)) :=
+      submodularQuotientMetricSpace cantorSubmodularOM cantorSubmodularOM_ne_top
+        cantorSubmodularOM_isSubmodular
+    have _ : CompleteSpace (Quotient (caratheodoryRel cantorSubmodularOM)) := hcomp
+    have hu : CauchySeq u := by
+      rw [Metric.cauchySeq_iff]
+      intro ε hε
+      have htend : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n) atTop (𝓝 0) :=
+        tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+      rw [Metric.tendsto_atTop] at htend
+      rcases htend ε hε with ⟨N, hN⟩
+      refine ⟨N, fun a ha b hb => ?_⟩
+      have hlt := hN N le_rfl
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hlt
+      change caratheodoryDefect cantorSubmodularOM (paritySet a ∆ paritySet b) < ε
+      rcases le_total a b with hab | hba
+      · rw [symmDiff_comm]
+        exact lt_of_le_of_lt (hcauchy_bound a b hab)
+          (lt_of_le_of_lt (pow_le_pow_of_le_one (by norm_num) (by norm_num) ha) hlt)
+      · exact lt_of_le_of_lt (hcauchy_bound b a hba)
+          (lt_of_le_of_lt (pow_le_pow_of_le_one (by norm_num) (by norm_num) hb) hlt)
+    rcases cauchySeq_tendsto_of_complete hu with ⟨q, hq⟩
+    refine Quotient.inductionOn q (fun E hqE => hno_lim ⟨E, ?_⟩) hq
+    rw [Metric.tendsto_atTop] at hqE ⊢
+    intro ε hε
+    rcases hqE ε hε with ⟨N, hN⟩
+    refine ⟨N, fun n hn => ?_⟩
+    have hlt := hN n hn
+    change caratheodoryDefect cantorSubmodularOM (paritySet n ∆ E) < ε at hlt
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (caratheodoryDefect_nonneg _ cantorSubmodularOM_ne_top _),
+      symmDiff_comm]
+    exact hlt
+  · intro p hp0 hp hcomp
+    let _ : MetricSpace (Quotient (caratheodoryRel cantorSubmodularOM)) :=
+      snowflakeQuotientMetricSpace cantorSubmodularOM cantorSubmodularOM_ne_top hp0 hp
+    have _ : CompleteSpace (Quotient (caratheodoryRel cantorSubmodularOM)) := hcomp
+    have hu : CauchySeq u := by
+      rw [Metric.cauchySeq_iff]
+      intro ε hε
+      have htend : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n) atTop (𝓝 0) :=
+        tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+      rw [Metric.tendsto_atTop] at htend
+      rcases htend (ε ^ (1 / p)) (Real.rpow_pos_of_pos hε _) with ⟨N, hN⟩
+      refine ⟨N, fun a ha b hb => ?_⟩
+      have hlt := hN N le_rfl
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hlt
+      change (caratheodoryDefect cantorSubmodularOM (paritySet a ∆ paritySet b)) ^ p < ε
+      have hdef_lt : caratheodoryDefect cantorSubmodularOM (paritySet a ∆ paritySet b) <
+          ε ^ (1 / p) := by
+        rcases le_total a b with hab | hba
+        · rw [symmDiff_comm]
+          exact lt_of_le_of_lt (hcauchy_bound a b hab)
+            (lt_of_le_of_lt (pow_le_pow_of_le_one (by norm_num) (by norm_num) ha) hlt)
+        · exact lt_of_le_of_lt (hcauchy_bound b a hba)
+            (lt_of_le_of_lt (pow_le_pow_of_le_one (by norm_num) (by norm_num) hb) hlt)
+      calc (caratheodoryDefect cantorSubmodularOM (paritySet a ∆ paritySet b)) ^ p
+          < (ε ^ (1 / p)) ^ p := Real.rpow_lt_rpow
+            (caratheodoryDefect_nonneg _ cantorSubmodularOM_ne_top _) hdef_lt hp0
+        _ = ε ^ ((1 / p) * p) := (Real.rpow_mul hε.le _ _).symm
+        _ = ε := by rw [one_div_mul_cancel (ne_of_gt hp0), Real.rpow_one]
+    rcases cauchySeq_tendsto_of_complete hu with ⟨q, hq⟩
+    refine Quotient.inductionOn q (fun E hqE => hno_lim ⟨E, ?_⟩) hq
+    rw [Metric.tendsto_atTop] at hqE ⊢
+    intro ε hε
+    rcases hqE (ε ^ p) (Real.rpow_pos_of_pos hε p) with ⟨N, hN⟩
+    refine ⟨N, fun n hn => ?_⟩
+    have hlt := hN n hn
+    change (caratheodoryDefect cantorSubmodularOM (paritySet n ∆ E)) ^ p < ε ^ p at hlt
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (caratheodoryDefect_nonneg _ cantorSubmodularOM_ne_top _),
+      symmDiff_comm]
+    by_contra hge
+    push Not at hge
+    have : ε ^ p ≤ (caratheodoryDefect cantorSubmodularOM (paritySet n ∆ E)) ^ p :=
+      Real.rpow_le_rpow hε.le hge hp0.le
+    linarith
+
+/-- **`M10c` (`cantorSubmodularOM` is Not Measure-Induced)**:
+There does not exist any measurable space structure on `ℕ → Bool` and measure
+`μ : Measure (ℕ → Bool)` whose outer measure equals `cantorSubmodularOM`. -/
+theorem cantorSubmodularOM_not_measure_induced :
+    ¬ ∃ (_ : MeasurableSpace (ℕ → Bool)) (μ : Measure (ℕ → Bool)),
+      μ.toOuterMeasure = cantorSubmodularOM := by
+  rintro ⟨_, μ, hμ⟩
+  have hfin : IsFiniteMeasure μ := by
+    refine ⟨?_⟩
+    change μ.toOuterMeasure Set.univ < ⊤
+    rw [hμ, cantorSubmodularOM_univ]
+    exact ENNReal.ofNat_lt_top
+  have hcomp : ∀ (m : OuterMeasure (ℕ → Bool)) (ht : m Set.univ ≠ ⊤) (hm : IsSubmodular m),
+      m = μ.toOuterMeasure → @CompleteSpace (Quotient (caratheodoryRel m))
+        (submodularQuotientMetricSpace m ht hm).toUniformSpace := by rintro _ _ _ rfl; exact measure_toOuterMeasure_quotient_complete μ
+  exact submodular_quotient_not_complete.1 (hcomp _ cantorSubmodularOM_ne_top cantorSubmodularOM_isSubmodular hμ.symm)
+
+end SubmodularIncomplete
+
+end M10_CompletenessDichotomy
 
 end CaratheodorySplitDefectMetric

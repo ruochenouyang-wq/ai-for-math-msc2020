@@ -13,7 +13,7 @@ public import Mathlib.Combinatorics.Matroid.Minor.Contract
 public import Mathlib.Combinatorics.Matroid.Rank.ENat
 
 /-!
-# Case R21 (`55-1`): Hereditary `ZMod 2`-Simplicial Homology Characterization of Ideal Matroid-Port Access Structures
+# Case R21 (`55-1`): Hereditary `ZMod 2`-Simplicial Homology Characterization of Matroid-Port Access Structures
 
 MSC2020 Cross-Domain Route:
 `55U10` / `55U15` (Simplicial sets, abstract simplicial complexes, and chain complexes)
@@ -2414,14 +2414,14 @@ theorem splitLink_bdry {n : Nat} (e : Fin n) (z : F2Vec (2 ^ n)) :
 /-- **THEOREM 3 (`mayer_vietoris_cone_splitting_exact_sequence`)**:
     For EVERY `SimpComplex n` and EVERY vertex `e : Fin n`:
       1. **Exact Mayer–Vietoris Cone-Splitting Sequence** (via `0 → C_*(Δ \ e) → C_*(Δ) → C_{*-1}(lk_Δ(e)) → 0`):
-         - Degree `d = 0`: `redBetti Δ 0 = redBetti (delC Δ e) 0` (since `e`-containing faces have size ≥ 1);
+         - Degree `d = 0`: `redBetti Δ 0 = if Δ.mem (maskEmpty n) && (List.finRange n).all (fun v => !Δ.mem (maskSet (maskEmpty n) v)) then 1 else 0`;
          - Degree `d + 1`: whenever `redBetti (linkC Δ e) (d + 1) = 0` and `redBetti (delC Δ e) d = 0`,
            exact additive splitting holds:
            `redBetti Δ (d + 1) = redBetti (delC Δ e) (d + 1) + redBetti (linkC Δ e) d`!
       2. **Zero-Propagation Corollary**: If `redBetti (delC Δ e) (d + 1) = 0` and `redBetti (linkC Δ e) d = 0`,
          then `redBetti Δ (d + 1) = 0`!
       3. **Isolated-Vertex / Disjoint-Point Corollary**: If `e` is an isolated vertex of `Δ`
-         (`linkC Δ e` has ONLY the empty face `maskEmpty n`, and `Δ` is nonempty), then
+         (`linkC Δ e` has ONLY the empty face `maskEmpty n`), then
          `redBetti Δ 1 = redBetti (delC Δ e) 1 + 1` (whenever `redBetti (delC Δ e) 0 = 0`) and
          `redBetti Δ (d + 2) = redBetti (delC Δ e) (d + 2)` for ALL `d : Nat`! -/
 theorem mayer_vietoris_cone_splitting_exact_sequence {n : Nat} (Δ : SimpComplex n) (e : Fin n) :
@@ -5103,8 +5103,8 @@ theorem seymour_four_forbidden_minor_refutations :
     exact ⟨hconn, hh1, hh2, hb1, hdel1, hcon0, hnh3, fun hh => hnh3 (hh asCPhiDual (IsMinor.refl _)).2.2⟩
 
 -- ============================================================================
--- SECTION 7: RELABELING INVARIANCE, EXHAUSTIVE n = 4 IFF (114 CONNECTED /
---            20 S₄-CLASSES) & CONDITIONAL SEYMOUR EQUIVALENCE (THEOREM 7)
+-- SECTION 7: RELABELING INVARIANCE, EXHAUSTIVE CONNECTED n = 4 IFF
+--            & CONDITIONAL SEYMOUR EQUIVALENCE (THEOREM 7)
 -- ============================================================================
 
 /-- Bijection predicate on `Fin n → Fin n`. -/
@@ -5330,8 +5330,7 @@ theorem satisfiesH123Hereditary_of_minor {k n : Nat} {Γ₀ : AccessStruct k} {�
   fun _ h0 => hh _ (isMinor_trans h0 hmin)
 
 -- ----------------------------------------------------------------------------
--- EXHAUSTIVE n = 4 CLASSIFICATION (168 MONOTONE → 114 CONNECTED → 20 S₄-ORBITS:
--- 16 MATROID PORTS VS. 4 FORBIDDEN MINORS)
+-- EXHAUSTIVE CONNECTED n = 4 CLASSIFICATION (MATROID PORTS VS. FORBIDDEN MINORS)
 -- ----------------------------------------------------------------------------
 
 /-- 16-bit integer code of an `AccessStruct 4`. -/
@@ -5640,8 +5639,8 @@ def matroidCodes4 : List Nat := matroidTables4.map Prod.fst
 
 def forbCodes4 : List Nat := [63688, 65152, 59560, 60136]
 
-/-- Dedekind-$4$ branch-and-bound checker over all 168 monotone Boolean functions on `Fin 4`:
-    verifies every connected one lies in the `S₄`-orbit of one of the 16 matroid ports or 4 forbidden minors! -/
+/-- Branch-and-bound checker over all monotone Boolean functions on `Fin 4`:
+    verifies every connected one lies in the `S₄`-orbit of a `matroidCodes4` or `forbCodes4` representative. -/
 def checkDedekind4Aux : (rem : Nat) → (idx : Nat) → (cur : Nat) → Bool
   | 0, _, cur =>
     if isConn4Code cur then
@@ -5858,10 +5857,9 @@ def SeymourForbiddenMinorProp : Prop :=
       HasMinorUpToIso asCPhiDual Γ
 
 /-- **THEOREM 7 (`exhaustive_n4_iff_and_conditional_seymour_equivalence`)**:
-    1. **Unconditional Exhaustive `n = 4` IFF** (across ALL 114 connected access structures / 20 `S₄`-classes:
-       16 matroid ports vs. 4 forbidden minors):
+    1. **Unconditional Exhaustive Connected `n = 4` IFF**:
        `∀ Γ : AccessStruct 4, IsConnAS Γ → (IsMatroidPort Γ ↔ SatisfiesH123Hereditary Γ)`;
-    2. **Honest Gate-2 Global Conditional Equivalence**:
+    2. **Honest Global Conditional Equivalence**:
        `SeymourForbiddenMinorProp → ∀ {n : Nat} (Γ : AccessStruct n), IsMatroidPort Γ ↔ SatisfiesH123Hereditary Γ`. -/
 theorem exhaustive_n4_iff_and_conditional_seymour_equivalence :
     (∀ Γ : AccessStruct 4, IsConnAS Γ → (IsMatroidPort Γ ↔ SatisfiesH123Hereditary Γ)) ∧
@@ -6576,7 +6574,7 @@ def IsFacet {n : Nat} (Δ : SimpComplex n) (f : Mask n) : Prop :=
          complex is **strictly non-pure** (displaying maximal faces of cardinalities `2` and `3`, illustrating
          Chari 1993 & Björner–Wachs 1996 non-pure shellability);
       2. **Fano `F₇`** (`m = 7, r = 3`): `redBetti d = (2 : 3, else 0)` and `SatisfiesH123Hereditary`;
-      3. **Fano Dual `Q₆ = F₇^*`** (`dualAS (matroidPort F₇) = matroidPort (dualM F₇)`, `r* = 4`):
+      3. **Fano Dual `F₇^*`** (`dualAS (matroidPort F₇) = matroidPort (dualM F₇)`, `r* = 4`):
          `redBetti d = (3 : 3, else 0)` (Alexander duality shifts concentration degree `2 → 3` with invariant `β = 3`!);
       4. **Non-Fano `F₇⁻`** (`m = 7, r = 3`): `redBetti d = (2 : 4, else 0)` and `SatisfiesH123Hereditary`! -/
 theorem nonpure_matroid_ports_and_fano_alexander_duality :
@@ -6651,8 +6649,8 @@ def matroidV8 : FinMatroid 8 :=
   sparsePavingMatroid 8 4 v8NonBases (by decide)
     (checkSPCard_sound (by decide)) (checkSPPair_sound (by decide))
 
-/-- Abstract modular-rank lattice (satisfied by the subspace lattice of EVERY vector space over EVERY field,
-    finite or infinite, and by every multilinear/modular secret-sharing representation). -/
+/-- Abstract modular-rank lattice (instantiated in Section 12 on `Submodule K V` for every
+    finite-dimensional vector space `[Field K] [AddCommGroup V] [Module K V] [Module.Finite K V]`). -/
 structure ModularRankSpace (α : Type) where
   bot : α
   le : α → α → Prop
@@ -6714,11 +6712,14 @@ def IsModularRep {α : Type} (L : ModularRankSpace α) {m : Nat} (M : FinMatroid
     (∀ S : Mask m, L.dim (spanOf S) = M.rk S)
 
 /-- **THEOREM 9 (`vamos_v8_non_ideal_boundary`)**:
-    Sharp boundary between **matroid ports** and **linearly representable / ideal secret sharing**:
-      1. `V₈` has exact concentrated $\mathbb{F}_2$-homology `redBetti (unauthComplex (matroidPort matroidV8)) d = if d == 3 then 15 else 0`;
-      2. `matroidPort matroidV8` satisfies `SatisfiesH123Hereditary` across ALL `3^7 = 2,187` minors;
-      3. YET for EVERY `ModularRankSpace α` (hence over EVERY field, finite or infinite!), `matroidV8` has
-         NO modular/linear representation (`¬ IsModularRep L matroidV8`), because `V₈` violates Ingleton (`16 > 15`). -/
+    Boundary separating **matroid ports** from **modularly / linearly representable matroids**
+    (distinct from Seymour 1992 non-ideality for general non-linear secret-sharing schemes):
+      1. `V₈` has exact concentrated `ZMod 2`-homology `redBetti (unauthComplex (matroidPort matroidV8)) d = if d == 3 then 15 else 0`;
+      2. `matroidPort matroidV8` satisfies `SatisfiesH123Hereditary` across all minors;
+      3. For EVERY `ModularRankSpace α` (and hence every finite-dimensional vector space `Submodule K V`,
+         proved in Section 12 via `vamos_v8_no_finDim_vectorSpace_rep`), `matroidV8` has NO modular
+         representation (`¬ IsModularRep L matroidV8`), because `V₈` violates Ingleton (`16 > 15`,
+         exposed in `vamos_v8_ingleton_16_gt_15`). -/
 theorem vamos_v8_non_ideal_boundary :
     (∀ d : Nat, redBetti (unauthComplex (matroidPort matroidV8)) d = if d == 3 then 15 else 0) ∧
     SatisfiesH123Hereditary (matroidPort matroidV8) ∧
@@ -6749,8 +6750,8 @@ theorem vamos_v8_non_ideal_boundary :
     omega
 
 /-! ============================================================================
-    SECTION 10 — SHARP AXIOM INDEPENDENCE, HEREDITARY NECESSITY (C_5), AND
-                 6-VERTEX REAL PROJECTIVE PLANE RP² 2-TORSION SPLITTING
+    SECTION 10 — HEREDITARY NECESSITY (C_5), SINGLE-AXIOM VIOLATION WITNESSES,
+                 AND 6-VERTEX COMBINATORIAL `rp2Complex` `ZMod 2`-BETTI PROFILE
     ============================================================================ -/
 
 /-- 5-cycle graph access structure `C₅` on `Fin 5`: minimal authorized sets `{01, 12, 23, 34, 40}`. -/
@@ -6766,7 +6767,7 @@ def asC5 : AccessStruct 5 where
 /-- Iterate cyclic shift `k` times: maps `4` to `(4 + k) mod 5`, achieving vertex transitivity on `Fin 5`! -/
 def cyc5Pow (k : Nat) (i : Fin 5) : Fin 5 := ⟨(i.val + k) % 5, Nat.mod_lt _ (by decide)⟩
 
-/-- 6-vertex minimal triangulation of the real projective plane `ℝP²` (10 triangles, 15 edges, 6 vertices). -/
+/-- Ten 3-element face bitmasks on `Fin 6` (combinatorial facets of the 6-vertex minimal triangulation of `ℝP²`). -/
 def rp2Facets : List (Mask 6) :=
   [⟨7, by decide⟩, ⟨13, by decide⟩, ⟨22, by decide⟩, ⟨25, by decide⟩, ⟨26, by decide⟩,
    ⟨35, by decide⟩, ⟨42, by decide⟩, ⟨44, by decide⟩, ⟨49, by decide⟩, ⟨52, by decide⟩]
@@ -6779,12 +6780,13 @@ def rp2Complex : SimpComplex 6 where
     1. **Hereditary Necessity (`C₅`)**: `asC5` is connected, has concentrated homology `redBetti d = (2 : 1, else 0)`,
        satisfies ALL THREE top-level axioms `(H1) ∧ (H2) ∧ (H3)` at EVERY participant `e : Fin 5`,
        YET `delAS asC5 ⟨4, _⟩ = asPhi`, so `¬ SatisfiesH123Hereditary asC5` and `¬ IsMatroidPort asC5`;
-    2. **Strict 3-Way Independence of `(H1)`, `(H2)`, `(H3)`**:
+    2. **Single-Axiom Violation Witnesses** (upgraded to full 3-conjunct strict 3-way independence
+       in Section 12 `strict_three_way_axiom_independence`, replacing `asPhi` with `asStrip6` since `¬ SatisfiesH3 asPhi`):
        - `asPsi 3` is connected, satisfies `(H2)`, violates `(H1)`;
        - `asPhi` is connected, satisfies `(H1)`, violates `(H2)`;
        - `asCPhi` is connected, satisfies `(H1) ∧ (H2)`, violates `(H3)`;
-    3. **Universal-Coefficient 2-Torsion Splitting (`ℝP²`)**: the 6-vertex real projective plane `rp2Complex`
-       has `redBetti rp2Complex 2 = 1 ∧ redBetti rp2Complex 3 = 1` ($\tilde{\beta}_1(\mathbb{R}P^2; \mathbb{F}_2) = \tilde{\beta}_2(\mathbb{R}P^2; \mathbb{F}_2) = 1$). -/
+    3. **`ZMod 2`-Betti Profile of `rp2Complex`**: the 6-vertex abstract simplicial complex `rp2Complex`
+       satisfies `redBetti rp2Complex 2 = 1 ∧ redBetti rp2Complex 3 = 1` over `ZMod 2`. -/
 theorem sharp_axiom_independence_hereditary_c5_and_rp2_torsion_splitting :
     (IsConnAS asC5 ∧
      (∀ d : Nat, redBetti (unauthComplex asC5) d = if d == 2 then 1 else 0) ∧
@@ -6885,11 +6887,11 @@ theorem sharp_axiom_independence_hereditary_c5_and_rp2_torsion_splitting :
   have hc5_not_mp : ¬ IsMatroidPort asC5 := fun ⟨M, hM⟩ => by
     rw [hM] at hc5_not_hered
     exact hc5_not_hered (matroid_port_homology_concentration_and_crapo_beta_theorem.2.2.2 M)
-  -- Part 2: Strict 3-way independence of (H1), (H2), (H3) from Theorem 6!
+  -- Part 2: Single-axiom violation witnesses from Theorem 6 (full 3-way independence in Section 12)!
   have hpsi3 := seymour_four_forbidden_minor_refutations.2.1 3 (Nat.le_refl 3)
   have hpsi3_H2 : SatisfiesH2 (asPsi 3) := fun _ => ⟨1, by rw [hpsi3.2.1]⟩
   have hphi_H1 : SatisfiesH1 asPhi := ⟨0, fun d _ => seymour_four_forbidden_minor_refutations.1.2.1 d⟩
-  -- Part 3: 6-vertex `ℝP²` 2-torsion splitting via certified RREF!
+  -- Part 3: `ZMod 2`-Betti profile of `rp2Complex` via certified RREF!
   have hrp2_b2 : redBetti rp2Complex 2 = 1 := by
     have h := redBetti_of_checkRREF_succ rp2Complex 1 (by decide) (by decide)
     rw [h]; decide
@@ -7689,5 +7691,283 @@ theorem mathlib_matroid_port_homology_theorem {n : Nat}
            access_structure_minor_functoriality_and_alexander_duality.2.2.2.2.1 F e⟩
 
 end MathlibBridges
+
+-- ============================================================================
+-- SECTION 12: STRICT 3-WAY INDEPENDENCE OF (H1)-(H3), FINITE-DIMENSIONAL
+--             VECTOR SPACE `ModularRankSpace` BRIDGE, & EXPOSED CONCRETE WITNESSES
+-- ============================================================================
+
+/-- Finite-dimensional vector-space instantiation of `ModularRankSpace` on `Submodule K V`
+    via Mathlib's `Module.finrank K`. -/
+noncomputable def submoduleModularRankSpace (K : Type) (V : Type)
+    [Field K] [AddCommGroup V] [Module K V] [Module.Finite K V] :
+    ModularRankSpace (Submodule K V) where
+  bot := ⊥
+  le := (· ≤ ·)
+  join := (· ⊔ ·)
+  meet := (· ⊓ ·)
+  dim := fun W => Module.finrank K W
+  le_trans := fun h1 h2 => le_trans h1 h2
+  le_join_left := fun _ _ => le_sup_left
+  le_join_right := fun _ _ => le_sup_right
+  join_lub := fun h1 h2 => sup_le h1 h2
+  meet_le_left := fun _ _ => inf_le_left
+  meet_le_right := fun _ _ => inf_le_right
+  meet_glb := fun h1 h2 => le_inf h1 h2
+  dim_mono := fun h => Submodule.finrank_mono h
+  dim_modular := fun x y => Submodule.finrank_sup_add_finrank_inf_eq x y
+
+/-- **Vector-Space Non-Representability of Vámos `V₈` (`vamos_v8_no_finDim_vectorSpace_rep`)**:
+    For EVERY field `K : Type` and EVERY finite-dimensional vector space `V : Type` over `K`,
+    `matroidV8` admits NO representation inside `(Submodule K V, Module.finrank K)`. -/
+theorem vamos_v8_no_finDim_vectorSpace_rep (K : Type) (V : Type)
+    [Field K] [AddCommGroup V] [Module K V] [Module.Finite K V] :
+    ¬ IsModularRep (submoduleModularRankSpace K V) matroidV8 :=
+  vamos_v8_non_ideal_boundary.2.2 (submoduleModularRankSpace K V)
+
+/-- Exposed Ingleton evaluation `16 > 15` on `matroidV8` for `A={0,1}, B={2,3}, C={4,5}, D={6,7}`. -/
+theorem vamos_v8_ingleton_16_gt_15 :
+    let A : Mask 8 := ⟨3, by decide⟩
+    let B : Mask 8 := ⟨12, by decide⟩
+    let C : Mask 8 := ⟨48, by decide⟩
+    let D : Mask 8 := ⟨192, by decide⟩
+    matroidV8.rk A + matroidV8.rk B + matroidV8.rk (maskUnion (maskUnion A B) C) +
+    matroidV8.rk (maskUnion (maskUnion A B) D) + matroidV8.rk (maskUnion C D) = 16 ∧
+    matroidV8.rk (maskUnion A B) + matroidV8.rk (maskUnion A C) + matroidV8.rk (maskUnion A D) +
+    matroidV8.rk (maskUnion B C) + matroidV8.rk (maskUnion B D) = 15 := by
+  decide
+
+/-- Exposed explicit non-pure facets `{2,3}` (`mask 12`, card `2`) and `{0,1,3}` (`mask 11`, card `3`)
+    of `unauthComplex (matroidPort matroidK4)`. -/
+theorem k4_nonpure_explicit_facets :
+    IsFacet (unauthComplex (matroidPort matroidK4)) ⟨12, by decide⟩ ∧
+    maskCard (⟨12, by decide⟩ : Mask 5) = 2 ∧
+    IsFacet (unauthComplex (matroidPort matroidK4)) ⟨11, by decide⟩ ∧
+    maskCard (⟨11, by decide⟩ : Mask 5) = 3 := by
+  refine ⟨⟨by decide, fun g hg hsub => ?_⟩, by decide, ⟨by decide, fun g hg hsub => ?_⟩, by decide⟩
+  · have h : ∀ x : Mask 5, (unauthComplex (matroidPort matroidK4)).mem x = true →
+        maskSub ⟨12, by decide⟩ x = true → x = ⟨12, by decide⟩ := by decide
+    exact h g hg hsub
+  · have h : ∀ x : Mask 5, (unauthComplex (matroidPort matroidK4)).mem x = true →
+        maskSub ⟨11, by decide⟩ x = true → x = ⟨11, by decide⟩ := by decide
+    exact h g hg hsub
+
+/-- Helper: if `Δ : SimpComplex n` has no faces of cardinality `> k`, then `redBetti Δ d = 0` for all `d > k`. -/
+theorem redBetti_eq_zero_of_maxCard {n : Nat} (Δ : SimpComplex n) (k : Nat)
+    (hmax : ∀ m : Mask n, Δ.mem m = true → maskCard m ≤ k) :
+    ∀ d : Nat, k < d → redBetti Δ d = 0 := by
+  intro d hd
+  unfold redBetti quotDimF2
+  have hz : dimF2 (IsCycle Δ d) = 0 := by
+    apply (dimF2_zero_iff (isCycle_subspace Δ d)).mpr
+    intro c hc
+    funext m
+    cases hcm : c m
+    · rfl
+    · exfalso
+      have hface := hc.1 m hcm
+      have hle := hmax m hface.1
+      omega
+  rw [hz, Nat.zero_sub]
+
+/-- Helper: certify `∀ d, redBetti Δ d = 0` via RREF checks up to max face cardinality `k`. -/
+theorem redBetti_all_zero_of_rref {n : Nat} (Δ : SimpComplex n) (k : Nat)
+    (hmax : ∀ m : Mask n, Δ.mem m = true → maskCard m ≤ k)
+    (h0 : checkRREF (bdryMat Δ 0) = true ∧
+      (if Δ.mem (maskEmpty n) then 1 else 0) - rrefRank (bdryMat Δ 0) = 0)
+    (hs : ∀ d : Fin k,
+      checkRREF (bdryMat Δ d.val) = true ∧
+      checkRREF (bdryMat Δ (d.val + 1)) = true ∧
+      ((facesList Δ (d.val + 1)).length - rrefRank (bdryMat Δ d.val)) -
+        rrefRank (bdryMat Δ (d.val + 1)) = 0) :
+    ∀ d : Nat, redBetti Δ d = 0 := by
+  intro d
+  match d with
+  | 0 =>
+    rw [redBetti_of_checkRREF_zero Δ h0.1]
+    exact h0.2
+  | d' + 1 =>
+    by_cases hlt : d' < k
+    · have h := hs ⟨d', hlt⟩
+      rw [redBetti_of_checkRREF_succ Δ d' h.1 h.2.1]
+      exact h.2.2
+    · exact redBetti_eq_zero_of_maxCard Δ k hmax (d' + 1) (by omega)
+
+/-- Exact `ZMod 2`-Betti refutation of `SatisfiesH3 asPhi` (at `e = 0, d = 0`: `0 ≠ 1 + 0`),
+    explaining why `asPhi` cannot witness `(H1) ∧ ¬(H2) ∧ (H3)`. -/
+theorem not_H3_asPhi : ¬ SatisfiesH3 asPhi := by
+  intro h3
+  have hconn : IsConnAS asPhi := seymour_four_forbidden_minor_refutations.1.1
+  have heq := h3 hconn ⟨0, by decide⟩ 0
+  have hb1 : redBetti (unauthComplex asPhi) 1 = 0 :=
+    seymour_four_forbidden_minor_refutations.1.2.1 1
+  have hdel1 : redBetti (unauthComplex (delAS asPhi ⟨0, by decide⟩)) 1 = 1 := by
+    have h := redBetti_of_checkRREF_succ (unauthComplex (delAS asPhi ⟨0, by decide⟩)) 0 (by decide) (by decide)
+    rw [h]; decide
+  have hcon0 : redBetti (unauthComplex (conAS asPhi ⟨0, by decide⟩)) 0 = 0 := by
+    have h := redBetti_of_checkRREF_zero (unauthComplex (conAS asPhi ⟨0, by decide⟩)) (by decide)
+    rw [h]; decide
+  rw [hb1, hdel1, hcon0] at heq
+  omega
+
+/-- Full verification of `SatisfiesH3 (asPsi 3)` across all `e : Fin 4` and all degrees `d : Nat`. -/
+theorem psi3_satisfies_H3 : SatisfiesH3 (asPsi 3) := by
+  intro _ e d
+  have hmain_b : ∀ k : Nat, redBetti (unauthComplex (asPsi 3)) k = if k == 1 || k == 2 then 1 else 0 := by
+    have h0 : redBetti (unauthComplex (asPsi 3)) 0 = 0 := by
+      have h := redBetti_of_checkRREF_zero (unauthComplex (asPsi 3)) (by decide)
+      rw [h]; decide
+    have h1 : redBetti (unauthComplex (asPsi 3)) 1 = 1 :=
+      (seymour_four_forbidden_minor_refutations.2.1 3 (Nat.le_refl 3)).2.1
+    have h2 : redBetti (unauthComplex (asPsi 3)) 2 = 1 :=
+      (seymour_four_forbidden_minor_refutations.2.1 3 (Nat.le_refl 3)).2.2.1
+    have h3 : redBetti (unauthComplex (asPsi 3)) 3 = 0 := by
+      have h := redBetti_of_checkRREF_succ (unauthComplex (asPsi 3)) 2 (by decide) (by decide)
+      rw [h]; decide
+    have h4 : redBetti (unauthComplex (asPsi 3)) 4 = 0 := by
+      have h := redBetti_of_checkRREF_succ (unauthComplex (asPsi 3)) 3 (by decide) (by decide)
+      rw [h]; decide
+    intro k
+    match k with
+    | 0 => exact h0
+    | 1 => exact h1
+    | 2 => exact h2
+    | 3 => exact h3
+    | 4 => exact h4
+    | k' + 5 => exact redBetti_eq_zero_of_gt (unauthComplex (asPsi 3)) (by omega)
+  have hdel_ok0 : ∀ i : Fin 4, checkRREF (bdryMat (unauthComplex (delAS (asPsi 3) i)) 0) = true := by decide
+  have hdel_ok : ∀ (i : Fin 4) (j : Fin 4), checkRREF (bdryMat (unauthComplex (delAS (asPsi 3) i)) j.val) = true := by decide
+  have hcon_ok0 : ∀ i : Fin 4, checkRREF (bdryMat (unauthComplex (conAS (asPsi 3) i)) 0) = true := by decide
+  have hcon_ok : ∀ (i : Fin 4) (j : Fin 4), checkRREF (bdryMat (unauthComplex (conAS (asPsi 3) i)) j.val) = true := by decide
+  have hdel_val : ∀ (i : Fin 4) (j : Fin 3),
+      ((facesList (unauthComplex (delAS (asPsi 3) i)) (j.val + 1)).length -
+        rrefRank (bdryMat (unauthComplex (delAS (asPsi 3) i)) j.val)) -
+        rrefRank (bdryMat (unauthComplex (delAS (asPsi 3) i)) (j.val + 1)) =
+      if i.val == 3 then (if j.val + 1 == 2 then 1 else 0) else (if j.val + 1 == 1 then 1 else 0) := by decide
+  have hcon_val0 : ∀ i : Fin 4,
+      (if (unauthComplex (conAS (asPsi 3) i)).mem (maskEmpty 3) then 1 else 0) -
+        rrefRank (bdryMat (unauthComplex (conAS (asPsi 3) i)) 0) =
+      if i.val == 3 then 1 else 0 := by decide
+  have hcon_val : ∀ (i : Fin 4) (j : Fin 3),
+      ((facesList (unauthComplex (conAS (asPsi 3) i)) (j.val + 1)).length -
+        rrefRank (bdryMat (unauthComplex (conAS (asPsi 3) i)) j.val)) -
+        rrefRank (bdryMat (unauthComplex (conAS (asPsi 3) i)) (j.val + 1)) =
+      if i.val == 3 then 0 else (if j.val + 1 == 1 then 1 else 0) := by decide
+  have hdel_b : ∀ k : Nat, redBetti (unauthComplex (delAS (asPsi 3) e)) (k + 1) =
+      if e.val == 3 then (if k + 1 == 2 then 1 else 0) else (if k + 1 == 1 then 1 else 0) := by
+    intro k
+    match k with
+    | 0 =>
+      rw [redBetti_of_checkRREF_succ _ 0 (hdel_ok e ⟨0, by decide⟩) (hdel_ok e ⟨1, by decide⟩)]
+      exact hdel_val e ⟨0, by decide⟩
+    | 1 =>
+      rw [redBetti_of_checkRREF_succ _ 1 (hdel_ok e ⟨1, by decide⟩) (hdel_ok e ⟨2, by decide⟩)]
+      exact hdel_val e ⟨1, by decide⟩
+    | 2 =>
+      rw [redBetti_of_checkRREF_succ _ 2 (hdel_ok e ⟨2, by decide⟩) (hdel_ok e ⟨3, by decide⟩)]
+      exact hdel_val e ⟨2, by decide⟩
+    | k' + 3 =>
+      rw [redBetti_eq_zero_of_gt (unauthComplex (delAS (asPsi 3) e)) (by omega)]
+      cases h3 : (e.val == 3) <;> rfl
+  have hcon_b : ∀ k : Nat, redBetti (unauthComplex (conAS (asPsi 3) e)) k =
+      if e.val == 3 then (if k == 0 then 1 else 0) else (if k == 1 then 1 else 0) := by
+    intro k
+    match k with
+    | 0 =>
+      rw [redBetti_of_checkRREF_zero _ (hcon_ok0 e)]
+      exact hcon_val0 e
+    | 1 =>
+      rw [redBetti_of_checkRREF_succ _ 0 (hcon_ok e ⟨0, by decide⟩) (hcon_ok e ⟨1, by decide⟩)]
+      exact hcon_val e ⟨0, by decide⟩
+    | 2 =>
+      rw [redBetti_of_checkRREF_succ _ 1 (hcon_ok e ⟨1, by decide⟩) (hcon_ok e ⟨2, by decide⟩)]
+      exact hcon_val e ⟨1, by decide⟩
+    | 3 =>
+      rw [redBetti_of_checkRREF_succ _ 2 (hcon_ok e ⟨2, by decide⟩) (hcon_ok e ⟨3, by decide⟩)]
+      exact hcon_val e ⟨2, by decide⟩
+    | k' + 4 =>
+      rw [redBetti_eq_zero_of_gt (unauthComplex (conAS (asPsi 3) e)) (by omega)]
+      cases h3 : (e.val == 3) <;> rfl
+  rw [hmain_b (d + 1), hdel_b d, hcon_b d]
+  match d with
+  | 0 => cases h3 : (e.val == 3) <;> rfl
+  | 1 => cases h3 : (e.val == 3) <;> rfl
+  | d' + 2 => cases h3 : (e.val == 3) <;> rfl
+
+/-- 6-vertex 4-triangle strip access structure `asStrip6`: its unauthorized complex has maximal faces
+    `{0,1,2}` (`7`), `{1,2,3}` (`14`), `{2,3,4}` (`28`), and `{3,4,5}` (`56`). -/
+def strip6Facets : List (Mask 6) :=
+  [⟨7, by decide⟩, ⟨14, by decide⟩, ⟨28, by decide⟩, ⟨56, by decide⟩]
+
+def asStrip6 : AccessStruct 6 where
+  mem := fun m => !(strip6Facets.any (fun f => maskSub m f))
+  up := by decide
+
+/-- `asStrip6` is connected, `ZMod 2`-acyclic (so passes `(H1)` and fails `(H2)`), and every single-vertex
+    deletion and contraction is also `ZMod 2`-acyclic, so `SatisfiesH3 asStrip6` holds (`0 = 0 + 0`). -/
+theorem strip6_satisfies_H1_notH2_H3 :
+    IsConnAS asStrip6 ∧
+    (∀ d : Nat, redBetti (unauthComplex asStrip6) d = 0) ∧
+    SatisfiesH1 asStrip6 ∧
+    ¬ SatisfiesH2 asStrip6 ∧
+    SatisfiesH3 asStrip6 := by
+  have hconn : IsConnAS asStrip6 := isConnAS_of_bool asStrip6 (by decide)
+  have hbetti : ∀ d : Nat, redBetti (unauthComplex asStrip6) d = 0 :=
+    redBetti_all_zero_of_rref (unauthComplex asStrip6) 3 (by decide) (by decide) (by decide)
+  have hdel_betti : ∀ (e : Fin 6) (d : Nat), redBetti (unauthComplex (delAS asStrip6 e)) d = 0 := by
+    have hmax : ∀ (e : Fin 6) (m : Mask 5), (unauthComplex (delAS asStrip6 e)).mem m = true → maskCard m ≤ 3 := by decide
+    have h0 : ∀ e : Fin 6,
+        checkRREF (bdryMat (unauthComplex (delAS asStrip6 e)) 0) = true ∧
+        (if (unauthComplex (delAS asStrip6 e)).mem (maskEmpty 5) then 1 else 0) -
+          rrefRank (bdryMat (unauthComplex (delAS asStrip6 e)) 0) = 0 := by decide
+    have hs : ∀ (e : Fin 6) (d : Fin 3),
+        checkRREF (bdryMat (unauthComplex (delAS asStrip6 e)) d.val) = true ∧
+        checkRREF (bdryMat (unauthComplex (delAS asStrip6 e)) (d.val + 1)) = true ∧
+        ((facesList (unauthComplex (delAS asStrip6 e)) (d.val + 1)).length -
+          rrefRank (bdryMat (unauthComplex (delAS asStrip6 e)) d.val)) -
+          rrefRank (bdryMat (unauthComplex (delAS asStrip6 e)) (d.val + 1)) = 0 := by decide
+    intro e
+    exact redBetti_all_zero_of_rref (unauthComplex (delAS asStrip6 e)) 3 (hmax e) (h0 e) (hs e)
+  have hcon_betti : ∀ (e : Fin 6) (d : Nat), redBetti (unauthComplex (conAS asStrip6 e)) d = 0 := by
+    have hmax : ∀ (e : Fin 6) (m : Mask 5), (unauthComplex (conAS asStrip6 e)).mem m = true → maskCard m ≤ 2 := by decide
+    have h0 : ∀ e : Fin 6,
+        checkRREF (bdryMat (unauthComplex (conAS asStrip6 e)) 0) = true ∧
+        (if (unauthComplex (conAS asStrip6 e)).mem (maskEmpty 5) then 1 else 0) -
+          rrefRank (bdryMat (unauthComplex (conAS asStrip6 e)) 0) = 0 := by decide
+    have hs : ∀ (e : Fin 6) (d : Fin 2),
+        checkRREF (bdryMat (unauthComplex (conAS asStrip6 e)) d.val) = true ∧
+        checkRREF (bdryMat (unauthComplex (conAS asStrip6 e)) (d.val + 1)) = true ∧
+        ((facesList (unauthComplex (conAS asStrip6 e)) (d.val + 1)).length -
+          rrefRank (bdryMat (unauthComplex (conAS asStrip6 e)) d.val)) -
+          rrefRank (bdryMat (unauthComplex (conAS asStrip6 e)) (d.val + 1)) = 0 := by decide
+    intro e
+    exact redBetti_all_zero_of_rref (unauthComplex (conAS asStrip6 e)) 2 (hmax e) (h0 e) (hs e)
+  have hH1 : SatisfiesH1 asStrip6 := ⟨0, fun d _ => hbetti d⟩
+  have hnotH2 : ¬ SatisfiesH2 asStrip6 := fun h2 => by
+    rcases h2 hconn with ⟨d, hd⟩
+    rw [hbetti d] at hd
+    omega
+  have hH3 : SatisfiesH3 asStrip6 := fun _ e d => by
+    rw [hbetti (d + 1), hdel_betti e (d + 1), hcon_betti e d]
+  exact ⟨hconn, hbetti, hH1, hnotH2, hH3⟩
+
+/-- **THEOREM 11 (`strict_three_way_axiom_independence`)**:
+    Genuine full 3-conjunct strict 3-way independence of `(H1)`, `(H2)`, and `(H3)`:
+      1. `asPsi 3` (`n = 4`): connected, `¬ SatisfiesH1 ∧ SatisfiesH2 ∧ SatisfiesH3`;
+      2. `asStrip6` (`n = 6`): connected, `SatisfiesH1 ∧ ¬ SatisfiesH2 ∧ SatisfiesH3`;
+      3. `asCPhi` (`n = 4`): connected, `SatisfiesH1 ∧ SatisfiesH2 ∧ ¬ SatisfiesH3`;
+      4. `¬ SatisfiesH3 asPhi` (proving `asPhi` fails `(H3)` and cannot witness `(H1) ∧ ¬(H2) ∧ (H3)`). -/
+theorem strict_three_way_axiom_independence :
+    (IsConnAS (asPsi 3) ∧ ¬ SatisfiesH1 (asPsi 3) ∧ SatisfiesH2 (asPsi 3) ∧ SatisfiesH3 (asPsi 3)) ∧
+    (IsConnAS asStrip6 ∧ SatisfiesH1 asStrip6 ∧ ¬ SatisfiesH2 asStrip6 ∧ SatisfiesH3 asStrip6) ∧
+    (IsConnAS asCPhi ∧ SatisfiesH1 asCPhi ∧ SatisfiesH2 asCPhi ∧ ¬ SatisfiesH3 asCPhi) ∧
+    ¬ SatisfiesH3 asPhi := by
+  have h1 := sharp_axiom_independence_hereditary_c5_and_rp2_torsion_splitting.2.1.1
+  have h3 := sharp_axiom_independence_hereditary_c5_and_rp2_torsion_splitting.2.1.2.2
+  have hs := strip6_satisfies_H1_notH2_H3
+  exact ⟨⟨h1.1, h1.2.2, h1.2.1, psi3_satisfies_H3⟩,
+         ⟨hs.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2⟩,
+         h3,
+         not_H3_asPhi⟩
 
 end MatroidPortHomology

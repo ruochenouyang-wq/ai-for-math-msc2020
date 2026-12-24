@@ -2328,8 +2328,8 @@ def bal8 (M : ℝ → ℝ → ℝ) (a b c d e f g h : ℝ) : ℝ :=
     greedy assortative seeding FAILS on 8 leaves! Swapping the middle pair `(x₄, x₅)`
     across halves (`(((x₁,x₂),(x₃,x₅)), ((x₄,x₆),(x₇,x₈)))`) strictly beats the fully
     assortative bracket `(((x₁,x₂),(x₃,x₄)), ((x₅,x₆),(x₇,x₈)))` on BOTH:
-      1. `x = (1, 1, 100, 100, 400, 400, 1600, 1600)` (`385.388... < 386.117...`);
-      2. Strictly distinct `x = (1, 2, 100, 101, 400, 401, 1600, 1601)` (`386.802... < 387.576...`)! -/
+      1. `x = (1, 1, 100, 100, 400, 400, 1600, 1600)` (certified via `< 3855 / 10 < 3856 / 10 <`);
+      2. Strictly distinct `x = (1, 2, 100, 101, 400, 401, 1600, 1601)` (certified via `< 387 < 3872 / 10 <`)! -/
 theorem eight_leaf_heronian_greedy_breakdown :
     bal8 (heronianMean 1) 1 1 100 100 400 400 1600 1600 <
       bal8 (heronianMean 1) 1 1 100 400 100 400 1600 1600 ∧

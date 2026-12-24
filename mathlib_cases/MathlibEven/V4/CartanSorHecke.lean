@@ -1414,6 +1414,11 @@ lemma isCartan_D4Tilde : IsCrystallographicCartan cartanD4Tilde :=
    fun i j => by fin_cases i <;> fin_cases j <;> decide,
    fun i j hij => by fin_cases i <;> fin_cases j <;> simp_all [cartanD4Tilde]⟩
 
+lemma isForest_D4Tilde : IsForestCartan cartanD4Tilde := by
+  refine ⟨fun _ => 0, fun i => if i = 0 then 0 else 1, ?_⟩
+  intro i j ⟨hne, hnz⟩
+  fin_cases i <;> fin_cases j <;> simp_all [cartanD4Tilde]
+
 lemma pot_D4Tilde : IsOrderPotential cartanD4Tilde (Equiv.refl (Fin 5))
     (fun i => if i = 0 then 0 else -1) := by
   intro i j ⟨hne, hnz⟩; fin_cases i <;> fin_cases j <;> simp_all [cartanD4Tilde, edgeDir]
@@ -1564,8 +1569,8 @@ lemma d4Tilde_char0_universal {K : Type u} [Field K] [CharZero K] (u : K) (hu : 
   exact ⟨hN2, hN_ne, hEven, hNonHom⟩
 
 /-- **Main Theorem M8 (`affine_d4_tilde_jordan_block_obstruction`)**:
-On the affine `D_4~` star Cartan matrix (which IS a tree and satisfies `M4` diagonal intertwining!),
-over **every** Mathlib `[Field K] [CharZero K]` (`u ≠ 0`, `1 + u² ≠ 0`) and concretely on `ℚ` at
+On the affine `D_4~` star Cartan matrix (which satisfies `IsForestCartan cartanD4Tilde` via
+`isForest_D4Tilde`, and hence `M4` diagonal intertwining!), over **every** Mathlib `[Field K] [CharZero K]` (`u ≠ 0`, `1 + u² ≠ 0`) and concretely on `ℚ` at
 `u = 1 / 2`:
 1. The nilpotent Jordan operator `N := L² - (u²)² • 1` obeys `N² = 0` and `N ≠ 0`;
 2. Exact Jordan even-power growth law:
@@ -1649,7 +1654,9 @@ lemma c4_zeroWinding_iff (π : Equiv.Perm (Fin 4)) :
       (1 : ℚ) (by norm_num) (by norm_num)).1.mp ⟨_, hpot⟩
 
 /-- **Main Theorem M9 (`c4_zero_winding_dichotomy_and_off_critical_failure`)**:
-Sharp necessity of both the zero-winding condition (`M4`) and the critical parameter `ω* = 1 + u²` (`M2`):
+Counterexamples demonstrating necessity of the zero-winding condition (`M4`, at `u = 1 / 2 ∈ ℚ`;
+note similarity still holds at `u = ±1`) and of the critical parameter `ω* = 1 + u²` (`M2`, at `m = 4`
+for Gauss–Seidel):
 1. **Red-black `C_4` positive witness** (over every `[Field K]`, `u ≠ 0, 1 + u² ≠ 0`): exact
    diagonal intertwining `D * L_RB * D⁻¹ = u² • c_RB` and trace identity `trace L_RB = u² * trace c_RB`;
 2. **Lexicographic `C_4` negative witness**: `¬ IsZeroWinding`, `¬ ∃ φ, IsOrderPotential`, and

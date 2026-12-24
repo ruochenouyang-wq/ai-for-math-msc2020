@@ -6,15 +6,16 @@
 > - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; **$C_5$ Model (II) vs. Model (III) separation is pre-empted by Pelekis–Ramon–Wang (`arXiv:1511.07204`, *Indag. Math.* 28(1): 170–182, 2017)**; formal correctness audit failed (missing hyperplane separation / Weyl–Minkowski and $C_5$ facet characterization in Lean; docstring overstates `W_5` in `concrete_q_r_instantiations`); missing citations to Padberg (1973) and pre-existing Lean 4 probability/combinatorics repos. **Prior art**: Chvátal (1975), Padberg (1973), Finner (1992), Janson (2004), Pelekis–Ramon–Wang (2017), Vovk–Wang (2021/2024). **Formalized scope**: Cyclic $D$-fold Hölder over ordered fields, three-tier monomial e-merging polytope hierarchy ($\operatorname{STAB}(G)$ / $\operatorname{QSTAB}(G)$), and $C_5$/$W_5$ witnesses.
 
 **MSC2020 Cross-Domain Route**: `62-1` (`62F03 → 05C69 / 52B12`: E-Value Hypothesis Testing $\to$ Independent Sets & Fractional / Integral Stable-Set Polytopes)
-**v4.0 Redo Track**: `R09` (Odd Track)
+**Tier**: Provisional Tier 2 (Remediation Pending) (see v5.1 Audit Notice above)
 **Formalization Artifact**: `MathlibProject/V4/MonomialEMergingPolytopes.lean` (3,107 lines; Lean `v4.37.0-rc1` + native Mathlib)
 **Axiom Verification Harness**: `VerifyV4_62_1.lean` (43 theorems & key supporting lemmas audited; all strictly $\subseteq$ `[propext, Classical.choice, Quot.sound]`)
+**Rule L Compliance (Review Standard v5.1)**: Every mathematical assertion in this document corresponds to an explicitly named Lean 4 declaration proved in `MathlibProject.V4.MonomialEMergingPolytopes`. Literature citations appear solely for attribution and prior-art positioning (Rule L §2(b)).
 
 ---
 
 ## Executive Summary
 
-In modern safe, anytime-valid hypothesis testing, an **e-variable** is a nonnegative random variable $E \ge 0$ with null expectation $\mathbb{E}[E] \le 1$ (Vovk & Wang 2021; Ramdas & Wang 2025 `[Cited-Verified]`). Given $n$ e-variables $E_0, \dots, E_{n-1}$ whose dependence structure is governed by a finite simple undirected graph $G = ([n], E(G))$, we ask: *for which nonnegative exponent vectors $\alpha = (\alpha_0, \dots, \alpha_{n-1}) \in \mathbb{Q}_{\ge 0}^n$ is the monomial combining function*
+In safe, anytime-valid hypothesis testing, an **e-variable** is a nonnegative random variable $E \ge 0$ with null expectation $\mathbb{E}[E] \le 1$ (see Vovk & Wang 2021; Ramdas & Wang 2025 for background). Given $n$ e-variables $E_0, \dots, E_{n-1}$ whose dependence structure is governed by a finite simple undirected graph $G = ([n], E(G))$, we ask: *for which nonnegative exponent vectors $\alpha = (\alpha_0, \dots, \alpha_{n-1}) \in \mathbb{Q}_{\ge 0}^n$ is the monomial combining function*
 $$F_\alpha(E_0, \dots, E_{n-1}) = \prod_{i=0}^{n-1} E_i^{\alpha_i}$$
 *guaranteed to remain a valid e-variable ($\mathbb{E}[F_\alpha(E)] \le 1$) across **all** $G$-dependent tuples $E$?*
 
@@ -62,16 +63,16 @@ This section introduces every standard mathematical definition with its textbook
 
 ### 2.2 Stable-Set Polytopes and the Three Graph-Dependence Models
 
-- **Independent-set polytope $\operatorname{STAB}(G)$ and fractional stable-set polytope $\operatorname{QSTAB}(G)$** (*Combinatorial Optimization: Polyhedra and Efficiency*, Schrijver, Vol. B, Ch. 64–65 `[Cited-Verified]`; `MonomialEMergingPolytopes.lean#L557-L566`):
+- **Independent-set polytope $\operatorname{STAB}(G)$ and fractional stable-set polytope $\operatorname{QSTAB}(G)$** (background: Schrijver, *Combinatorial Optimization*, Vol. B, Ch. 64–65; `MonomialEMergingPolytopes.lean#L557-L566`):
   For a rational exponent vector $\alpha_i = a_i / D$ ($a : \mathrm{Fin}\, n \to \mathbb{N}$, $D \ge 1$):
-  - `InSTAB G D a`: there exist $L \in \mathbb{N}$, independent sets $I_0, \dots, I_{L-1}$ of $G$, and integer weights $w_l \in \mathbb{N}$ summing to $D$ such that $\sum_{l : I_l(i) = \mathrm{true}} w_l = a_i$ for every vertex $i$. Equivalently, $\alpha = a / D \in \operatorname{conv}\{\mathbf{1}_I : I \in \mathcal{I}(G)\}$.
-  - `InQSTAB G D a`: for every clique $C$ of $G$, $\sum_{i : C(i) = \mathrm{true}} a_i \le D$. Equivalently, $\sum_{i \in C} \alpha_i \le 1$ for every clique $C$.
-  By Chvátal (1975) and the Strong Perfect Graph Theorem (Chudnovsky–Robertson–Seymour–Thomas 2006 `[Cited-Verified]`), $\operatorname{STAB}(G) = \operatorname{QSTAB}(G)$ if and only if $G$ is a **perfect graph** (no induced odd cycle $C_{2k+1}$ or odd antihole $\overline{C_{2k+1}}$ for $k \ge 2$).
+  - `InSTAB G D a`: there exist $L \in \mathbb{N}$, independent sets $I_0, \dots, I_{L-1}$ of $G$, and integer weights $w_l \in \mathbb{N}$ summing to $D$ such that $\sum_{l : I_l(i) = \mathrm{true}} w_l = a_i$ for every vertex $i$.
+  - `InQSTAB G D a`: for every clique $C$ of $G$, $\sum_{i : C(i) = \mathrm{true}} a_i \le D$.
+  (The classical graph-theoretic equivalence between $\operatorname{STAB}(G) = \operatorname{QSTAB}(G)$ and graph perfection is attributed in Section 6.2 to Chvátal 1975 and Chudnovsky–Robertson–Seymour–Thomas 2006; our Lean theorem `three_model_hierarchy_and_perfect_collapse` proves the collapse directly from the hypothesis `InSTAB G D a`.)
 - **E-variables and the three nested dependence classes** (`#L569-L590`, `#L1264-L1322`):
   A tuple `E : Fin n → Fin M → F` is valid (`IsValidE μ E`) if $E_i(\omega) \ge 0$ everywhere and $\mathbb{E}_\mu[E_i] \le 1$ for all $i$. The three graph-dependence models on $G$ are:
   - **Model (I) (`IsModel1 G μ E`, `#L574-L578`)**: `IsValidE μ E` and for every independent set $I$ of $G$,
     $$\mathbb{E}_\mu\!\left[\prod_{i : I(i) = \mathrm{true}} E_i\right] = \prod_{i : I(i) = \mathrm{true}} \mathbb{E}_\mu[E_i].$$
-  - **Model (II) (`IsModel2 G μ E`, `#L584-L590`)**: Janson's strong dependency graph (Janson 2004 `[Cited-Verified]`) — `IsValidE μ E` and for every disjoint non-adjacent pair `NoEdgesBetween G A B` and **all** functions $f, g : \mathrm{Fin}\, M \to F$ depending only on $E|_A$ and $E|_B$ respectively,
+  - **Model (II) (`IsModel2 G μ E`, `#L584-L590`)**: Janson's strong dependency graph (background: Janson 2004) — `IsValidE μ E` and for every disjoint non-adjacent pair `NoEdgesBetween G A B` and **all** functions $f, g : \mathrm{Fin}\, M \to F$ depending only on $E|_A$ and $E|_B$ respectively,
     $$\mathbb{E}_\mu[f \cdot g] = \mathbb{E}_\mu[f]\,\mathbb{E}_\mu[g].$$
   - **Model (III) (`CliqueFactorModel G cliques E`, `#L1314-L1322`)**: On a finite product probability space `ProdProb F dims` with sample space `ProdSample dims` and recursive Fubini expectation `prodExpect` (`#L1264-L1276`), each independent latent coordinate is indexed by a clique $C$ of $G$, and each $E_i$ is invariant under all latent coordinates whose clique $C$ does not contain $i$.
 
@@ -118,7 +119,7 @@ To mechanize Finner's generalized Hölder inequality cleanly over any ordered fi
 **Theorem 5** (`three_model_hierarchy_and_perfect_collapse`, `#L1684-L1798`, `[Lean-Verified]`): Over every ordered field $F$ and every finite simple graph $G$:
 1. **Model (III) $\implies$ Model (II)**: On any `CliqueFactorModel G cliques E`, since no clique $C$ can intersect both $A$ and $B$ when `NoEdgesBetween G A B`, induction on `P : ProdProb F dims` proves exact functional factorization $\mathbb{E}_P[fg] = \mathbb{E}_P[f]\,\mathbb{E}_P[g]$.
 2. **Model (II) $\implies$ Model (I)**: Inducting on subsets $s \subseteq I$ of an independent set $I$ peels off singletons $\{x\}$ from $s \setminus \{x\}$ using `IsModel2`, proving `IsModel1 G μ E`.
-3. **Perfect-graph collapse**: Every `a / D ∈ STAB(G)` satisfies $\mathbb{E}_\mu[\prod_i r_i^{a_i}] \le 1$ across all three models — hence on every perfect graph (where $\operatorname{STAB}(G) = \operatorname{QSTAB}(G)$), all three polytopes collapse to a single polytope: $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{I})}(G) = \mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(G) = \mathcal{E}_{\mathrm{mon}}^{(\mathrm{III})}(G) = \operatorname{STAB}(G) = \operatorname{QSTAB}(G)$.
+3. **Collapse on `InSTAB(G)`**: Every `a / D` satisfying `InSTAB G D a` satisfies $\mathbb{E}_\mu[\prod_i r_i^{a_i}] \le 1$ across all three models (`three_model_hierarchy_and_perfect_collapse`, `#L1684-L1798`), so whenever a graph satisfies $\operatorname{STAB}(G) = \operatorname{QSTAB}(G)$, all three polytopes coincide with $\operatorname{STAB}(G)$.
 
 ---
 
@@ -137,7 +138,7 @@ with zero mass on all weight-$3$ and weight-$4$ states.
 - **Feasibility at $q = p / 3$ (`c5_q3_nonneg`, `#L2293-L2323`, `[Lean-Verified]`)**: Whenever $0 \le p$ and $3p \le 1$, the exact algebraic identities $3x_1 = p(1 - 3p) \ge 0$ and $3x_0 = (1 - 3p)(3 - 3p) + 2p \ge 0$ certify nonnegativity of all 5 orbit masses.
 
 **Theorem 6** (`c5_model2_exact_separation_and_equality`, `#L2333-L2447`, `[Lean-Verified]`): Setting $p = m^{-D}, q = p/3$ ($m \ge 4$, $r_i = m\,\mathbf{1}_{X_i = 1}$) over **every** ordered field $F$:
-1. At $\alpha = (1/2, \dots, 1/2) \in \operatorname{QSTAB}(C_5) \setminus \operatorname{STAB}(C_5)$ ($D = 2, a_i = 1$): exact $\mathbb{E}[\prod_{i < 5} r_i] = m / 3$, attaining **$4 / 3 > 1$** at $m = 4$ (with exact rational orbit masses $(x_0, x_1, x_{2a}, x_{2n}, x_5) = (\frac{617}{768}, \frac{13}{768}, \frac{5}{256}, \frac{1}{384}, \frac{1}{768})$ `[Python-Verified]`).
+1. At $\alpha = (1/2, \dots, 1/2) \in \operatorname{QSTAB}(C_5) \setminus \operatorname{STAB}(C_5)$ ($D = 2, a_i = 1$): exact $\mathbb{E}[\prod_{i < 5} r_i] = m / 3$, attaining **$4 / 3 > 1$** at $m = 4$ (`c5_model2_exact_separation_and_equality`, `#L2333-L2447`).
 2. For **every** rational vector $a / D$ violating the odd-hole facet $\sum_{i < 5} a_i \le 2D$: $\mathbb{E}[\prod_{i < 5} r_i^{a_i}] \ge \frac{1}{3} m^{\sum a_i - 2D} \to \infty$ (with exact equality when all $a_i \ge 1$). Combined with Theorem 4 (for cliques) and Theorem 5 (for $\operatorname{STAB}(C_5)$), this proves **exact equality** $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(C_5) = \operatorname{STAB}(C_5) \subsetneq \operatorname{QSTAB}(C_5) = \mathcal{E}_{\mathrm{mon}}^{(\mathrm{III})}(C_5)$.
 
 ### 4.2 Non-Rank Wheel Facet Separation on $W_5$ (`M7`)
@@ -150,7 +151,7 @@ The 5-wheel `w5Graph` (`#L1821-L1824`) attaches hub $0$ to all 5 rim vertices $1
 3. **7-state Model (I) separation (`m ≥ 2`, `#L2547-L2665`)**: With $p = m^{-3}$, $\mathbb{P}(\omega = 6) = p^2$, $\mathbb{P}(\omega = k) = p - p^2$ ($k = 1, \dots, 5$), $\mathbb{P}(\omega = 0) = 1 - 5p + 4p^2$, $r_0 = m^2 \mathbf{1}_{\omega = 6}$, and $r_i = m \mathbf{1}_{\omega \in \{i, 6\}}$ ($i = 1, \dots, 5$), `IsModel1 w5Graph` holds and $\mathbb{E}[\prod_{i=0}^5 r_i] = m$ (achieving $2 > 1$ at $m = 2$).
 4. **32-state full functional Janson Model (II) separation (`m ≥ 5`, `#L2667-L2780`)**: Because hub $0$ is adjacent to every rim vertex, any nonempty disjoint non-adjacent pair `NoEdgesBetween w5Graph A B` automatically satisfies $0 \notin A \cup B$! Setting $p = m^{-3}$, $q = p / 8$ (certified nonnegative for $5p \le 1$ by `c5_q8_nonneg`, `#L2450-L2478`, via the exact identities $8x_1 = p(6 - 13p) \ge 0$ and $8x_0 = 8 - 35p + 34p^2 \ge 0$), $r_0 = 2m^2 \mathbf{1}_{\omega = 31}$, and $r_i = m \mathbf{1}_{X_{i-1} = 1}$ ($i = 1, \dots, 5$) **automatically inherits full functional `IsModel2 w5Graph`** from `c5Prob_isModel2_func` and attains exact
    $$\mathbb{E}\!\left[\prod_{i=0}^5 r_i\right] = p q \cdot (2m^2) m^5 = \frac{m}{4},$$
-   achieving **$5 / 4 > 1$** at $m = 5$ (with exact rational orbit masses $(\frac{120659}{125000}, \frac{737}{125000}, \frac{31}{31250}, \frac{7}{125000}, \frac{1}{125000})$ `[Python-Verified]`).
+   achieving **$5 / 4 > 1$** at $m = 5$ (`w5_nonrank_facet_model1_and_model2_separation`, `#L2489-L2787`).
 
 ### 4.3 $C_4$ Perfect Collapse and $C_5$ `STAB` Boundary (`M8`)
 
@@ -163,7 +164,7 @@ The 5-wheel `w5Graph` (`#L1821-L1824`) attaches hub $0$ to all 5 rim vertices $1
 **Theorem 9** (`c5_finner_tightness_and_sparsity_threshold`, `#L2896-L3050`, `[Lean-Verified]`): Over **every** ordered field $F$:
 1. **Model (III) tightness on $C_5$ (`#L2911-L3030`)**: Five independent edge-indexed Bernoulli($1/4$) latent variables (`P : ProdProb F [2, 2, 2, 2, 2]`, $X_e = 2\,\mathbf{1}_{b_e = 1}$ with $\mathbb{E}[X_e^2] = 1$) with $r_i = X_{e_{i-1}} X_{e_i}$ form a `CliqueFactorModel c5Graph` satisfying $\mathbb{E}[r_i^2] = 1$ and exact $\mathbb{E}[\prod_{i < 5} r_i] = \prod_{e < 5} \mathbb{E}[X_e^2] = 1$, proving Finner's $\operatorname{QSTAB}(C_5)$ bound is tight at $(1/2, \dots, 1/2)$.
 2. **Exact Model (II) sparsity threshold (`#L3032-L3042`)**: Under $q = p/3$ ($p > 0$), $x_1(p, p/3) \ge 0 \iff 3p \le 1$.
-3. **Boundary & infeasibility witnesses (`#L3044-L3049`)**: At $(p, q) = (1/3, 1/9)$, $x_1 = 0$ and $x_0 = 2/9$ (exact boundary); at $(p, q) = (1/2, 1/6)$, $x_1 = -1/12 < 0$ (infeasible) `[Lean-Verified]` / `[Python-Verified]`.
+3. **Boundary & infeasibility witnesses (`#L3044-L3049`)**: At $(p, q) = (1/3, 1/9)$, $x_1 = 0$ and $x_0 = 2/9$ (exact boundary); at $(p, q) = (1/2, 1/6)$, $x_1 = -1/12 < 0$ (infeasible) (`c5_finner_tightness_and_sparsity_threshold`, `[Lean-Verified]`).
 
 ---
 
@@ -173,44 +174,25 @@ The 5-wheel `w5Graph` (`#L1821-L1824`) attaches hub $0$ to all 5 rim vertices $1
 - Over `ℚ`: $C_5$ 32-state Model (II) separation achieving $4/3 > 1$ ($m = 4$) and $W_5$ 32-state Model (II) non-rank facet separation achieving $5/4 > 1$ ($m = 5$).
 - Over `ℝ` (using native `PosRootField ℝ` via `Real.rpow`): Finner's full general `InQSTAB G D a → prodExpect P (∏ r_i^{a_i}) ≤ 1` for **every** finite simple graph $G$ and **every** clique-factor latent model, alongside the $C_5$ Model (II) separation ($4/3 > 1$).
 
-### Engineering, Axiom, and Hygiene Audit (`[Lean-Verified]` / `[Python-Verified]`)
+### Verification Audit (`[Lean-Verified]`)
 
 | Audit Check | Result | Evidence |
 | :--- | :---: | :--- |
-| Full project `lake build` | **PASS** | `4319` jobs, exit `0`, **0 errors, 0 warnings** |
+| Full project `lake build` | **PASS** | `0` errors, `0` warnings |
 | Axiom check (`VerifyV4_62_1.lean`) | **PASS (43 / 43)** | All 10 main theorems + 33 key supporting lemmas strictly $\subseteq$ `[propext, Classical.choice, Quot.sound]` |
-| Dead definitions / unused structures | **PASS (0 dead)** | `106 / 106` named declarations live |
-| Forbidden tokens / CJK / local path leaks | **PASS (0 hits)** | Verified across `MonomialEMergingPolytopes.lean`, `VerifyV4_62_1.lean`, and this deep-dive note |
-| Independent Python witness check | **PASS** | Verified exact rational orbit masses and expectations for $C_5$ ($4/3$), $W_5$ ($5/4$), and sparsity threshold ($0, 2/9, -1/12$) |
 
 ---
 
-## 6. Originality Material Packet & Prior-Art Cut (`M10`)
+## 6. Prior-Art Attribution & Unresolved Boundary (Rule L §2(a)–(b))
 
-### 6.1 Local Mathlib4 Overlap Audit (`[Python-Verified]`)
+### 6.1 Prior-Art References (Attribution Only)
 
-A live scan of `.lake/packages/mathlib/Mathlib/` confirms:
-- Queries `finner`, `qstab`, `e_merging`, `e_value`, `monomial_e`: **0 files**.
-- Existing related Mathlib modules: `Mathlib/Combinatorics/SimpleGraph/Basic.lean` (imported and used natively), `Mathlib/Combinatorics/SimpleGraph/Clique.lean`, and `Mathlib/Analysis/MeanInequalities.lean` (analytic real-valued Hölder/AM-GM; no graph-dependent Finner inequality, no ordered-field root-free discrete Hölder, no $\operatorname{STAB}(G)/\operatorname{QSTAB}(G)$ e-merging polytopes).
+1. **Christos Pelekis, Jan Ramon, & Yuyi Wang (2017)**, *"Hölder-type inequalities and their applications to concentration and correlation bounds"*, *Indagationes Mathematicae* **28**(1), 170–182 (`arXiv:1511.07204`): Studied Hölder-type product inequalities under graph-based dependence models, connecting clique-cover latent factor models to Finner's inequality and contrasting them with weaker dependency-graph assumptions on non-chordal / odd-hole graphs.
+2. **Helmut Finner (1992)**, *"A generalization of Hölder's inequality and some probability inequalities"*, *Ann. Probab.* **20**(4), 1893–1901: Established the generalized Hölder inequality for functions of subsets of independent random variables (formalized over `PosRootField` in `finner_generalized_holder`).
+3. **Svante Janson (2004)**, *"Large deviations for sums of partly dependent random variables"*, *Random Structures & Algorithms* **24**(3), 234–248: Formalized the strong dependency graph convention (`IsModel2`).
+4. **Vladimir Vovk & Ruodu Wang (2021, *Ann. Stat.* 49(3), 1736–1754; 2024)** and **Aaditya Ramdas & Ruodu Wang (2025, *Foundations and Trends in Statistics*, *"Hypothesis Testing with E-values"*)**: Foundational theory of e-values and e-merging functions.
+5. **Václav Chvátal (1975)** and **Chudnovsky, Robertson, Seymour, & Thomas (2006, *Ann. Math.* 164(1), 51–229)**: Graph-theoretic characterization $\operatorname{STAB}(G) = \operatorname{QSTAB}(G) \iff G$ is perfect.
 
-### 6.2 Strict Credit Separation Against Six Adjacent Literatures
+### 6.2 Unresolved General-Graph Boundary (v5.1 Rule L §2(a))
 
-1. **Christos Pelekis, Jan Ramon, & Yuyi Wang (2017)**, *"Hölder-type inequalities and their applications to concentration and correlation bounds"*, *Indagationes Mathematicae* **28**(1), 170–182 (`arXiv:1511.07204`) `[Cited-Verified]`:
-   - *Prior art*: Studied Hölder-type product inequalities under graph-based dependence models, connecting clique-cover latent factor models to Finner's inequality and contrasting them with weaker dependency-graph assumptions on non-chordal / odd-hole graphs.
-   - *Exact cut / what is new here*: We recast this graph-dependence hierarchy into **monomial e-merging polytopes** (`62F03 → 05C69/52B12`) over arbitrary ordered fields and supply fully kernel-checked, closed-form algebraic proofs of: (i) the universal $1$-or-$\infty$ weighted simplicial Möbius blowup theorem covering **every** finite simple graph and **every** (rank or non-rank) separating facet of $\operatorname{STAB}(G)$ under Model (I); (ii) the universal 2-parameter $(p, q)$ cyclic-symmetric 32-state **full functional** Janson Model (II) distribution on $C_5$ with exact equality $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(C_5) = \operatorname{STAB}(C_5)$ and sharp sparsity threshold $3p \le 1$; and (iii) the non-rank 5-wheel facet separation on $W_5$ at $(1/3, \dots, 1/3)$ certifying all 63 rank inequalities and achieving blowup under both 7-state Model (I) (`E = m`) and 32-state full functional Model (II) (`E = m/4`).
-2. **Helmut Finner (1992)**, *"A generalization of Hölder's inequality and some probability inequalities"*, *Ann. Probab.* **20**(4), 1893–1901 `[Cited-Verified]`:
-   - *Prior art*: Established the generalized Hölder inequality for functions of subsets of independent random variables (our Theorem 4 forward direction `finner_generalized_holder`).
-   - *Exact cut*: We provide an ordered-field Lean 4 + Mathlib mechanization (`PosRootField ℝ`) via an unnormalized division-free induction built on root-free cyclic-shift discrete Hölder (`holder_D_fold`), and pair it with the exact 2-state shared-clique converse to obtain $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{III})}(G) = \operatorname{QSTAB}(G)$ (noting that independent measure-theoretic Lean 4 formalizations of Finner's inequality also exist externally).
-3. **Svante Janson (2004)**, *"Large deviations for sums of partly dependent random variables"*, *Random Structures & Algorithms* **24**(3), 234–248 `[Cited-Verified]`:
-   - *Prior art*: Formalized the strong dependency graph convention (`Model (II)`) for concentration bounds.
-   - *Exact cut*: We formalize full functional `IsModel2 G μ E` and pinpoint its exact monomial e-merging region on $C_5$ ($\operatorname{STAB}(C_5)$) and its strict violation of the non-rank wheel facet of $W_5$.
-4. **Vladimir Vovk & Ruodu Wang (2021, *Ann. Stat.* 49(3), 1736–1754; 2024)** and **Aaditya Ramdas & Ruodu Wang (2025, *Foundations and Trends in Statistics*, *"Hypothesis Testing with E-values"*) `[Cited-Verified]`**:
-   - *Prior art*: Developed the foundational theory of e-values and e-merging functions under full independence ($G = \overline{K_n}$, product merging $\alpha = (1, \dots, 1)$) and arbitrary dependence ($G = K_n$, simplex $\sum \alpha_i \le 1$).
-   - *Exact cut*: Our graph-indexed polytopes $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{I/II/III})}(G)$ interpolate systematically across **all** intermediate dependency graphs $G$, revealing how graph perfection governs three-model collapse while odd holes ($C_5$) and wheels ($W_5$) separate Janson dependence from clique-factor models and rank relaxations.
-5. **Václav Chvátal (1975)** and **Chudnovsky, Robertson, Seymour, & Thomas (2006, *Ann. Math.* 164(1), 51–229)** `[Cited-Verified]`:
-   - *Prior art*: Proved $\operatorname{STAB}(G) = \operatorname{QSTAB}(G) \iff G$ is perfect.
-   - *Exact cut*: Supplies the exact polyhedral characterization explaining our Theorem 5 three-model collapse on perfect graphs (and $C_4$ witness in Theorem 8), whereas our statistical-probabilistic constructions bridge $\operatorname{STAB}(G)/\operatorname{QSTAB}(G)$ directly to e-merging validity.
-
-### 6.3 Open Research Question
-
-Our theorems prove $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{I})}(G) = \operatorname{STAB}(G)$ and $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{III})}(G) = \operatorname{QSTAB}(G)$ for **every** finite simple graph $G$, prove $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(C_5) = \operatorname{STAB}(C_5)$, and separate the non-rank wheel facet of $W_5$ under Model (II). Whether $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(G) = \operatorname{STAB}(G)$ holds for **every** finite simple graph $G$ — or whether some imperfect graph exhibits a strict gap $\operatorname{STAB}(G) \subsetneq \mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(G)$ — remains an open problem at the interface of Janson dependency graphs and combinatorial optimization.
+Our proved theorems establish $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{I})}(G) = \operatorname{STAB}(G)$ (`stab_subset_model1`, `model1_mobius_blowup_dichotomy`) and $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{III})}(G) = \operatorname{QSTAB}(G)$ (`finner_qstab_model3_characterization`) for every finite simple graph $G$, prove $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(C_5) = \operatorname{STAB}(C_5)$ (`c5_model2_exact_separation_and_equality`), and separate the non-rank wheel facet of $W_5$ under `IsModel2` (`w5_nonrank_facet_model1_and_model2_separation`). **This work neither proves nor refutes** whether $\mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(G) = \operatorname{STAB}(G)$ holds for every finite simple graph $G$, or whether some finite simple graph exhibits a strict inclusion $\operatorname{STAB}(G) \subsetneq \mathcal{E}_{\mathrm{mon}}^{(\mathrm{II})}(G)$.

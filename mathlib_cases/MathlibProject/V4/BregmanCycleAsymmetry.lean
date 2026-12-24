@@ -25,12 +25,12 @@ MSC2020 Cross-Domain Route:
    `M`-smoothness with derivative slope pinching `m ≤ (G'(v) - G'(u))/(v - u) ≤ M`, and exact
    two-sided quadratic bounds `(m/2)(x - y)² ≤ D_G(x ‖ y) ≤ (M/2)(x - y)²`.
 2. **`bregman_single_edge_sqrt_kappa_bound` & `bregman_innerProduct_sqrt_kappa_bound`** (`M2`):
-   Sharp universal single-edge asymmetry law `1/√κ ≤ D_G(x ‖ y)/D_G(y ‖ x) ≤ √κ` (`κ = M/m`) on `ℝ`
-   via the 6-line FTC linear-envelope square, and unconditional lift to every `InnerProductSpace ℝ E`
-   via 1D line slices.
+   Single-edge asymmetry law `1/√κ ≤ D_G(x ‖ y)/D_G(y ‖ x) ≤ √κ` (`κ = M/m`) on `ℝ` and
+   `InnerProductSpace ℝ E` (3-line algebraic corollary of Taylor–Hendrickx–Glineur 2017, Thm 4).
+   Direct Lean proof via FTC linear-envelope square and 1D line slices.
 3. **`piecewiseQuadKernel_sharpness`** (`M3`):
-   Explicit `C¹` piecewise-quadratic kernel `G_κ` satisfying `CurvaturePinched (G_κ κ) 1 κ` and
-   attaining exact equality `D_{G_κ}(-√κ ‖ 1) / D_{G_κ}(1 ‖ -√κ) = √κ`.
+   Explicit `C¹` piecewise-quadratic sharpness witness `G_κ` for the Taylor–Hendrickx–Glineur
+   (2017, Thm 4) single-edge `√κ` corollary (`D_{G_κ}(-√κ ‖ 1) / D_{G_κ}(1 ‖ -√κ) = √κ`).
 4. **`bregman_cycle_shoelace_identity`** (`M4`):
    Exact telescoping Bregman–Shoelace signed-area identity
    `C⁻_G(x) - C⁺_G(x) = ∑ i, (x_i G'(x_{i+1}) - x_{i+1} G'(x_i))` for arbitrary `n`-cycles.
@@ -41,16 +41,19 @@ MSC2020 Cross-Domain Route:
    Exact orientation-reversing Legendre duality `C⁺_{G*}(G'(x)) = C⁻_G(x)` and
    `C⁻_{G*}(G'(x)) = C⁺_G(x)`, instantiated explicitly on `(exp, KL)` and `(x³, y^{3/2})`.
 7. **`bregman_three_cycle_sharp_bound`** (`M7`):
-   Sharp 3-cycle bound `max(C⁻/C⁺, C⁺/C⁻) ≤ (κ + 2√κ)/(2√κ + 1) < √κ` for ALL curvature-pinched
-   kernels and ALL non-constant 3-cycles, with exact attainment by `G_κ` on `(-√κ, 0, 1)`.
+   3-cycle bound `max(C⁻/C⁺, C⁺/C⁻) ≤ (κ + 2√κ)/(2√κ + 1)` (strictly `< √κ` when `κ > 1`) for ALL
+   curvature-pinched kernels and ALL non-constant 3-cycles, with exact attainment by `G_κ` on `(-√κ, 0, 1)`
+   (reclassified as a 3-line Hilbert-space norm-SOS corollary of Taylor–Hendrickx–Glineur 2017, Thm 4).
 8. **`bregman_odd_cycle_hierarchy_and_limit`** (`M8`):
-   Cauchy–Schwarz equal-step odd-cycle hierarchy
-   `ρ_{2m+1}(κ) = √κ (m √κ + m + 1) / ((m + 1) √κ + m)` for all `m ≥ 1`, exact attainment by `G_κ`,
-   strict monotonicity in `m`, and `Tendsto (fun m => ρ_{2(m+1)+1}(κ)) atTop (𝓝 (√κ))`.
-9. **`bregman_cubic_palindromic_quartic_law` & `bregman_exp_and_kl_unbounded`** (`M9`):
+   Cauchy–Schwarz monotone odd-cycle hierarchy
+   `ρ_{2m+1}(κ) = √κ (m √κ + m + 1) / ((m + 1) √κ + m)` for all `m ≥ 1` and all non-constant monotone
+   (`Monotone x`) `(2m + 1)`-cycles, exact attainment by `G_κ`, strict monotonicity in `m` (`κ > 1`),
+   and `Tendsto (fun m => ρ_{2(m+1)+1}(κ)) atTop (𝓝 (√κ))`.
+9. **`bregman_cubic_palindromic_quartic_law`, `cubicOptT_unique_root_Ioo`, `bregman_exp_and_kl_lower_bound_rate`, & `bregman_exp_and_kl_unbounded`** (`M9`):
    Exact cubic `G₃(x) = x³` 3-cycle law governed by the palindromic quartic
-   `t⁴ - 2t³ + t² - 2t + 1 = 0` (exact rational witness `7/5` at `(0, 1/2, 1)` and strict bound `< 2`),
-   and unboundedness `Tendsto ... atTop atTop` for both `eˣ` and its Legendre dual `x ln x - x`.
+   `t⁴ - 2t³ + t² - 2t + 1 = 0` (unique root `cubicOptT ∈ (0, 1)`, exact rational witness `7/5` at `(0, 1/2, 1)`,
+   and strict bound `< 3/2 < 2`), explicit lower bound `(R - 2)/(2√R)` for `R ≥ 4`, and unboundedness
+   `Tendsto ... atTop atTop` for both `eˣ` and its Legendre dual `x ln x - x`.
 -/
 
 @[expose] public section
@@ -391,8 +394,8 @@ theorem bregman_normalized_sqrt_kappa {H : ℝ → ℝ} {κ : ℝ}
     linarith
 
 /-- **THEOREM 2a (`bregman_single_edge_sqrt_kappa_bound`)** (`M2`):
-    Universal sharp square-root condition-number law on `ℝ`: for every `CurvaturePinched G m M`
-    with `κ = M / m` and all `x ≠ y`,
+    Universal square-root condition-number law on `ℝ` (sharp via `piecewiseQuadKernel_sharpness`):
+    for every `CurvaturePinched G m M` with `κ = M / m` and all `x ≠ y`,
     `1 / √κ ≤ bregmanDiv G x y / bregmanDiv G y x ≤ √κ`. -/
 theorem bregman_single_edge_sqrt_kappa_bound {G : ℝ → ℝ} {m M : ℝ}
     (hP : CurvaturePinched G m M) {x y : ℝ} (hxy : x ≠ y) :
@@ -498,8 +501,9 @@ def bregmanDivSpace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   G x - G y - ⟪gradG y, x - y⟫
 
 /-- **THEOREM 2b (`bregman_innerProduct_sqrt_kappa_bound`)** (`M2`):
-    Unconditional dimension-free lift of the sharp `1/√κ` single-edge asymmetry law to EVERY
-    real inner product space `E` via 1D line slices `φ(t) = G(y + t • (x - y))`. -/
+    Unconditional dimension-free lift of the `1/√κ` single-edge asymmetry law (sharp on `ℝ` via
+    `piecewiseQuadKernel_sharpness`) to EVERY real inner product space `E` via 1D line slices
+    `φ(t) = G(y + t • (x - y))`. -/
 theorem bregman_innerProduct_sqrt_kappa_bound {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {G : E → ℝ} {gradG : E → E} {m M : ℝ}
     (hm : 0 < m) (hmM : m ≤ M)
@@ -946,8 +950,10 @@ theorem legendrePair_cubic_threeHalves :
     SECTION 7 & 8: EXACT ODD-CYCLE HIERARCHY (`M8`) & SHARP 3-CYCLE BOUND (`M7`)
     ============================================================================ -/
 
-/-- Exact sharp odd-cycle asymmetry ceiling for `(2m + 1)`-cycles under condition number `κ`:
-    `ρ_{2m+1}(κ) = √κ (m √κ + m + 1) / ((m + 1) √κ + m)`. -/
+/-- Exact sharp asymmetry ceiling for **monotone** (`Monotone x`) `(2m + 1)`-cycles under
+    condition number `κ`: `ρ_{2m+1}(κ) = √κ (m √κ + m + 1) / ((m + 1) √κ + m)`.
+    (Note: for `m ≥ 2`, monotonicity is essential; non-monotone `(2m + 1)`-cycles can strictly
+    exceed `oddCycleBound m κ`.) -/
 def oddCycleBound (m : ℕ) (κ : ℝ) : ℝ :=
   Real.sqrt κ * ((m : ℝ) * Real.sqrt κ + (m : ℝ) + 1) /
     (((m : ℝ) + 1) * Real.sqrt κ + (m : ℝ))
@@ -960,7 +966,7 @@ def oddCycleWitness (m : ℕ) (κ : ℝ) (i : Fin (2 * m + 1)) : ℝ :=
   else
     ((i.1 - m : ℕ) : ℝ) / (m : ℝ)
 
-/-- Finite-sum Cauchy–Schwarz for nonnegative reals over a `Finset`:
+/-- Finite-sum Cauchy–Schwarz for reals over a `Finset`:
     `(∑ i ∈ s, a i) ^ 2 ≤ s.card * ∑ i ∈ s, (a i) ^ 2`. -/
 theorem sq_sum_le_card_mul_sum_sq {ι : Type*} (s : Finset ι) (a : ι → ℝ) :
     (∑ i ∈ s, a i) ^ 2 ≤ (s.card : ℝ) * ∑ i ∈ s, (a i) ^ 2 := by
@@ -2221,8 +2227,8 @@ theorem bregman_odd_cycle_attainment {m : ℕ} (hm_pos : 1 ≤ m) {κ : ℝ} (h�
   field_simp [hmR.ne', hrpos.ne', hden2]
 
 /-- **THEOREM 8 (`bregman_odd_cycle_hierarchy_and_limit`)** (`M8`):
-    Complete Cauchy–Schwarz odd-cycle hierarchy under curvature pinching `CurvaturePinched G m_lo M_hi`:
-    1. For EVERY `m ≥ 1` and EVERY non-constant monotone `(2m + 1)`-cycle `x`, both ratios
+    Cauchy–Schwarz monotone odd-cycle hierarchy under curvature pinching `CurvaturePinched G m_lo M_hi`:
+    1. For EVERY `m ≥ 1` and EVERY non-constant monotone (`Monotone x`) `(2m + 1)`-cycle `x`, both ratios
        `C⁻_G(x)/C⁺_G(x)` and `C⁺_G(x)/C⁻_G(x)` are bounded by `oddCycleBound m κ`.
     2. For EVERY `m ≥ 1` and `κ ≥ 1`, `piecewiseQuadKernel κ` attains `oddCycleBound m κ` sharply
        on `oddCycleWitness m κ`.
@@ -2296,7 +2302,7 @@ theorem bregman_odd_cycle_hierarchy_and_limit :
       have hfin := tendsto_const_nhds (x := r).sub hdiff_lim
       simpa using hfin
 
-/-- Cyclic shift by `1` on a 3-cycle preserves `cyclePlus` and `cycleMinus`. -/
+/-- Cyclic shift by `1` on any `n`-cycle preserves `cyclePlus` and `cycleMinus`. -/
 theorem cycle_shift_invariant {n : ℕ} [NeZero n] (G : ℝ → ℝ) (x : Fin n → ℝ) :
     cyclePlus G (fun i => x (i + 1)) = cyclePlus G x ∧
     cycleMinus G (fun i => x (i + 1)) = cycleMinus G x := by
@@ -2321,10 +2327,12 @@ theorem three_cycle_reverse_swap (G : ℝ → ℝ) (a b c : ℝ) :
 
 /-- **THEOREM 7 (`bregman_three_cycle_sharp_bound`)** (`M7`):
     For EVERY `CurvaturePinched G m M` (`κ = M / m`) and EVERY non-constant 3-cycle `x : Fin 3 → ℝ`
-    (in arbitrary order!),
+    (in arbitrary order),
     `cycleMinus G x / cyclePlus G x ≤ (κ + 2√κ) / (2√κ + 1)` and
     `cyclePlus G x / cycleMinus G x ≤ (κ + 2√κ) / (2√κ + 1)`,
-    strictly `< √κ` whenever `κ > 1`, with exact attainment by `piecewiseQuadKernel κ` on `![-√κ, 0, 1]`. -/
+    strictly `< √κ` whenever `κ > 1`, with exact attainment by `piecewiseQuadKernel κ` on `![-√κ, 0, 1]`.
+    (Mathematically, this `n = 3` bound is a 3-line Hilbert-space norm-SOS corollary of
+    Taylor–Hendrickx–Glineur 2017, Thm 4; here it is deduced as the `m = 1` specialization of `M8`.) -/
 theorem bregman_three_cycle_sharp_bound {G : ℝ → ℝ} {m M : ℝ}
     (hP : CurvaturePinched G m M) {x : Fin 3 → ℝ} (hnc : ∃ i j : Fin 3, x i ≠ x j) :
     let κ := M / m
@@ -2661,6 +2669,125 @@ theorem bregman_cubic_palindromic_quartic_law :
     linarith
   exact ⟨h0t1, hw75, ⟨ht_pos, ht_lt1, hpal_zero, hrecip⟩, hall, hlt32, by linarith⟩
 
+/-- Uniqueness of `cubicOptT` as the sole root of `palindromicQuartic` in `(0, 1)`. -/
+theorem cubicOptT_unique_root_Ioo :
+    ∀ t ∈ Ioo (0 : ℝ) 1, palindromicQuartic t = 0 → t = cubicOptT := by
+  intro t ht hroot
+  set s2 := Real.sqrt 2
+  have hs2_sq : s2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs2_lo : (14 : ℝ) / 10 < s2 := by
+    have h1 : ((14 : ℝ) / 10) ^ 2 < 2 := by norm_num
+    rw [← hs2_sq] at h1; nlinarith [Real.sqrt_nonneg 2]
+  have ht_pos : 0 < cubicOptT := bregman_cubic_palindromic_quartic_law.2.2.1.1
+  have ht_lt1 : cubicOptT < 1 := bregman_cubic_palindromic_quartic_law.2.2.1.2.1
+  have hrecip : cubicOptT + cubicOptT⁻¹ = 1 + s2 := bregman_cubic_palindromic_quartic_law.2.2.1.2.2.2
+  have hinv_gt1 : 1 < cubicOptT⁻¹ := one_lt_inv₀ ht_pos |>.mpr ht_lt1
+  have hpal_fact : palindromicQuartic t =
+      ((t - cubicOptT) * (t - cubicOptT⁻¹)) * (t ^ 2 - (1 - s2) * t + 1) := by
+    unfold palindromicQuartic
+    have hprod : cubicOptT * cubicOptT⁻¹ = 1 := mul_inv_cancel₀ ht_pos.ne'
+    have h1 : (t - cubicOptT) * (t - cubicOptT⁻¹) = t ^ 2 - (1 + s2) * t + 1 := by
+      calc (t - cubicOptT) * (t - cubicOptT⁻¹)
+          = t ^ 2 - (cubicOptT + cubicOptT⁻¹) * t + cubicOptT * cubicOptT⁻¹ := by ring
+        _ = t ^ 2 - (1 + s2) * t + 1 := by rw [hrecip, hprod]
+    rw [h1]
+    have h2 : (t ^ 2 - (1 + s2) * t + 1) * (t ^ 2 - (1 - s2) * t + 1) =
+        t ^ 4 - 2 * t ^ 3 + (3 - s2 ^ 2) * t ^ 2 - 2 * t + 1 := by ring
+    rw [h2, hs2_sq]; ring
+  rw [hpal_fact] at hroot
+  have hfac2_pos : 0 < t ^ 2 - (1 - s2) * t + 1 := by nlinarith [ht.1, hs2_lo]
+  have hfac1_zero : (t - cubicOptT) * (t - cubicOptT⁻¹) = 0 :=
+    (mul_eq_zero.mp hroot).resolve_right hfac2_pos.ne'
+  have hsub_ne : t - cubicOptT⁻¹ ≠ 0 := by linarith [ht.2, hinv_gt1]
+  have hzero : t - cubicOptT = 0 := (mul_eq_zero.mp hfac1_zero).resolve_right hsub_ne
+  linarith
+
+/-- Explicit quantitative lower bound `(R - 2) / (2 √R)` for all `R ≥ 4` on `eˣ` along
+    `(0, R - ln R, R)`, together with exact equality with the Legendre-dual KL ratio on
+    `(1, e^R / R, e^R)`. -/
+theorem bregman_exp_and_kl_lower_bound_rate :
+    ∀ R : ℝ, 4 ≤ R →
+      (R - 2) / (2 * Real.sqrt R) ≤
+        cycleMinus Real.exp ![0, R - Real.log R, R] /
+        cyclePlus Real.exp ![0, R - Real.log R, R] ∧
+      cyclePlus klKernel ![1, Real.exp R / R, Real.exp R] /
+        cycleMinus klKernel ![1, Real.exp R / R, Real.exp R] =
+      cycleMinus Real.exp ![0, R - Real.log R, R] /
+        cyclePlus Real.exp ![0, R - Real.log R, R] := by
+  intro R hR
+  have hRpos : 0 < R := by linarith
+  have hlog_pos : 0 < Real.log R := Real.log_pos (by linarith)
+  have hlog_le_sqrt : 1 + Real.log R ≤ 2 * Real.sqrt R := by
+    have hspos : 0 < Real.sqrt R := Real.sqrt_pos.mpr hRpos
+    have h1 : Real.log (Real.sqrt R) ≤ Real.sqrt R - 1 := Real.log_le_sub_one_of_pos hspos
+    rw [Real.log_sqrt hRpos.le] at h1
+    linarith
+  have hlog_lt_R : Real.log R < R := by linarith [Real.log_le_sub_one_of_pos hRpos]
+  have hR_lt_exp : R < Real.exp R := by
+    have h := Real.add_one_le_exp R
+    linarith
+  have hexp_sub : Real.exp (R - Real.log R) = Real.exp R / R := by
+    rw [Real.exp_sub, Real.exp_log hRpos]
+  have hderiv_exp : ∀ t : ℝ, deriv Real.exp t = Real.exp t := fun t => (Real.hasDerivAt_exp t).deriv
+  have hCp : cyclePlus Real.exp ![0, R - Real.log R, R] =
+      Real.exp R * (1 + Real.log R - Real.log R / R) - R := by
+    rw [cyclePlus_eq_sum_deriv]
+    simp only [Fin.sum_univ_three]
+    have h01 : (0 : Fin 3) + 1 = 1 := rfl
+    have h11 : (1 : Fin 3) + 1 = 2 := rfl
+    have h21 : (2 : Fin 3) + 1 = 0 := rfl
+    rw [h01, h11, h21]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
+      Matrix.head_cons, hderiv_exp, Real.exp_zero, hexp_sub]
+    field_simp [hRpos.ne']; ring
+  have hCm : cycleMinus Real.exp ![0, R - Real.log R, R] =
+      Real.exp R * (R - Real.log R / R) - (R - Real.log R) := by
+    rw [cycleMinus_eq_sum_deriv]
+    simp only [Fin.sum_univ_three]
+    have h01 : (0 : Fin 3) + 1 = 1 := rfl
+    have h11 : (1 : Fin 3) + 1 = 2 := rfl
+    have h21 : (2 : Fin 3) + 1 = 0 := rfl
+    rw [h01, h11, h21]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
+      Matrix.head_cons, hderiv_exp, Real.exp_zero, hexp_sub]
+    field_simp [hRpos.ne']; ring
+  have hCp_pos : 0 < cyclePlus Real.exp ![0, R - Real.log R, R] := by
+    rw [hCp]
+    have h1 : 1 ≤ 1 + Real.log R - Real.log R / R := by
+      have : Real.log R / R ≤ Real.log R := div_le_self hlog_pos.le (by linarith)
+      linarith
+    have h2 : Real.exp R ≤ Real.exp R * (1 + Real.log R - Real.log R / R) := by
+      nlinarith [Real.exp_pos R]
+    linarith
+  have hCp_ub : cyclePlus Real.exp ![0, R - Real.log R, R] ≤ Real.exp R * (2 * Real.sqrt R) := by
+    rw [hCp]
+    have h1 : 1 + Real.log R - Real.log R / R ≤ 2 * Real.sqrt R := by
+      have : 0 ≤ Real.log R / R := div_nonneg hlog_pos.le hRpos.le
+      linarith
+    nlinarith [Real.exp_pos R]
+  have hCm_lb : Real.exp R * (R - 2) ≤ cycleMinus Real.exp ![0, R - Real.log R, R] := by
+    rw [hCm]
+    have h1 : Real.log R / R ≤ 1 := (div_le_one hRpos).mpr hlog_lt_R.le
+    nlinarith [Real.exp_pos R]
+  have hlb : (R - 2) / (2 * Real.sqrt R) ≤
+      cycleMinus Real.exp ![0, R - Real.log R, R] /
+      cyclePlus Real.exp ![0, R - Real.log R, R] := by
+    have hdiv_step : (R - 2) / (2 * Real.sqrt R) =
+        (Real.exp R * (R - 2)) / (Real.exp R * (2 * Real.sqrt R)) := by
+      rw [mul_div_mul_left _ _ (Real.exp_pos R).ne']
+    rw [hdiv_step]
+    exact div_le_div₀ (by nlinarith [Real.exp_pos R]) hCm_lb hCp_pos hCp_ub
+  refine ⟨hlb, ?_⟩
+  have hdual := bregman_legendre_cycle_duality legendrePair_exp_kl
+    (x := ![0, R - Real.log R, R]) (fun _ => mem_univ _)
+  have hcomp : (Real.exp ∘ ![0, R - Real.log R, R]) = ![1, Real.exp R / R, Real.exp R] := by
+    ext i; fin_cases i
+    · simp
+    · simp [Real.exp_sub, Real.exp_log hRpos]
+    · simp
+  rw [hcomp] at hdual
+  rw [hdual.1, hdual.2]
+
 /-- **THEOREM 9b (`bregman_exp_and_kl_unbounded`)** (`M9`):
     Unbounded 3-cycle asymmetry for `eˣ` along `(0, R - ln R, R)` AND for its Legendre dual
     KL divergence `klKernel y = y * log y - y` along `(1, e^R / R, e^R)` as `R → +∞`. -/
@@ -2679,66 +2806,7 @@ theorem bregman_exp_and_kl_unbounded :
         cycleMinus Real.exp ![0, R - Real.log R, R] /
         cyclePlus Real.exp ![0, R - Real.log R, R] := by
       filter_upwards [eventually_ge_atTop (4 : ℝ)] with R hR
-      have hRpos : 0 < R := by linarith
-      have hlog_pos : 0 < Real.log R := Real.log_pos (by linarith)
-      have hlog_le_sqrt : 1 + Real.log R ≤ 2 * Real.sqrt R := by
-        have hspos : 0 < Real.sqrt R := Real.sqrt_pos.mpr hRpos
-        have h1 : Real.log (Real.sqrt R) ≤ Real.sqrt R - 1 := Real.log_le_sub_one_of_pos hspos
-        rw [Real.log_sqrt hRpos.le] at h1
-        linarith
-      have hlog_lt_R : Real.log R < R := by linarith [Real.log_le_sub_one_of_pos hRpos]
-      have hR_lt_exp : R < Real.exp R := by
-        have h := Real.add_one_le_exp R
-        linarith
-      have hexp_sub : Real.exp (R - Real.log R) = Real.exp R / R := by
-        rw [Real.exp_sub, Real.exp_log hRpos]
-      have hderiv_exp : ∀ t : ℝ, deriv Real.exp t = Real.exp t := fun t => (Real.hasDerivAt_exp t).deriv
-      have hCp : cyclePlus Real.exp ![0, R - Real.log R, R] =
-          Real.exp R * (1 + Real.log R - Real.log R / R) - R := by
-        rw [cyclePlus_eq_sum_deriv]
-        simp only [Fin.sum_univ_three]
-        have h01 : (0 : Fin 3) + 1 = 1 := rfl
-        have h11 : (1 : Fin 3) + 1 = 2 := rfl
-        have h21 : (2 : Fin 3) + 1 = 0 := rfl
-        rw [h01, h11, h21]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
-          Matrix.head_cons, hderiv_exp, Real.exp_zero, hexp_sub]
-        field_simp [hRpos.ne']; ring
-      have hCm : cycleMinus Real.exp ![0, R - Real.log R, R] =
-          Real.exp R * (R - Real.log R / R) - (R - Real.log R) := by
-        rw [cycleMinus_eq_sum_deriv]
-        simp only [Fin.sum_univ_three]
-        have h01 : (0 : Fin 3) + 1 = 1 := rfl
-        have h11 : (1 : Fin 3) + 1 = 2 := rfl
-        have h21 : (2 : Fin 3) + 1 = 0 := rfl
-        rw [h01, h11, h21]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
-          Matrix.head_cons, hderiv_exp, Real.exp_zero, hexp_sub]
-        field_simp [hRpos.ne']; ring
-      have hCp_pos : 0 < cyclePlus Real.exp ![0, R - Real.log R, R] := by
-        rw [hCp]
-        have h1 : 1 ≤ 1 + Real.log R - Real.log R / R := by
-          have : Real.log R / R ≤ Real.log R := div_le_self hlog_pos.le (by linarith)
-          linarith
-        have h2 : Real.exp R ≤ Real.exp R * (1 + Real.log R - Real.log R / R) := by
-          nlinarith [Real.exp_pos R]
-        linarith
-      have hCp_ub : cyclePlus Real.exp ![0, R - Real.log R, R] ≤ Real.exp R * (2 * Real.sqrt R) := by
-        rw [hCp]
-        have h1 : 1 + Real.log R - Real.log R / R ≤ 2 * Real.sqrt R := by
-          have : 0 ≤ Real.log R / R := div_nonneg hlog_pos.le hRpos.le
-          linarith
-        nlinarith [Real.exp_pos R]
-      have hCm_lb : Real.exp R * (R - 2) ≤ cycleMinus Real.exp ![0, R - Real.log R, R] := by
-        rw [hCm]
-        have h1 : Real.log R / R ≤ 1 := (div_le_one hRpos).mpr hlog_lt_R.le
-        nlinarith [Real.exp_pos R]
-      have hden_pos : 0 < 2 * Real.sqrt R := by positivity
-      have hdiv_step : (R - 2) / (2 * Real.sqrt R) =
-          (Real.exp R * (R - 2)) / (Real.exp R * (2 * Real.sqrt R)) := by
-        rw [mul_div_mul_left _ _ (Real.exp_pos R).ne']
-      rw [hdiv_step]
-      exact div_le_div₀ (by nlinarith [Real.exp_pos R]) hCm_lb hCp_pos hCp_ub
+      exact (bregman_exp_and_kl_lower_bound_rate R hR).1
     -- Show `(R - 2) / (2 √R) → +∞`
     have hlhs : Tendsto (fun R : ℝ => (R - 2) / (2 * Real.sqrt R)) atTop atTop := by
       have hge : ∀ᶠ R : ℝ in atTop, Real.sqrt R / 4 ≤ (R - 2) / (2 * Real.sqrt R) := by
@@ -2752,23 +2820,13 @@ theorem bregman_exp_and_kl_unbounded :
       exact tendsto_atTop_mono' atTop hge hsqrt_inf
     exact tendsto_atTop_mono' atTop hlower hlhs
   refine ⟨hexp_lim, ?_⟩
-  -- Transfer instantaneously to KL via `bregman_legendre_cycle_duality`!
   have heq : ∀ᶠ R : ℝ in atTop,
       cyclePlus klKernel ![1, Real.exp R / R, Real.exp R] /
       cycleMinus klKernel ![1, Real.exp R / R, Real.exp R] =
       cycleMinus Real.exp ![0, R - Real.log R, R] /
       cyclePlus Real.exp ![0, R - Real.log R, R] := by
-    filter_upwards [eventually_ge_atTop (1 : ℝ)] with R hR
-    have hRpos : 0 < R := by linarith
-    have hdual := bregman_legendre_cycle_duality legendrePair_exp_kl
-      (x := ![0, R - Real.log R, R]) (fun _ => mem_univ _)
-    have hcomp : (Real.exp ∘ ![0, R - Real.log R, R]) = ![1, Real.exp R / R, Real.exp R] := by
-      ext i; fin_cases i
-      · simp
-      · simp [Real.exp_sub, Real.exp_log hRpos]
-      · simp
-    rw [hcomp] at hdual
-    rw [hdual.1, hdual.2]
+    filter_upwards [eventually_ge_atTop (4 : ℝ)] with R hR
+    exact (bregman_exp_and_kl_lower_bound_rate R hR).2
   exact hexp_lim.congr' (heq.mono fun _ h => h.symm)
 
 end BregmanCycleAsymmetry

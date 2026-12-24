@@ -14,43 +14,42 @@ public import Mathlib.Data.List.TFAE
 public import Mathlib.Tactic
 
 /-!
-# Chebyshev Koopman Equivariance and the Dynamical 0-1 Best-Approximation Phase Transition (P4-08 / 41-2)
+# Chebyshev Koopman Equivariance and Iterated Best-Approximation Corollaries (P4-08 / 41-2)
 
-This module establishes the cross-domain bridge `41A10 / 41A50 → 37E05 / 47B33`
+This module formalizes polynomial best-approximation identities (`41A10 / 41A50 → 37E05 / 47B33`)
 connecting best polynomial approximation errors `E_n(f)` on `[-1, 1]` with the
 Koopman composition operator `C_Q(f) = f ∘ Q` and iterates `Q^[k]` of real
 polynomial interval self-maps `Q : [-1, 1] → [-1, 1]`.
 
+## Proof Architecture
+- `M2`–`M4`: cyclic-shift averaging generalization (`θ ↦ θ + 2πk/m`) of the textbook
+  `m = 2` even-function theorem (Cheney 1966; Rivlin 1990) over Mathlib4 `eLpNorm`/`muCheb`.
+- `M5`–`M8`: algebraic corollaries of `E_{d-1}(P) = |lc(P)| / 2^{d-1}` and
+  `lc(P ∘ Q) = lc(P) · lc(Q)^d`.
+
 ## Main Definitions & Results
 - **`M1` (`supNormIcc`, `bestApprox`, `bestApprox_comp_le`, `bestApprox_comp_iter_le`)**:
-  Best uniform polynomial approximation error `E_n(f)` on `[-1, 1]` and universal
-  pullback contraction `E_{m^k n}(f ∘ Q^[k]) ≤ E_n(f)`.
+  Best uniform polynomial approximation error `E_n(f)` on `[-1, 1]` and pullback contraction.
 - **`M2` (`dihedralAvg_cos`, `dihedralAvg_T_real_cos`, `chebyshev_span_poly_le`,
-  `dihedralAvg_poly_eq_comp_T`)**: Dihedral Reynolds cosine averaging and
+  `dihedralAvg_poly_eq_comp_T`)**: Cyclic-shift cosine averaging and
   Chebyshev-basis expansion projecting `𝒫_{mn+r}` onto `𝒫_n ∘ T_m`.
 - **`M3` (`chebyshev_koopman_plateau_Linf`, `chebyshev_koopman_plateau_Linf_iter`,
-  `chebyshev_bestApprox_transfer_iff`)**: Exact `L^∞` `m`-wide plateau theorem
-  `E_{mn+r}(f ∘ T_m) = E_n(f)`, iterated plateau, and exact best-approximant transfer.
+  `chebyshev_bestApprox_transfer_iff`)**: Exact `L^∞` `m`-wide plateau `E_{mn+r}(f ∘ T_m) = E_n(f)`,
+  iterated plateau, and best-approximant transfer.
 - **`M4` (`muCheb`, `lpNormCheb`, `bestApproxLp`, `chebyshev_koopman_plateau_Lp`,
-  `chebyshev_koopman_plateau_Lp_iter`)**: Genuine Mathlib4 measure-theoretic
-  Chebyshev-weighted `L^p(μ_Cheb)` plateau theorem for all `1 ≤ p < ∞`, with
-  `μ_Cheb` defined as the pushforward of normalized Lebesgue measure on `[0, π]`
-  under `Real.cos` and norm defined via `MeasureTheory.eLpNorm`.
-- **`M5` (`bestApprox_top_eq_leadingCoeff`, `bestApprox_top_unique`)**: Exact
-  top-error leading-coefficient formula `E_{d-1}(P) = |lc(P)| · 2^{1-d}` and
-  uniqueness of the best approximant, built directly on `Chebyshev.Extremal`.
+  `chebyshev_koopman_plateau_Lp_iter`)**: Native Mathlib4 `MeasureTheory.eLpNorm` weighted
+  `L^p(μ_Cheb)` plateau (`1 ≤ p < ∞`), with `μ_Cheb` pushed forward from `[0, π]` under `Real.cos`.
+- **`M5` (`bestApprox_top_eq_leadingCoeff`, `bestApprox_top_unique`)**: Classical
+  top-error formula `E_{d-1}(P) = |lc(P)| · 2^{1-d}` and uniqueness via `Chebyshev.Extremal`.
 - **`M6` (`bestApprox_top_comp`, `bestApprox_nonautonomous_comp`,
-  `bestApprox_iterated_poly_exact`)**: Exact non-autonomous and iterated
-  dynamical factorization identities.
+  `bestApprox_iterated_poly_exact`)**: Leading-coefficient composition corollaries
+  for non-autonomous and iterated polynomial compositions.
 - **`M7` (`chebyshev_dynamical_zero_one_dichotomy`)**: Four-way `List.TFAE`
-  rigidity characterizing `Q = ±T_m` among all degree-`m` polynomial self-maps
-  of `[-1, 1]`, plus doubly exponential collapse `E_{m^k-1}(Q^[k]) → 0` for all
-  `Q ≠ ±T_m`.
-- **`M8` (`logistic_zero_one_transition`)**: Discontinuous `0`-`1` phase
-  transition along the logistic family `Q_μ(x) = 1 - μ x^2` at `μ = 2`.
-- **`M9` (`cubic_surjective_collapse`, `nonautonomous_logistic_cubic_witness`)**:
-  Surjective non-Chebyshev cubic `x^3` vs `T_3` separation and exact non-autonomous
-  witness `E_5(x^3 ∘ (1 - 3/2 x^2)) = 27 / 256`.
+  characterizing `Q = ±T_m` among degree-`m` interval polynomial self-maps,
+  plus `E_{m^k-1}(Q^[k]) → 0` for `Q ≠ ±T_m`.
+- **`M8` (`logistic_zero_one_transition`, `cubic_surjective_collapse`,
+  `nonautonomous_logistic_cubic_witness`)**: Leading-coefficient witnesses on `Q_μ(x) = 1 - μ x^2`
+  at `μ = 2`, surjective `x^3` vs `T_3`, and `E_5(x^3 ∘ (1 - 3/2 x^2)) = 27 / 256`.
 -/
 
 @[expose] public section
@@ -616,7 +615,8 @@ theorem chebyshev_koopman_plateau_Linf_iter {m : ℕ} (hm : 1 ≤ m) (k n r' : �
   exact chebyshev_koopman_plateau_Linf (Nat.one_le_pow k m hm) n r' hr' hf
 
 /-- **`M3c` (`chebyshev_bestApprox_transfer_iff`)**: Exact best-approximant transfer:
-`p ∈ 𝒫_n` attains `E_n(f)` iff `p ∘ T_m ∈ 𝒫_{m n + r}` attains `E_{m n + r}(f ∘ T_m)`. -/
+for every polynomial `p : ℝ[X]`, `‖f - p‖_∞ = E_n(f)` iff
+`‖f ∘ T_m - p ∘ T_m‖_∞ = E_{m n + r}(f ∘ T_m)` (in particular, when `p ∈ 𝒫_n`, `p ∘ T_m ∈ 𝒫_{m n + r}`). -/
 theorem chebyshev_bestApprox_transfer_iff {m : ℕ} (hm : 1 ≤ m) (n r : ℕ) (hr : r < m)
     {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc (-1 : ℝ) 1)) (p : ℝ[X]) :
     supNormIcc (fun x => f x - p.eval x) = bestApprox n f ↔
@@ -1518,7 +1518,7 @@ theorem nonChebyshev_doubly_exponential_collapse {Q : ℝ[X]} (hm : 2 ≤ Q.natD
     exact (not_or.mpr hne) ((chebyshev_dynamical_zero_one_dichotomy hm hQ).out 4 1 |>.mp h)
   exact ⟨lt_of_le_of_ne hle hne1, bestApprox_iterated_self_exact hm, htend⟩
 
-/-! ### Section 8 (`M8`): Logistic-Family Discontinuous `0`-`1` Phase Transition at `μ = 2` -/
+/-! ### Section 8 (`M8a`): Logistic-Family `0`-`1` Transition at `μ = 2` -/
 
 /-- The logistic interval map family `Q_μ(x) = 1 - μ x^2`. -/
 noncomputable def logisticPoly (μ : ℝ) : ℝ[X] :=
@@ -1553,9 +1553,9 @@ lemma logisticPoly_two_eq_neg_T2 : logisticPoly 2 = -T ℝ 2 := by
   simp only [map_ofNat]
   ring
 
-/-- **`M8` (`logistic_zero_one_transition`)**: Exact logistic-family formula
+/-- **`M8a` (`logistic_zero_one_transition`)**: Exact logistic-family formula
 `E_{2^k - 1}(Q_μ^[k]) = (μ / 2)^(2^k - 1)` for `μ ∈ (0, 2]`, converging to `0`
-doubly exponentially for all `μ ∈ (0, 2)` and jumping discontinuously to `1` at `μ = 2`. -/
+as `k → ∞` for all `μ ∈ (0, 2)` and equal to `1` for all `k ≥ 1` at `μ = 2`. -/
 theorem logistic_zero_one_transition :
     (∀ μ : ℝ, μ ∈ Set.Ioc (0 : ℝ) 2 → ∀ k : ℕ, 1 ≤ k →
       bestApprox (2 ^ k - 1) (polyIter (logisticPoly μ) k).eval = (μ / 2) ^ (2 ^ k - 1)) ∧
@@ -1596,9 +1596,9 @@ theorem logistic_zero_one_transition :
     rw [h_exact 2 ⟨by norm_num, le_rfl⟩ k hk]
     norm_num
 
-/-! ### Section 9 (`M9`): Surjective Non-Chebyshev Cubic Separation & Non-Autonomous Witness -/
+/-! ### Section 9 (`M8b`–`M8c`): Surjective Non-Chebyshev Cubic Separation & Non-Autonomous Witness -/
 
-/-- **`M9a` (`cubic_surjective_collapse`)**: Even though `Q(x) = x^3` maps `[-1, 1]`
+/-- **`M8b` (`cubic_surjective_collapse`)**: Even though `Q(x) = x^3` maps `[-1, 1]`
 surjectively onto `[-1, 1]`, it has `E_2(x^3) = 1/4 < 1` and collapses doubly
 exponentially (`E_{3^k-1}(Q^[k]) = (1/4)^((3^k-1)/2) → 0`), in stark contrast with
 `E_{3^k-1}(T_3^[k]) = 1`. -/
@@ -1662,7 +1662,7 @@ theorem cubic_surjective_collapse :
     rw [hstep, hbase, one_pow]
   exact ⟨hmap, hsurj, hE2, h_iter, htend, hT3⟩
 
-/-- **`M9b` (`nonautonomous_logistic_cubic_witness`)**: Exact non-autonomous witness
+/-- **`M8c` (`nonautonomous_logistic_cubic_witness`)**: Exact non-autonomous witness
 `Q₁ = 1 - (3/2) x^2`, `Q₂ = x^3` giving `E_5(Q₂ ∘ Q₁) = 27 / 256`. -/
 theorem nonautonomous_logistic_cubic_witness :
     let Q₁ : ℝ[X] := logisticPoly (3 / 2)

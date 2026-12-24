@@ -10,7 +10,7 @@ public import Mathlib.Tactic
 @[expose] public section
 
 /-!
-# Minimax Euler Characteristic of Finite Categories, Unconditional Strong LP Duality,
+# Minimax Euler Characteristic of Finite Categories, Strong LP Duality,
 # and Directed Southeast Obstructions for Adjunctions
 
 **MSC2020 Cross-Domain Bridge**: `18A40` (Adjoint functors & finite category invariants)
@@ -862,10 +862,11 @@ lemma hasMinimaxChi_iff_vonNeumann {F : Type u} [Field F] [LinearOrder F] [IsStr
 
 /-- **Main Theorem 1 (`M1`: `farkas_strong_lp_duality_and_von_neumann_minimax`)**:
 Over an arbitrary Mathlib linearly ordered field `[Field F] [LinearOrder F] [IsStrictOrderedRing F]`:
-1. General Farkas' Lemma (both unconstrained and nonnegative forms);
+1. Nonnegative Farkas' Lemma (`farkas_lemma_nonneg`; unconstrained form proved separately in `farkas_lemma`);
 2. Weak duality and uniqueness of `HasMinimaxChi Z r`;
-3. Unconditional Goldman–Tucker strong LP duality for every nonnegative positive-diagonal matrix `Z`;
-4. Exact reciprocal equivalence `HasMinimaxChi Z r ↔ HasVonNeumannValue Z r⁻¹` (`0 < r`), plus
+3. Goldman–Tucker strong LP duality for every nonnegative positive-diagonal matrix `Z`;
+4. Reciprocal von Neumann game-value realization `HasMinimaxChi Z r ∧ HasVonNeumannValue Z r⁻¹`
+   (full biconditional `↔` proved separately in `hasMinimaxChi_iff_vonNeumann`), plus
    strict positivity `0 < r` and bound `r ≤ n` whenever `∀ i, 1 ≤ Z i i`. -/
 theorem farkas_strong_lp_duality_and_von_neumann_minimax
     {F : Type u} [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
@@ -980,7 +981,7 @@ structure FinCatObj {n : ℕ} (C : FinCat n) where
   idx : Fin n
   deriving DecidableEq
 
-/-- Faithful Mathlib `CategoryTheory.Category` instance for every `C : FinCat n`. -/
+/-- Direct Mathlib `CategoryTheory.Category` instance for every `C : FinCat n`. -/
 instance finCatCategory {n : ℕ} (C : FinCat n) : CategoryTheory.Category (FinCatObj C) where
   Hom a b := Fin (C.homCard a.idx b.idx)
   id a := C.idIdx a.idx
@@ -989,7 +990,7 @@ instance finCatCategory {n : ℕ} (C : FinCat n) : CategoryTheory.Category (FinC
   comp_id f := C.comp_id f
   assoc f g h := C.comp_assoc f g h
 
-/-- Faithful lift of `FinFunctor C D` to a Mathlib `CategoryTheory.Functor`. -/
+/-- Direct lift of `FinFunctor C D` to a Mathlib `CategoryTheory.Functor`. -/
 def FinFunctor.toFunctor {n m : ℕ} {C : FinCat n} {D : FinCat m} (F : FinFunctor C D) :
     FinCatObj C ⥤ FinCatObj D where
   obj a := ⟨F.obj a.idx⟩
@@ -997,13 +998,31 @@ def FinFunctor.toFunctor {n m : ℕ} {C : FinCat n} {D : FinCat m} (F : FinFunct
   map_id a := F.map_id a.idx
   map_comp f g := F.map_comp f g
 
-/-- Faithful conversion from `FinAdjunction C D` to a Mathlib `CategoryTheory.Adjunction`. -/
+/-- Inverse conversion from any Mathlib `FinCatObj C ⥤ FinCatObj D` to a `FinFunctor C D`. -/
+def FinFunctor.ofFunctor {n m : ℕ} {C : FinCat n} {D : FinCat m}
+    (Φ : FinCatObj C ⥤ FinCatObj D) : FinFunctor C D where
+  obj a := (Φ.obj ⟨a⟩).idx
+  map f := Φ.map f
+  map_id a := Φ.map_id ⟨a⟩
+  map_comp f g := Φ.map_comp f g
+
+/-- Direct conversion from `FinAdjunction C D` to a Mathlib `CategoryTheory.Adjunction`. -/
 def FinAdjunction.toAdjunction {n m : ℕ} {C : FinCat n} {D : FinCat m}
     (adj : FinAdjunction C D) : adj.F.toFunctor ⊣ adj.G.toFunctor :=
   CategoryTheory.Adjunction.mkOfHomEquiv
     { homEquiv := fun X Y => adj.homEquiv X.idx Y.idx
       homEquiv_naturality_left_symm := fun f g => adj.natural_left_symm f g
       homEquiv_naturality_right := fun f g => adj.natural_right f g }
+
+/-- General conversion from any Mathlib adjunction `Φ ⊣ Ψ` on `FinCatObj` back to `FinAdjunction C D`. -/
+def FinAdjunction.ofCatAdjunction {n m : ℕ} {C : FinCat n} {D : FinCat m}
+    {Φ : FinCatObj C ⥤ FinCatObj D} {Ψ : FinCatObj D ⥤ FinCatObj C}
+    (adj : Φ ⊣ Ψ) : FinAdjunction C D where
+  F := FinFunctor.ofFunctor Φ
+  G := FinFunctor.ofFunctor Ψ
+  homEquiv c d := adj.homEquiv ⟨c⟩ ⟨d⟩
+  natural_left_symm f g := adj.homEquiv_naturality_left_symm f g
+  natural_right f g := adj.homEquiv_naturality_right f g
 
 /-- Converse conversion from any Mathlib `F.toFunctor ⊣ G.toFunctor` back to `FinAdjunction C D`. -/
 def FinAdjunction.ofAdjunction {n m : ℕ} {C : FinCat n} {D : FinCat m}
@@ -1068,7 +1087,7 @@ def catDiscrete (n : ℕ) : FinCat n where
 
 /-- **Main Theorem 2 (`M2`: `fincat_minimax_universal_existence_and_bounds`)**:
 Over any Mathlib linearly ordered field `[Field F] [LinearOrder F] [IsStrictOrderedRing F]`:
-1. Every genuine finite category `C : FinCat n` (`n ≥ 1`) lifts faithfully to a Mathlib
+1. Every genuine finite category `C : FinCat n` (`n ≥ 1`) lifts directly to a Mathlib
    `CategoryTheory.Category (FinCatObj C)`, and `FinAdjunction C D` converts bidirectionally
    with Mathlib `CategoryTheory.Adjunction (F.toFunctor) (G.toFunctor)`;
 2. Unconditional existence & uniqueness of `Σ_mm(C) = (r₁, r₂) ∈ F_{>0}²` for every nonempty `FinCat n`,
@@ -1203,10 +1222,26 @@ lemma adjunction_chi_ge {F : Type u} [Field F] [LinearOrder F] [IsStrictOrderedR
   have hwd := weak_duality hwC huC
   linarith
 
-/-- Equivalence of finite categories (witnessed by mutually adjoint equivalences in both directions). -/
-structure FinEquiv {n m : ℕ} (C : FinCat n) (D : FinCat m) where
+/-- Mutual adjunction between finite categories `C` and `D`: adjunctions in both directions
+(`C ⇄ D` and `D ⇄ C`). In particular, every Mathlib `CategoryTheory.Equivalence` induces a
+`FinMutualAdj` (`FinMutualAdj.ofEquivalence`), as does any ambidextrous adjunction
+(`FinMutualAdj.ofAmbidextrous`). -/
+structure FinMutualAdj {n m : ℕ} (C : FinCat n) (D : FinCat m) where
   fwd : FinAdjunction C D
   bwd : FinAdjunction D C
+
+/-- Every Mathlib categorical equivalence `FinCatObj C ≌ FinCatObj D` induces a `FinMutualAdj C D`. -/
+def FinMutualAdj.ofEquivalence {n m : ℕ} {C : FinCat n} {D : FinCat m}
+    (e : CategoryTheory.Equivalence (FinCatObj C) (FinCatObj D)) : FinMutualAdj C D where
+  fwd := FinAdjunction.ofCatAdjunction e.toAdjunction
+  bwd := FinAdjunction.ofCatAdjunction e.symm.toAdjunction
+
+/-- Every ambidextrous adjunction (`F ⊣ G` and `G ⊣ F`) induces a `FinMutualAdj C D`. -/
+def FinMutualAdj.ofAmbidextrous {n m : ℕ} {C : FinCat n} {D : FinCat m}
+    (h1 : FinAdjunction C D) (h2 : FinAdjunction D C)
+    (_hF : h2.F = h1.G) (_hG : h2.G = h1.F) : FinMutualAdj C D where
+  fwd := h1
+  bwd := h2
 
 /-- Initial object in `C : FinCat n`: unique morphism `a₀ ⟶ b` for every `b`. -/
 def HasInitialObj {n : ℕ} (C : FinCat n) : Prop :=
@@ -1216,9 +1251,9 @@ def HasInitialObj {n : ℕ} (C : FinCat n) : Prop :=
 def HasTerminalObj {n : ℕ} (C : FinCat n) : Prop :=
   ∃ a₁ : Fin n, ∀ a : Fin n, C.homCard a a₁ = 1
 
-/-- Zero object in `C : FinCat n`: simultaneously initial and terminal. -/
+/-- Zero object in `C : FinCat n`: a single object `z` that is simultaneously initial and terminal. -/
 def HasZeroObj {n : ℕ} (C : FinCat n) : Prop :=
-  HasInitialObj C ∧ HasTerminalObj C
+  ∃ z : Fin n, (∀ b : Fin n, C.homCard z b = 1) ∧ (∀ a : Fin n, C.homCard a z = 1)
 
 /-- Genuine adjunction `L_{a₀} ⊣ ! : 1 ⇄ C` whenever `C` has an initial object `a₀`. -/
 def adjOfInitial {n : ℕ} (C : FinCat n) (a₀ : Fin n) (h0 : ∀ b, C.homCard a₀ b = 1) :
@@ -1285,7 +1320,9 @@ Over any Mathlib linearly ordered field `[Field F] [LinearOrder F] [IsStrictOrde
    `P_F * Z_D = Z_C * P_Gᵀ`, mass-preserving primal pullback and dual pushforward, and the
    **directed southeast-order obstruction**:
    `χ_mm(C) ≥ χ_mm(D) ∧ χ_mm(Cᵒᵖ) ≤ χ_mm(Dᵒᵖ)`;
-2. Exact invariance under equivalences and ambidextrous adjunctions (`F ⊣ G` and `G ⊣ F`);
+2. Exact invariance under mutual adjunctions (`FinMutualAdj`, in particular under Mathlib
+   categorical equivalences via `FinMutualAdj.ofEquivalence` and ambidextrous adjunctions via
+   `FinMutualAdj.ofAmbidextrous`);
 3. Initial/terminal/zero-object quadrant theorems:
    - Initial object `→ r₁ ≤ 1 ∧ 1 ≤ r₂`;
    - Terminal object `→ 1 ≤ r₁ ∧ r₂ ≤ 1`;
@@ -1308,7 +1345,7 @@ theorem directed_adjunction_intertwining_and_southeast_obstruction
       ∀ {rC₁ rC₂ rD₁ rD₂ : F}, HasMinimaxSig C rC₁ rC₂ → HasMinimaxSig D rD₁ rD₂ →
         rD₁ ≤ rC₁ ∧ rC₂ ≤ rD₂) ∧
     (∀ {n m : ℕ} {C : FinCat n} {D : FinCat m},
-      FinEquiv C D →
+      FinMutualAdj C D →
       ∀ {rC₁ rC₂ rD₁ rD₂ : F}, HasMinimaxSig C rC₁ rC₂ → HasMinimaxSig D rD₁ rD₂ →
         rC₁ = rD₁ ∧ rC₂ = rD₂) ∧
     (∀ {n : ℕ} {C : FinCat n} {r₁ r₂ : F}, HasMinimaxSig C r₁ r₂ →
@@ -1337,9 +1374,9 @@ theorem directed_adjunction_intertwining_and_southeast_obstruction
   · intro n C r₁ r₂ hC
     refine ⟨fun ⟨a₀, h0⟩ => hmain (adjOfInitial C a₀ h0) hT hC,
       fun ⟨a₁, h1⟩ => hmain (adjOfTerminal C a₁ h1) hC hT,
-      fun ⟨⟨a₀, h0⟩, ⟨a₁, h1⟩⟩ => ?_⟩
-    have hi := hmain (adjOfInitial C a₀ h0) hT hC
-    have ht := hmain (adjOfTerminal C a₁ h1) hC hT
+      fun ⟨z, h0, h1⟩ => ?_⟩
+    have hi := hmain (adjOfInitial C z h0) hT hC
+    have ht := hmain (adjOfTerminal C z h1) hC hT
     exact ⟨le_antisymm hi.1 ht.1, le_antisymm ht.2 hi.2⟩
 
 /-!
@@ -1829,7 +1866,7 @@ For every finite Mathlib partial order `P` on `Fin n` and any linearly ordered f
 1. Exact collapse: `Σ_mm(posetCat P) = (|min P|, |max P|)` (independent of higher Möbius/homology cancellation);
 2. Every Mathlib `GaloisConnection f g` between `(Fin n, P)` and `(Fin m, Q)` induces a genuine
    `FinAdjunction` and therefore forces the directed extremal inequality
-   `|min Q| ≤ |min P| ∧ |max P| ≤ |max Q|` (in `ℕ` and in `F`). -/
+   `|min Q| ≤ |min P| ∧ |max P| ≤ |max Q|` (in `ℕ`). -/
 theorem finite_poset_minimax_collapse_and_galois_law
     {F : Type u} [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
     (∀ {n : ℕ} (P : PartialOrder (Fin n)) [DecidableRel (posetLE P)],
@@ -2200,13 +2237,13 @@ def adjAsymOpToSelf (k : ℕ) (hk : 1 ≤ k) : FinAdjunction (catAsym k hk).op (
 Over any Mathlib linearly ordered field `[Field F] [LinearOrder F] [IsStrictOrderedRing F]`:
 1. Complementary slackness for optimal minimax primal-dual pairs `(w, u)`:
    `u i > 0 → (Z *ᵥ w) i = 1` and `w j > 0 → (u ᵥ* Z) j = 1`;
-2. Self-dual collapse: `FinEquiv C C.op → r₁ = r₂`;
+2. Self-dual collapse: `FinMutualAdj C C.op → r₁ = r₂`;
 3. For every `k ≥ 1`, `catAsym k` satisfies:
    - Exact signed Leinster `χ_Leinster(catAsym k) = 1`;
    - Exact minimax signature `Σ_mm(catAsym k) = (k⁻¹, 1)` (unbounded ratio `r₂ / r₁ = k`);
    - Genuine forward adjunction `(catAsym k)ᵒᵖ ⇄ catAsym k`;
    - For `k ≥ 2`: strict jump `(k : F)⁻¹ < 1`, no reverse adjunction `catAsym k ⇄ (catAsym k)ᵒᵖ`,
-     and no self-duality `FinEquiv (catAsym k) (catAsym k).op`;
+     and no mutual adjunction / self-duality `FinMutualAdj (catAsym k) (catAsym k).op`;
    - For `1 ≤ k₁ < k₂`: no adjunction `catAsym k₂ ⇄ catAsym k₁`. -/
 theorem complementary_slackness_self_dual_and_unbounded_asymmetry_family
     {F : Type u} [Field F] [LinearOrder F] [IsStrictOrderedRing F] :
@@ -2214,7 +2251,7 @@ theorem complementary_slackness_self_dual_and_unbounded_asymmetry_family
       SubWeighting Z w → SuperCoweighting Z u → (∑ j, w j) = (∑ i, u i) →
       (∀ i, 0 < u i → (Z *ᵥ w) i = 1) ∧ (∀ j, 0 < w j → (u ᵥ* Z) j = 1)) ∧
     (∀ {n : ℕ} {C : FinCat n} {r₁ r₂ : F},
-      FinEquiv C C.op → HasMinimaxSig C r₁ r₂ → r₁ = r₂) ∧
+      FinMutualAdj C C.op → HasMinimaxSig C r₁ r₂ → r₁ = r₂) ∧
     (∀ (k : ℕ) (hk : 1 ≤ k),
       (∃ w u : Fin 2 → F, IsLeinsterWeighting ((catAsym k hk).zetaMat F) w ∧
         IsLeinsterCoweighting ((catAsym k hk).zetaMat F) u ∧ (∑ j, w j) = 1 ∧ (∑ i, u i) = 1) ∧
@@ -2222,7 +2259,7 @@ theorem complementary_slackness_self_dual_and_unbounded_asymmetry_family
       Nonempty (FinAdjunction (catAsym k hk).op (catAsym k hk)) ∧
       (2 ≤ k → (k : F)⁻¹ < 1 ∧
         ¬ Nonempty (FinAdjunction (catAsym k hk) (catAsym k hk).op) ∧
-        ¬ Nonempty (FinEquiv (catAsym k hk) (catAsym k hk).op))) ∧
+        ¬ Nonempty (FinMutualAdj (catAsym k hk) (catAsym k hk).op))) ∧
     (∀ (k₁ k₂ : ℕ) (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂), k₁ < k₂ →
       ¬ Nonempty (FinAdjunction (catAsym k₂ hk₂) (catAsym k₁ hk₁))) := by
   have hasym_sig : ∀ (k : ℕ) (hk : 1 ≤ k),
@@ -2455,10 +2492,13 @@ Over native Mathlib `ℚ`:
    `Σ_mm(catAsym 2 × catM2) = (3/10, 3/5)` and `Σ_mm(catAsym 2 ⊔ catM2) = (11/10, 8/5)`. -/
 theorem mixed_strategy_categories_and_semiring_witnesses :
     HasMinimaxSig (F := ℚ) catM2 (3 / 5) (3 / 5) ∧
-    (∃ w u : Fin 2 → ℚ, SubWeighting (catM2.zetaMat ℚ) w ∧ SuperCoweighting (catM2.zetaMat ℚ) u ∧
-      (∀ i, 0 < w i) ∧ (∀ i, 0 < u i) ∧ (∑ i, w i) = 3 / 5 ∧ (∑ i, u i) = 3 / 5) ∧
+    (let w : Fin 2 → ℚ := ![2 / 5, 1 / 5]
+     SubWeighting (catM2.zetaMat ℚ) w ∧ SuperCoweighting (catM2.zetaMat ℚ) w ∧
+      (∀ i, 0 < w i) ∧ (∑ i, w i) = 3 / 5) ∧
     HasMinimaxSig (F := ℚ) catA (2 / 5) (2 / 5) ∧
-    (∃ w u : Fin 2 → ℚ, SubWeighting (catA.zetaMat ℚ) w ∧ SuperCoweighting (catA.zetaMat ℚ) u ∧
+    (let w : Fin 2 → ℚ := ![3 / 10, 1 / 10]
+     let u : Fin 2 → ℚ := ![1 / 5, 1 / 5]
+     SubWeighting (catA.zetaMat ℚ) w ∧ SuperCoweighting (catA.zetaMat ℚ) u ∧
       (∀ i, 0 < w i) ∧ (∀ i, 0 < u i) ∧ w ≠ u ∧ (∑ i, w i) = 2 / 5 ∧ (∑ i, u i) = 2 / 5) ∧
     HasMinimaxSig (F := ℚ) ((catAsym 2 (by decide)).prod catM2) (3 / 10) (3 / 5) ∧
     HasMinimaxSig (F := ℚ) ((catAsym 2 (by decide)).coprod catM2) (11 / 10) (8 / 5) := by
@@ -2509,10 +2549,9 @@ theorem mixed_strategy_categories_and_semiring_witnesses :
     simpa [one_div] using h
   have hsemi := minimax_semiring_coproduct_and_product hAsym2 hM2_sig
   refine ⟨hM2_sig,
-    ⟨![2 / 5, 1 / 5], ![2 / 5, 1 / 5], hM2_w, hM2_u,
-      fun i => by fin_cases i <;> norm_num, fun i => by fin_cases i <;> norm_num, hM2_sum, hM2_sum⟩,
+    ⟨hM2_w, hM2_u, fun i => by fin_cases i <;> norm_num, hM2_sum⟩,
     hA_sig,
-    ⟨![3 / 10, 1 / 10], ![1 / 5, 1 / 5], hA_w, hA_u,
+    ⟨hA_w, hA_u,
       fun i => by fin_cases i <;> norm_num, fun i => by fin_cases i <;> norm_num,
       fun heq => by have h0 := congrFun heq 0; norm_num at h0, hA_sumw, hA_sumu⟩,
     ?_, ?_⟩
@@ -2544,7 +2583,7 @@ For the genuine 3-object finite category `catSing`:
    `catSing` admits NEITHER a Leinster weighting (row 2 = row 0 + row 1 forces `1 = 2`)
    NOR a Leinster coweighting (col 0 + col 1 = 3 · col 2 forces `2 = 3`);
 2. Over `ℚ`, `Σ_mm(catSing) = (1/2, 2/3)` survives unconditionally;
-3. Consequently, `catSing` is not self-dual (`¬ Nonempty (FinEquiv catSing catSing.op)`),
+3. Consequently, `catSing` is not self-dual (`¬ Nonempty (FinMutualAdj catSing catSing.op)`),
    admits no adjunction `catSing ⇄ catSing.op`, and admits no adjunction with `catTerminal`
    in either direction (separating `catSing` from initial/terminal/zero-object categories). -/
 theorem singular_zeta_survival_beyond_leinster
@@ -2552,7 +2591,11 @@ theorem singular_zeta_survival_beyond_leinster
     (¬ ∃ w : Fin 3 → F, IsLeinsterWeighting (catSing.zetaMat F) w) ∧
     (¬ ∃ u : Fin 3 → F, IsLeinsterCoweighting (catSing.zetaMat F) u) ∧
     HasMinimaxSig (F := ℚ) catSing (1 / 2) (2 / 3) ∧
-    ¬ Nonempty (FinEquiv catSing catSing.op) ∧
+    (SubWeighting (catSing.zetaMat ℚ) ![(0 : ℚ), 0, 1 / 2] ∧
+     SuperCoweighting (catSing.zetaMat ℚ) ![(0 : ℚ), 0, 1 / 2] ∧
+     SubWeighting (catSing.op.zetaMat ℚ) ![(1 : ℚ) / 3, 1 / 3, 0] ∧
+     SuperCoweighting (catSing.op.zetaMat ℚ) ![(1 : ℚ) / 3, 1 / 3, 0]) ∧
+    ¬ Nonempty (FinMutualAdj catSing catSing.op) ∧
     ¬ Nonempty (FinAdjunction catSing catSing.op) ∧
     ¬ Nonempty (FinAdjunction catSing catTerminal) ∧
     ¬ Nonempty (FinAdjunction catTerminal catSing) := by
@@ -2574,47 +2617,34 @@ theorem singular_zeta_survival_beyond_leinster
       Matrix.of_apply] at h0 h1 h2
     norm_num at h0 h1 h2
     linarith
-  have hsig : HasMinimaxSig (F := ℚ) catSing (1 / 2) (2 / 3) := by
-    refine ⟨⟨![0, 0, 1 / 2], ![0, 0, 1 / 2], ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩,
-      ⟨![1 / 3, 1 / 3, 0], ![1 / 3, 1 / 3, 0], ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩⟩
-    · intro j; fin_cases j <;> norm_num
-    · intro i; fin_cases i
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat]
-        norm_num
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat]
-        norm_num
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat]
-    · intro i; fin_cases i <;> norm_num
-    · intro j; fin_cases j
-      · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat]
-        norm_num
-      · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat]
-        norm_num
-      · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat]
-    · simp [Fin.sum_univ_three]
-    · simp [Fin.sum_univ_three]
-    · intro j; fin_cases j <;> norm_num
-    · intro i; fin_cases i
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing,
-          zeroSqCat]; norm_num
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing,
-          zeroSqCat]; norm_num
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing,
-          zeroSqCat]; norm_num
-    · intro i; fin_cases i <;> norm_num
-    · intro j; fin_cases j
-      · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing,
-          zeroSqCat]; norm_num
-      · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing,
-          zeroSqCat]; norm_num
-      · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing,
-          zeroSqCat]
-    · simp [Fin.sum_univ_three]; norm_num
-    · simp [Fin.sum_univ_three]; norm_num
+  have hsw : SubWeighting (catSing.zetaMat ℚ) ![(0 : ℚ), 0, 1 / 2] := by
+    refine ⟨fun j => by fin_cases j <;> norm_num, fun i => ?_⟩
+    fin_cases i <;>
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat] <;>
+      norm_num
+  have hsu : SuperCoweighting (catSing.zetaMat ℚ) ![(0 : ℚ), 0, 1 / 2] := by
+    refine ⟨fun i => by fin_cases i <;> norm_num, fun j => ?_⟩
+    fin_cases j <;>
+      simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.zetaMat, catSing, zeroSqCat] <;>
+      norm_num
+  have hsow : SubWeighting (catSing.op.zetaMat ℚ) ![(1 : ℚ) / 3, 1 / 3, 0] := by
+    refine ⟨fun j => by fin_cases j <;> norm_num, fun i => ?_⟩
+    fin_cases i <;>
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing, zeroSqCat] <;>
+      norm_num
+  have hsou : SuperCoweighting (catSing.op.zetaMat ℚ) ![(1 : ℚ) / 3, 1 / 3, 0] := by
+    refine ⟨fun i => by fin_cases i <;> norm_num, fun j => ?_⟩
+    fin_cases j <;>
+      simp [Matrix.vecMul, dotProduct, Fin.sum_univ_three, FinCat.op, FinCat.zetaMat, catSing, zeroSqCat] <;>
+      norm_num
+  have hsig : HasMinimaxSig (F := ℚ) catSing (1 / 2) (2 / 3) :=
+    ⟨⟨![0, 0, 1 / 2], ![0, 0, 1 / 2], hsw, hsu, by simp [Fin.sum_univ_three], by simp [Fin.sum_univ_three]⟩,
+     ⟨![1 / 3, 1 / 3, 0], ![1 / 3, 1 / 3, 0], hsow, hsou,
+       by simp [Fin.sum_univ_three]; norm_num, by simp [Fin.sum_univ_three]; norm_num⟩⟩
   have hsig_op : HasMinimaxSig (F := ℚ) catSing.op (2 / 3) (1 / 2) := ⟨hsig.2, hsig.1⟩
   have hT : HasMinimaxSig (F := ℚ) catTerminal 1 1 :=
     (fincat_minimax_universal_existence_and_bounds (F := ℚ)).2.2.1
-  refine ⟨hno_w, hno_u, hsig, ?_, ?_, ?_, ?_⟩
+  refine ⟨hno_w, hno_u, hsig, ⟨hsw, hsu, hsow, hsou⟩, ?_, ?_, ?_, ?_⟩
   · rintro ⟨eqv⟩
     have heq := ((directed_adjunction_intertwining_and_southeast_obstruction (F := ℚ)).2.2.1
       eqv hsig hsig_op).1
@@ -2633,10 +2663,10 @@ theorem singular_zeta_survival_beyond_leinster
     linarith
 
 /-!
-## Section 9b (`M9b`): Sharp Failure Boundaries
+## Section 9b (`M9b`): Concrete Failure Boundaries
 1. Non-completeness (`B(ℤ/2ℤ)` vs. `B(M₂)`);
-2. Grothendieck opfibration failure (`posetOpfib → posetArrow`, fiber `D₂`);
-3. Bidirectional deviation from Leinster `χ` (`catAsym 2` below & 6-element crown `crownS3` above);
+2. Grothendieck opfibration failure (`opfibProj : posetCat posetOpfibOrder → posetCat posetArrowOrder`, constant fibers `D₂`);
+3. Bidirectional deviation from Leinster `χ` (`catAsym 2` below & 6-element crown `crownS3Order` above);
 4. Non-monotonicity of non-adjoint functors (`1 → D₂` and `D₂ → 1`).
 -/
 
@@ -2695,8 +2725,100 @@ Leinster `χ(E) = 2 = 1 · 2`, yet `Σ_mm(E) = (3, 2)` breaks multiplicativity `
 instance : DecidableRel (posetLE posetOpfibOrder) := fun a b =>
   inferInstanceAs (Decidable (a = b ∨ ((a.val = 0 ∨ a.val = 1) ∧ b.val = 2)))
 
-/-- Six-element crown poset `crownS3` (`a < b` iff `a ∈ {0,1,2}`, `b ∈ {3,4,5}`, `a ≠ b - 3`):
-Leinster `χ_Leinster = 0` via signed `w = (-1,-1,-1,1,1,1)`, while `Σ_mm(crownS3) = (3, 3)` (`3 > 0`). -/
+/-- Projection functor `opfibProj : posetCat posetOpfibOrder → posetCat posetArrowOrder`
+sending `{0, 1} ↦ 0` and `{2, 3} ↦ 1`. -/
+def opfibProj : FinFunctor (posetCat posetOpfibOrder) (posetCat posetArrowOrder) where
+  obj x := if x.val < 2 then 0 else 1
+  map {a b} f := by
+    by_cases h : posetLE posetOpfibOrder a b
+    · have h' : posetLE posetArrowOrder (if a.val < 2 then 0 else 1) (if b.val < 2 then 0 else 1) := by
+        rcases h with rfl | ⟨ha, hb⟩
+        · exact posetLE_refl posetArrowOrder _
+        · have ha2 : a.val < 2 := by omega
+          have hb2 : ¬ b.val < 2 := by omega
+          simp only [ha2, hb2, ↓reduceIte, posetLE]
+          omega
+      refine ⟨0, ?_⟩
+      dsimp only [posetCat]
+      simp only [h', ↓reduceIte]
+      exact Nat.zero_lt_one
+    · exact Fin.elim0 (f.cast (by dsimp only [posetCat]; simp only [h, ↓reduceIte]))
+  map_id a := by
+    have h1 : posetLE posetOpfibOrder a a := posetLE_refl posetOpfibOrder a
+    apply Fin.ext
+    dsimp only [posetCat]
+    simp only [h1, ↓reduceDIte]
+  map_comp {a b c} f g := by
+    by_cases hab : posetLE posetOpfibOrder a b
+    · by_cases hbc : posetLE posetOpfibOrder b c
+      · have hac : posetLE posetOpfibOrder a c := posetLE_trans posetOpfibOrder hab hbc
+        have h1 : posetLE posetArrowOrder (if a.val < 2 then 0 else 1) (if b.val < 2 then 0 else 1) := by
+          rcases hab with rfl | ⟨ha, hb⟩
+          · exact posetLE_refl posetArrowOrder _
+          · have ha2 : a.val < 2 := by omega
+            have hb2 : ¬ b.val < 2 := by omega
+            simp only [ha2, hb2, ↓reduceIte, posetLE]; omega
+        have h2 : posetLE posetArrowOrder (if b.val < 2 then 0 else 1) (if c.val < 2 then 0 else 1) := by
+          rcases hbc with rfl | ⟨hb, hc⟩
+          · exact posetLE_refl posetArrowOrder _
+          · have hb2 : b.val < 2 := by omega
+            have hc2 : ¬ c.val < 2 := by omega
+            simp only [hb2, hc2, ↓reduceIte, posetLE]; omega
+        apply Fin.ext
+        dsimp only [posetCat]
+        simp only [hac, h1, h2, ↓reduceDIte]
+      · exact Fin.elim0 (g.cast (by dsimp only [posetCat]; simp only [hbc, ↓reduceIte]))
+    · exact Fin.elim0 (f.cast (by dsimp only [posetCat]; simp only [hab, ↓reduceIte]))
+
+/-- `opfibProj` is a Grothendieck opfibration: every morphism `opfibProj.obj x ≤ y` in the base
+`posetArrowOrder` admits a cocartesian lift `x ≤ x'` in `posetOpfibOrder` over `y`. -/
+lemma opfibProj_isGrothendieckOpfib :
+    ∀ (x : Fin 4) (y : Fin 2), posetLE posetArrowOrder (opfibProj.obj x) y →
+      ∃ x' : Fin 4, posetLE posetOpfibOrder x x' ∧ opfibProj.obj x' = y ∧
+        ∀ z : Fin 4, posetLE posetOpfibOrder x z → posetLE posetArrowOrder y (opfibProj.obj z) →
+          posetLE posetOpfibOrder x' z := by
+  intro x y hxy
+  fin_cases x <;> fin_cases y
+  · exact ⟨0, Or.inl rfl, rfl, fun z hz _ => hz⟩
+  · refine ⟨2, Or.inr ⟨Or.inl rfl, rfl⟩, rfl, fun z hz hzy => ?_⟩
+    rcases hz with rfl | ⟨_, hz2⟩
+    · exfalso; revert hzy; decide
+    · left; exact Fin.ext hz2.symm
+  · exact ⟨1, Or.inl rfl, rfl, fun z hz _ => hz⟩
+  · refine ⟨2, Or.inr ⟨Or.inr rfl, rfl⟩, rfl, fun z hz hzy => ?_⟩
+    rcases hz with rfl | ⟨_, hz2⟩
+    · exfalso; revert hzy; decide
+    · left; exact Fin.ext hz2.symm
+  · exfalso; revert hxy; decide
+  · exact ⟨2, Or.inl rfl, rfl, fun z hz _ => hz⟩
+  · exfalso; revert hxy; decide
+  · exact ⟨3, Or.inl rfl, rfl, fun z hz _ => hz⟩
+
+/-- Both fibers `opfibProj⁻¹(0) = {0, 1}` and `opfibProj⁻¹(1) = {2, 3}` are isomorphic to `catDiscrete 2`. -/
+lemma opfibProj_fibers_discrete2 (i : Fin 2) :
+    ∃ e : Fin 2 ≃ { x : Fin 4 // opfibProj.obj x = i },
+      ∀ a b : Fin 2,
+        (posetCat posetOpfibOrder).homCard (e a).1 (e b).1 = (catDiscrete 2).homCard a b := by
+  fin_cases i
+  · refine ⟨{
+      toFun := fun a => if a = 0 then ⟨0, rfl⟩ else ⟨1, rfl⟩
+      invFun := fun x => if x.1 = 0 then 0 else 1
+      left_inv := fun a => by fin_cases a <;> decide
+      right_inv := fun ⟨x, hx⟩ => by
+        apply Subtype.ext
+        fin_cases x <;> first | rfl | exact absurd hx (by decide) }, fun a b => ?_⟩
+    fin_cases a <;> fin_cases b <;> decide
+  · refine ⟨{
+      toFun := fun a => if a = 0 then ⟨2, rfl⟩ else ⟨3, rfl⟩
+      invFun := fun x => if x.1 = 2 then 0 else 1
+      left_inv := fun a => by fin_cases a <;> decide
+      right_inv := fun ⟨x, hx⟩ => by
+        apply Subtype.ext
+        fin_cases x <;> first | rfl | exact absurd hx (by decide) }, fun a b => ?_⟩
+    fin_cases a <;> fin_cases b <;> decide
+
+/-- Six-element crown poset `crownS3Order` (`a < b` iff `a ∈ {0,1,2}`, `b ∈ {3,4,5}`, `a ≠ b - 3`):
+Leinster `χ_Leinster = 0` via signed `w = (-1,-1,-1,1,1,1)`, while `Σ_mm(crownS3Order) = (3, 3)` (`3 > 0`). -/
 @[instance_reducible] def crownS3Order : PartialOrder (Fin 6) where
   le a b := a = b ∨ (a.val < 3 ∧ 3 ≤ b.val ∧ a.val ≠ b.val - 3)
   lt a b := (a = b ∨ (a.val < 3 ∧ 3 ≤ b.val ∧ a.val ≠ b.val - 3)) ∧
@@ -2720,14 +2842,15 @@ instance : DecidableRel (posetLE crownS3Order) := fun a b =>
   inferInstanceAs (Decidable (a = b ∨ (a.val < 3 ∧ 3 ≤ b.val ∧ a.val ≠ b.val - 3)))
 
 /-- **Main Theorem 9b (`M9b`: `minimax_euler_sharp_failure_boundaries`)**:
-Four sharp, machine-checked failure boundaries delineating the exact scope of `Σ_mm`:
+Four concrete, machine-checked failure boundaries delineating the scope of `Σ_mm`:
 1. **Non-completeness**: `Σ_mm(B(ℤ/2ℤ)) = Σ_mm(B(M₂)) = (1/2, 1/2)`, yet NO adjunction exists in
    either direction between `B(ℤ/2ℤ)` and `B(M₂)`;
-2. **Grothendieck opfibration failure**: `posetOpfibOrder → posetArrowOrder` has constant fibers `D₂`
-   (`Σ_mm(B) = (1, 1)`, `Σ_mm(F) = (2, 2)`) and Leinster `χ(E) = 2 = 1 · 2`, yet `Σ_mm(E) = (3, 2)`
-   (`3 ≠ 1 · 2`);
+2. **Grothendieck opfibration failure**: `opfibProj : posetCat posetOpfibOrder → posetCat posetArrowOrder`
+   is a Grothendieck opfibration (`opfibProj_isGrothendieckOpfib`) with constant fibers `D₂`
+   (`opfibProj_fibers_discrete2`), `Σ_mm(B) = (1, 1)`, `Σ_mm(F) = (2, 2)`, and Leinster
+   `χ(E) = 2 = 1 · 2`, yet `Σ_mm(E) = (3, 2)` (`3 ≠ 1 · 2`);
 3. **Bidirectional deviation from Leinster `χ`**: `catAsym 2` achieves `χ_mm = 1/2 < 1 = χ_Leinster`,
-   while `crownS3` achieves `χ_mm = 3 > 0 = χ_Leinster`;
+   while `crownS3Order` achieves `χ_mm = 3 > 0 = χ_Leinster` (via `w = (-1,-1,-1,1,1,1)`);
 4. **Non-monotonicity of non-adjoint functors**: explicit functors `1 → D₂` (`1 < 2`) and
    `D₂ → 1` (`2 > 1`) demonstrate that ordinary functors need not preserve or reverse `Σ_mm`. -/
 theorem minimax_euler_sharp_failure_boundaries :
@@ -2748,10 +2871,11 @@ theorem minimax_euler_sharp_failure_boundaries :
     -- (3) Bidirectional deviation from Leinster χ
     ((HasMinimaxSig (F := ℚ) (catAsym 2 (by decide)) (1 / 2) 1 ∧ (1 / 2 : ℚ) < 1) ∧
      (HasMinimaxSig (F := ℚ) (posetCat crownS3Order) 3 3 ∧
-      (∃ w u : Fin 6 → ℚ,
-        IsLeinsterWeighting ((posetCat crownS3Order).zetaMat ℚ) w ∧
-        IsLeinsterCoweighting ((posetCat crownS3Order).zetaMat ℚ) u ∧
-        (∑ j, w j) = 0 ∧ (∑ i, u i) = 0) ∧
+      (let w : Fin 6 → ℚ := ![-1, -1, -1, 1, 1, 1]
+       let u : Fin 6 → ℚ := ![1, 1, 1, -1, -1, -1]
+       IsLeinsterWeighting ((posetCat crownS3Order).zetaMat ℚ) w ∧
+       IsLeinsterCoweighting ((posetCat crownS3Order).zetaMat ℚ) u ∧
+       (∑ j, w j) = 0 ∧ (∑ i, u i) = 0) ∧
       (0 : ℚ) < 3)) ∧
     -- (4) Non-monotonicity of non-adjoint functors
     (Nonempty (FinFunctor catTerminal (catDiscrete 2)) ∧
@@ -2860,10 +2984,11 @@ theorem minimax_euler_sharp_failure_boundaries :
   -- (3) Bidirectional deviation from Leinster χ
   have h3 : (HasMinimaxSig (F := ℚ) (catAsym 2 (by decide)) (1 / 2) 1 ∧ (1 / 2 : ℚ) < 1) ∧
       (HasMinimaxSig (F := ℚ) (posetCat crownS3Order) 3 3 ∧
-       (∃ w u : Fin 6 → ℚ,
-         IsLeinsterWeighting ((posetCat crownS3Order).zetaMat ℚ) w ∧
-         IsLeinsterCoweighting ((posetCat crownS3Order).zetaMat ℚ) u ∧
-         (∑ j, w j) = 0 ∧ (∑ i, u i) = 0) ∧
+       (let w : Fin 6 → ℚ := ![-1, -1, -1, 1, 1, 1]
+        let u : Fin 6 → ℚ := ![1, 1, 1, -1, -1, -1]
+        IsLeinsterWeighting ((posetCat crownS3Order).zetaMat ℚ) w ∧
+        IsLeinsterCoweighting ((posetCat crownS3Order).zetaMat ℚ) u ∧
+        (∑ j, w j) = 0 ∧ (∑ i, u i) = 0) ∧
        (0 : ℚ) < 3) := by
     have hAsym2 : HasMinimaxSig (F := ℚ) (catAsym 2 (by decide)) (1 / 2) 1 := by
       have h := ((complementary_slackness_self_dual_and_unbounded_asymmetry_family (F := ℚ)).2.2.1
@@ -2882,7 +3007,7 @@ theorem minimax_euler_sharp_failure_boundaries :
       · have h' : ¬ (a = b ∨ (a.val < 3 ∧ 3 ≤ b.val ∧ a.val ≠ b.val - 3)) := h
         simp [h, h']
     refine ⟨⟨hAsym2, by norm_num⟩, ⟨by simpa using hCr,
-      ⟨![-1, -1, -1, 1, 1, 1], ![1, 1, 1, -1, -1, -1], ?_, ?_, ?_, ?_⟩, by norm_num⟩⟩
+      ⟨?_, ?_, ?_, ?_⟩, by norm_num⟩⟩
     · intro i; fin_cases i <;>
         simp [Matrix.mulVec, dotProduct, Fin.sum_univ_six, hCrZ]
     · intro j; fin_cases j <;>

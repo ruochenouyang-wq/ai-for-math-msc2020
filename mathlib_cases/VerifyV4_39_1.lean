@@ -3,7 +3,7 @@ import MathlibEven.V4.SincovStabilityChordal
 /-!
 # Comprehensive Axiom Audit for v4.0 Case `39-1` (`R23`): `SincovStabilityChordal.lean`
 
-Audits `#print axioms` on 100% of all 41 `theorem` and `lemma` declarations in
+Audits `#print axioms` on 100% of all 53 `theorem` and `lemma` declarations in
 `MathlibEven.V4.SincovStabilityChordal`, certifying that every declaration depends strictly
 on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`)
 with ZERO `sorryAx`, ZERO `Lean.ofReduceBool`, and ZERO custom axioms.
@@ -65,9 +65,23 @@ open SincovStabilityChordal
 -- Section 8: Universal-Vertex-Free Octahedron Boundary K_{2,2,2} = 1 (M8)
 #print axioms octahedron_exact_one_without_universal_vertex
 
--- Section 9: Minimal Super-Unity 6-Vertex Triangulated Disk Disk6 = 3/2 (M9)
+-- Section 9: 6-Vertex Super-Unity Triangulated Disk Disk6 = 3/2 (M9)
 #print axioms disk6_exact_three_halves_superunity_boundary
 
 -- Section 10: Unbounded C_4 & Genuine Mathlib ℝ sInf Instantiation (M10)
 #print axioms huConstReal_eq_of_exact
 #print axioms unbounded_c4_and_real_instantiation
+
+-- Section 11: Unbounded C_HU on Finite H¹(Cl(G)) = 0 Triangulated Grids (M11)
+#print axioms gridX_le
+#print axioms gridY_le
+#print axioms gridX_gridPt
+#print axioms gridY_gridPt
+#print axioms gridPt_gridX_gridY
+#print axioms gridDisk_h1_zero
+#print axioms gridDiskAreaFlow_skew
+#print axioms gridDiskAreaFlow_defect_le_one
+#print axioms gridDiskBoundary_isSimpleCycle
+#print axioms gridDiskBoundary_area_sum
+#print axioms gridDisk_h1_zero_and_lower_bound
+#print axioms gridDisk_h1_zero_unbounded_hu

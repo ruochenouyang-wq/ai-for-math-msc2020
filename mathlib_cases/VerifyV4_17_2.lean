@@ -1,9 +1,9 @@
 import MathlibEven.V4.LeibnizFeedbackLinearization
 
 /-!
-Standalone v4.0 axiom audit driver for `P4-02` (`17-2`, `LeibnizFeedbackLinearization`).
-Audits 100% of all 82 public `theorem`/`lemma` declarations plus 7 key constructive
-instances/equivalences (`89` total declarations).
+Standalone v5.1 axiom audit driver for `P4-02` (`17-2`, `LeibnizFeedbackLinearization`).
+Audits 100% of all 87 public `theorem`/`lemma` declarations plus 7 key constructive
+instances/equivalences (`94` total declarations).
 -/
 
 #print axioms LeibnizFeedbackLinearization.isCommutatorEquivariant_iff_lieBracket
@@ -79,7 +79,9 @@ instances/equivalences (`89` total declarations).
 #print axioms LeibnizFeedbackLinearization.sl2_hyperbolic_pell_orbit
 #print axioms LeibnizFeedbackLinearization.sl2FiberB_range_le_ker
 #print axioms LeibnizFeedbackLinearization.sl2_fiber_kalman_det
+#print axioms LeibnizFeedbackLinearization.sl2_fiberKalmanOp_eq_matrix_mulVec
 #print axioms LeibnizFeedbackLinearization.sl2_borel_pow_snd_one_eq_zero
+#print axioms LeibnizFeedbackLinearization.sl2_borel_kalmanOp_snd_one_eq_zero
 #print axioms LeibnizFeedbackLinearization.sl2_kalman_rank_switch_iff
 #print axioms LeibnizFeedbackLinearization.sl2_two_stage_reachability_witness
 #print axioms LeibnizFeedbackLinearization.equivariant_implies_weak_freeze
@@ -88,6 +90,9 @@ instances/equivalences (`89` total declarations).
 #print axioms LeibnizFeedbackLinearization.baseGain2D_equivariant
 #print axioms LeibnizFeedbackLinearization.pertGain2D_orbit_fst
 #print axioms LeibnizFeedbackLinearization.counterexample_2D_perturbation_blowup
+#print axioms LeibnizFeedbackLinearization.continuous_weak_orbit_freeze_iter_pow
+#print axioms LeibnizFeedbackLinearization.continuous_weak_orbit_freeze_iff
+#print axioms LeibnizFeedbackLinearization.continuous_markus_ode_of_weak_freeze
 
 #print axioms LeibnizFeedbackLinearization.LeibnizGain.instQuotLieRing
 #print axioms LeibnizFeedbackLinearization.LeibnizGain.instQuotLieAlgebra

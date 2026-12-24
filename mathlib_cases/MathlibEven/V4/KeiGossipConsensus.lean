@@ -2581,7 +2581,7 @@ def isAlex5P3Basin (s : Fin 3 → Alex5) : Bool :=
   decide ((s 0 = s 1 ∧ s 1 = s 2) ∨ (s 2).val = alex5Op (s 0).val (s 1).val ∨
     (s 0).val = alex5Op (s 1).val (s 2).val)
 
-/-- Affine-normalized trapped orbits on `Alex5` over `P_4` (`7` orbits = `140 / 625` trapped). -/
+/-- Affine-normalized trapped-state predicate on `Alex5` over `P_4`. -/
 def isAlex5P4TrappedNorm (b c d : ℕ) : Bool :=
   match b, c, d with
   | 0, 0, 1 => true
@@ -2819,7 +2819,7 @@ while keeping 1-step pairwise collapse (`Alex5 = (ℤ/5ℤ, 3(x + y) mod 5)`):
    100% 1-step pairwise collapse (`∀ x y, (psi (x, y)).1 = (psi (x, y)).2`);
 2. On `P_3`, the exact consensus basin size is `45 / 125` (trapped witness `(0, 0, 1)`);
 3. On `P_4` (`ν(P_4) = 2`, `4 % 3 ≠ 0`), global consensus STILL FAILS: the exact consensus basin
-   size is `485 / 625` (`140 / 625` trapped states across 7 affine orbits, witness `(0, 0, 0, 1)`). -/
+   size is `485` out of `625` states, with trapped witness `(0, 0, 0, 1)`. -/
 theorem non_kei_alexander_mod5_degeneration :
     (¬ Rack.IsInvolutory Alex5 ∧ ∀ x y : Alex5, (psi (x, y)).1 = (psi (x, y)).2) ∧
     (Fintype.card { s : Fin 3 → Alex5 // ReachesConsensus path3Graph s } = 45 ∧

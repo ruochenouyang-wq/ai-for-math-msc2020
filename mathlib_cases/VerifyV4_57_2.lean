@@ -32,23 +32,27 @@ open FoxColoringObservability
 #print axioms FoxColoringObservability.one_le_symObsNum
 #print axioms FoxColoringObservability.one_le_wirtNum
 
--- M4: General reduced-diagram lower bound
+-- M4: General reduced-diagram lower bound & formal lazy hypergraph burning bridge
 #print axioms FoxColoringObservability.reduced_diagram_sym_ge_two
+#print axioms FoxColoringObservability.crossingHypergraph_three_uniform
+#print axioms FoxColoringObservability.symStep_eq_lazyBurnStep_of_reduced
+#print axioms FoxColoringObservability.symObsNum_eq_lazyBurnNum_of_reduced
 
 -- M5 & M6: Borromean link strict three-tier separation (`1 < 2 < 3`) and char-2 inversion (`3 > 2`)
 #print axioms FoxColoringObservability.borromean_strict_three_tier_separation
 #print axioms FoxColoringObservability.borromean_char2_inversion
 
--- M7: Prime 3-bridge knot `8_5` (and bonus `8_20`) strict break below bridge number (`2 < 3`)
+-- M7: 8-crossing diagrams `knot85Diagram` (`8_5`) and `knot820Diagram` (`8_20`) strict separation (`2 < 3`)
 #print axioms FoxColoringObservability.knot85_sym_seed_01
 #print axioms FoxColoringObservability.knot85_wirt_seed_012
 #print axioms FoxColoringObservability.knot_8_5_strict_below_bridge
 
--- M8: General arc-identified connected-sum subadditivity, exact additivity & `foxNullity` additivity
+-- M8: General 1-arc-identified 1-sum gluing subadditivity, exact additivity & `foxNullity` additivity
 #print axioms FoxColoringObservability.connectSum_foxNullity
 #print axioms FoxColoringObservability.connectSum_sym_closed_union
 #print axioms FoxColoringObservability.connectSum_wirt_closed_union
 #print axioms FoxColoringObservability.connected_sum_observability_bounds
 
--- M9: Infinite linear-gap family `8_5^{\# m}` (`wirtNum - symObsNum = m → ∞`)
+-- M9: Infinite 1-sum linear-gap family `iterated85` (`wirtNum - symObsNum = m → ∞`)
+#print axioms FoxColoringObservability.iterated85_crossings_length
 #print axioms FoxColoringObservability.iterated_8_5_exact_linear_gap

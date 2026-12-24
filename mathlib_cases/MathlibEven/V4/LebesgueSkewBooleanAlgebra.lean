@@ -2839,9 +2839,9 @@ theorem lebesgue_commutativity_rigidity_and_non_sigma_finite_boundary :
    not_haveLebesgueDecomposition_count_volume,
    not_haveLebesgueDecomposition_count_volume_Icc⟩
 
-/-- Concrete `[Lean-Verified]` finite witness on `Fin 3` (`μ = (2, 1, 0)`, `ν = (1, 0, 3)`)
-and pushforward lax-defect witness `T : Fin 3 → Fin 2` (`0, 1 ↦ 0; 2 ↦ 1`,
-`μ' = (3, 2, 1)`, `ν' = (0, 5, 0)` with exact lax defect `3`). -/
+/-- Concrete finite witness on `Fin 3` (`μ = (2, 1, 0)`, `ν = (1, 0, 3)`)
+and existence of a measurable map `T : Fin 3 → Fin 2` and finite measures `μ' ν'` on `Fin 3`
+with exact pushforward lax defect `laxDefect T μ' ν' = 3`. -/
 theorem fin3_sbia_and_lax_defect_witness :
     let c : Measure (Fin 3) := Measure.count
     let f : Fin 3 → ℝ≥0∞ := ![2, 1, 0]

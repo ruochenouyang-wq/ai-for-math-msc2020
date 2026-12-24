@@ -3,8 +3,8 @@ import MathlibEven.V4.CSLHyperreflexivity
 /-!
 # Comprehensive Axiom Audit for v4.0 Case `47-2` (`R26`): `CSLHyperreflexivity.lean`
 
-Audits `#print axioms` on 100% of all 47 public `theorem` and `lemma` declarations in
-`MathlibEven.V4.CSLHyperreflexivity` (covering all main theorems `M1`–`M9` and all public
+Audits `#print axioms` on 100% of all 49 public `theorem` and `lemma` declarations in
+`MathlibEven.V4.CSLHyperreflexivity` (covering all main theorems `M1`–`M10` and all public
 supporting lemmas; the 9 `private` helper lemmas are transitively verified via the audited
 theorems that invoke them), certifying that every declaration depends strictly on standard
 Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`) with ZERO `sorryAx`,
@@ -77,3 +77,7 @@ open CSLHyperreflexivity
 #print axioms csl_tensor_strict_vee_a3
 #print axioms sperner_int2Dim_antichain
 #print axioms csl_sperner_integrality_gap_exact_and_unbounded
+
+-- Section 10: Order-embedding monotonicity & two-sided same-side bottom separation (M10)
+#print axioms dim2Star_le_of_orderEmbedding
+#print axioms csl_tensor_same_side_bottom_dichotomy

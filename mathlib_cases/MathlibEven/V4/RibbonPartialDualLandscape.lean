@@ -3906,7 +3906,7 @@ theorem d6_eulerGenus_eq (A : Finset (Fin 6)) :
     2. `eulerGenus d6Ribbon = 4`;
     3. Layer `k = 1`: EVERY single-edge partial dual has `eulerGenus = 6` (`IsStrictLocalMin d6Ribbon`);
     4. Layer `k = 2`: EVERY 2-edge partial dual has `eulerGenus = 4` (2-opt cannot escape!);
-    5. Layer `k = 3`: Escape occurs at `{0, 2, 4}` with `eulerGenus = 2` (exact escape radius `ρ = 3`);
+    5. Layer `k = 3`: Escape occurs at a 3-edge subset (`∃ A, A.card = 3 ∧ eulerGenus (partialDual d6Ribbon A) = 2`, exact escape radius `ρ = 3`);
     6. Global minimum is `2` (`∀ A, 2 ≤ eulerGenus (partialDual d6Ribbon A)`), and `¬ IsGlobalMin d6Ribbon`. -/
 theorem D6_strict_non_global_min_and_layers :
     IsOrientable d6Ribbon ∧

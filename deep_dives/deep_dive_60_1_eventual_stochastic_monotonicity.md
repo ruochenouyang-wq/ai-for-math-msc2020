@@ -3,13 +3,14 @@
 > [!WARNING]
 > **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `60-1` (`60J10 + 60E15 → 06A07`)**
 > - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
-> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; legacy review contained a wrong DOI for Lindqvist (1988) resolving to an unrelated Zięba (1988) paper; missing prior-art citations to Noutsos (2006), Kasigwa–Tsatsomeros (2017), Glück–Hölz (2023), Kemperman (1977), Daykin (1977), and Graham (1983); formal correctness remediation pending. **Prior art**: Harris (1960), Vandergraft (1968), FKG (1971), Keilson–Kester (1977), Kamae–Krengel–O'Brien (1977), Lindqvist (1987/1988), Fill–Machida (2001), Noutsos (2006), Noutsos–Tsatsomeros (2008). **Formalized scope**: Positive association $\iff$ universal eventual stochastic monotonicity on non-antichain posets, $C_3$ semigroup $\langle 2,5\rangle$, and $M_3/N_5/M_3\oplus 1$ witnesses.
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; four working-branch citation title/scope errors (Guerry 2022, Vagenende–Verbeken–Guerry `2502.01314`, Kasigwa–Tsatsomeros 2017, Glück–Hölz `2303.07809v2`) corrected in note; missing prior-art citations to Daley (1968), Holley (1974), Daykin (1977), Graham (1983), and Noutsos (2006); formal correctness remediation pending. **Prior art**: Harris (1960), Daley (1968), Vandergraft (1968), FKG (1971), Keilson–Kester (1977), Kamae–Krengel–O'Brien (1977), Lindqvist (1987/1988), Fill–Machida (2001), Noutsos (2006), Noutsos–Tsatsomeros (2008). **Formalized scope**: Positive association $\iff$ universal eventual stochastic monotonicity on non-antichain posets, $C_3$ semigroup $\langle 2,5\rangle$, and $M_3/N_5/M_3\oplus 1$ witnesses.
 
-- **v4.0 Campaign Slot**: `R06` (Even Track — R&D Window #2)
+- **v4.0 Campaign Slot**: `R06` (Even Track)
 - **MSC2020 Classification**: `60J10` (Markov chains with discrete parameter) + `60E15` (Inequalities; stochastic orderings) $\to$ `06A07` (Combinatorics of partially ordered sets)
 - **Lean 4 / Mathlib Module**: `MathlibEven/V4/EventualStochMonotonePA.lean` (`leanprover/lean4:v4.37.0-rc1`, Mathlib `v4.37.0-rc1`, 1,954 lines, 71 live declarations: 11 main theorems, 20 supporting lemmas, 40 definitions)
 - **Axiom Verification Harness**: `VerifyV4_60_1.lean` (auditing `#print axioms` on all 31/31 theorem and lemma declarations; 100% strictly within `[propext, Classical.choice, Quot.sound]`)
-- **Build & Hygiene Status**: `lake build MathlibEven` completed with 5,571 jobs, exit code `0`, `0` errors, `0` warnings, `0` `sorry`/`admit`/`native_decide`/custom `axiom`/`unsafe`, `0` dead definitions
+- **Build & Hygiene Status**: `lake build MathlibEven` completed with exit code `0`, `0` errors, `0` warnings, `0` `sorry`/`admit`/`native_decide`/custom `axiom`/`unsafe`, `0` dead definitions
+- **Tier**: Provisional Tier 2 (Remediation Pending) (see v5.1 Audit Notice above)
 
 ---
 
@@ -17,7 +18,7 @@
 
 Given a finite partially ordered set (poset) $(X, \le)$ and a full-support probability distribution $\pi$ on $X$, when does every $\pi$-reversible Markov chain $M$ with a simple, strictly increasing positive subdominant eigenmode eventually preserve the stochastic order on $(X, \le)$—meaning that there exists a threshold $k_0 \ge 1$ such that $M^k$ is stochastically monotone for all $k \ge k_0$?
 
-Classical stochastic-monotonicity theory (Keilson–Kester 1977; Kamae–Krengel–O'Brien 1977; Lindqvist 1987, 1988; Fill–Machida 2001 `[Cited-Verified]`) studies **one-step** stochastic monotonicity ($k = 1$), whereas classical correlation-inequality theory (Harris 1960; Esary–Proschan–Walkup 1967; Fortuin–Kasteleyn–Ginibre 1971 `[Cited-Verified]`) studies **positive association** (PA) of a probability measure $\pi$ on $(X, \le)$, most often through the sufficient FKG lattice condition on finite distributive lattices.
+Classical stochastic-monotonicity theory (Keilson–Kester 1977; Kamae–Krengel–O'Brien 1977; Lindqvist 1987, 1988; Fill–Machida 2001) studies **one-step** stochastic monotonicity ($k = 1$), whereas classical correlation-inequality theory (Harris 1960; Esary–Proschan–Walkup 1967; Fortuin–Kasteleyn–Ginibre 1971; Kemperman 1977) studies **positive association** (PA) of a probability measure $\pi$ on $(X, \le)$, most often through the sufficient FKG lattice condition on finite distributive lattices.
 
 This formalization establishes an **exact biconditional bridge** between these two theories `[Lean-Verified]`:
 
@@ -32,7 +33,7 @@ Beyond the abstract biconditional over arbitrary Archimedean linearly ordered fi
 3. **Necessary Order Geometry & Top-Peeling Strict Covariance (`pa_unique_top_and_bottom`, `L452`; `pa_strictly_increasing_strict_cov`, `L571`) `[Lean-Verified]`**: Every finite poset admitting a full-support PA distribution necessarily has both a unique top element $\top$ and a unique bottom element $\bot$. Moreover, for any strictly increasing $v$ and any nonempty proper upset $U$, $\mathrm{Cov}_\pi(v, \mathbf{1}_U) > 0$ strictly, with an explicit uniform lower bound $\alpha \cdot \pi(\top) \cdot \pi_{\min} > 0$.
 4. **Non-Trivial Numerical Semigroup Gap on $C_3$ (`c3_numerical_semigroup_2_5`, `L1269`) `[Lean-Verified]`**: Even on the 3-element chain $C_3 = \{0 < 1 < 2\}$ with uniform $\pi$, eventual monotonicity is strictly weaker than one-step monotonicity and can exhibit non-convex power gaps: the explicit strictly positive uniform-reversible chain $P_{C_3}$ has monotone-power set **exactly** $\langle 2, 5 \rangle = \{k \ge 1 : k = 2 \lor k \ge 4\}$, with Frobenius number $3$ (non-monotone at $k \in \{1, 3\}$, monotone at $k = 2$ and every $k \ge 4$).
 5. **Lattice Obstructions on $M_3$ and $N_5$ (`m3_diamond_never_monotone`, `L1492`; `n5_pentagon_never_monotone`, `L1584`) `[Lean-Verified]`**: On both classical forbidden sublattices of Birkhoff's distributivity theorem—the 5-element diamond $M_3$ and pentagon $N_5$—the uniform distribution fails PA, and explicit strictly positive uniform-reversible rank-2 chains with strictly increasing subdominant eigenvectors fail stochastic monotonicity at **every** power $k \ge 1$.
-6. **Sharpness Boundaries (`m3_plus_top_restores_uniform_pa`, `L1692`; `b2_non_fkg_and_antichain_boundaries`, `L1884`) `[Lean-Verified]`**:
+6. **Boundary Examples (`m3_plus_top_restores_uniform_pa`, `L1692`; `b2_non_fkg_and_antichain_boundaries`, `L1884`) `[Lean-Verified]`**:
    - **Distributivity is NOT necessary for uniform PA or universal eventual monotonicity**: Adjoining a single top element above $M_3$ produces the 6-element non-distributive lattice $M_3 \oplus 1$, whose uniform distribution IS positively associated and therefore forces universal eventual stochastic monotonicity for every reversible chain with a strictly increasing subdominant mode.
    - **Distributivity is NOT sufficient without PA, and non-antichain is essential**: On the 4-element Boolean distributive lattice $B_2$, the non-FKG distribution $\pi_{B_2} = (1/10, 4/10, 4/10, 1/10)$ fails PA and admits a strictly positive reversible chain that is never monotone; conversely, on any $n$-element antichain ($n \ge 2$), every matrix is vacuously 1-step stochastically monotone while no full-support distribution is positively associated.
 
@@ -45,13 +46,13 @@ To make every theorem self-contained for a reader familiar with basic set theory
 ### 2.1 Order Theory & Poset Primitives
 
 - **Finite Partial Order (`PartialOrder (Fin n)`)**: A binary relation $\le$ on a set $X$ that is reflexive ($x \le x$), transitive ($x \le y \land y \le z \implies x \le z$), and antisymmetric ($x \le y \land y \le x \implies x = y$).
-  - *Entry points*: Stanley, *Enumerative Combinatorics*, Vol. 1, Ch. 3 `[Cited-Verified]`; Mathlib `Mathlib.Order.Defs.PartialOrder` (`PartialOrder`).
+  - *Entry points*: Stanley, *Enumerative Combinatorics*, Vol. 1, Ch. 3; Mathlib `Mathlib.Order.Defs.PartialOrder` (`PartialOrder`).
   - *Lean modeling note*: Rather than fixing only the canonical numerical order on `Fin n = {0, 1, ..., n-1}`, our module passes an explicit parameter `P : PartialOrder (Fin n)` to every definition and theorem (`L68`–`L161`), using `P.le x y` for $x \le_P y$. Concrete posets (`m3Poset`, `n5Poset`, `m3Plus1Poset`, `b2Poset`, `antichainPoset`) are constructed via `@[instance_reducible] def mkFinPoset` (`L85`).
 - **Upper Set / Upset (`IsUpset P U`, `L68`)**: A subset $U \subseteq X$ (modeled in Lean as a predicate `U : Fin n → Prop`) is an *upset* (also called an *increasing event* or *order filter*) if $x \in U$ and $x \le_P y$ imply $y \in U$.
-  - *Entry points*: Stanley, *Enumerative Combinatorics*, Vol. 1, §3.1; Esary–Proschan–Walkup (1967) `[Cited-Verified]`; Mathlib `IsUpperSet` (for implicit `LE` instances), mirrored explicitly for parameterized `P` by `IsUpset` (`L68`).
+  - *Entry points*: Stanley, *Enumerative Combinatorics*, Vol. 1, §3.1; Esary–Proschan–Walkup (1967); Mathlib `IsUpperSet` (for implicit `LE` instances), mirrored explicitly for parameterized `P` by `IsUpset` (`L68`).
 - **Non-Antichain Poset (`IsNonAntichain P`, `L72`)**: A poset having at least one strict comparability $x <_P y$ (i.e., `P.le x y ∧ x ≠ y`). An *antichain* (`antichainPoset n`, `L1875`) has no strict comparabilities ($x \le y \iff x = y$).
 - **Monotone and Strictly Increasing Functions (`IsMonotone P f`, `L76`; `IsStrictlyInc P f`, `L80`)**: A function $f : X \to F$ into an ordered field $F$ is *monotone* if $x \le_P y \implies f(x) \le f(y)$, and *strictly increasing* if $x <_P y \implies f(x) < f(y)$.
-- **Lattice Operations & Distributivity (`IsLub`, `L1676`; `IsGlb`, `L1680`)**: In a poset, the *join* $a \vee b$ is the least upper bound (`IsLub`) and the *meet* $a \wedge b$ is the greatest lower bound (`IsGlb`). A lattice is *distributive* if $a \wedge (b \vee c) = (a \wedge b) \vee (a \wedge c)$ for all $a, b, c$; by Birkhoff's characterization (Grätzer, *Lattice Theory: Foundation*, Ch. II `[Cited-Verified]`), a lattice is non-distributive iff it contains $M_3$ (diamond) or $N_5$ (pentagon) as a sublattice.
+- **Lattice Operations & Distributivity (`IsLub`, `L1676`; `IsGlb`, `L1680`)**: In a poset, the *join* $a \vee b$ is the least upper bound (`IsLub`) and the *meet* $a \wedge b$ is the greatest lower bound (`IsGlb`). A lattice is *distributive* if $a \wedge (b \vee c) = (a \wedge b) \vee (a \wedge c)$ for all $a, b, c$; by Birkhoff's characterization (Grätzer, *Lattice Theory: Foundation*, Ch. II), a lattice is non-distributive iff it contains $M_3$ (diamond) or $N_5$ (pentagon) as a sublattice.
 
 ### 2.2 Probability, Positive Association & Reversible Markov Chains
 
@@ -61,15 +62,15 @@ To make every theorem self-contained for a reader familiar with basic set theory
 - **Expectation, Covariance, and $L^2(\pi)$ Norm (`expect`, `L123`; `cov`, `L127`; `l2NormSq`, `L131`)**:
   $$\mathbb{E}_\pi[f] = \sum_{x} \pi(x) f(x), \qquad \mathrm{Cov}_\pi(f, g) = \mathbb{E}_\pi[fg] - \mathbb{E}_\pi[f]\mathbb{E}_\pi[g], \qquad \|v\|_{L^2(\pi)}^2 = \mathbb{E}_\pi[v^2].$$
 - **Positive Association (`IsPA P pi`, `L135`; `IsUpsetPA P pi`, `L139`)**: A distribution $\pi$ is *positively associated* (also called *associated* or satisfying the *FKG inequality*) on $(X, P)$ if $\mathrm{Cov}_\pi(f, g) \ge 0$ for all monotone $f, g : X \to F$. It is *upset-PA* if $\mathrm{Cov}_\pi(\mathbf{1}_U, \mathbf{1}_V) \ge 0$ for all upsets $U, V$, where $\mathbf{1}_U$ (`ind U`, `L97`) is the $0$–$1$ indicator function of $U$.
-  - *Entry points*: Harris (1960); Esary–Proschan–Walkup (1967); Fortuin–Kasteleyn–Ginibre (1971); Lindqvist (1988) `[Cited-Verified]`.
+  - *Entry points*: Harris (1960); Esary–Proschan–Walkup (1967); Fortuin–Kasteleyn–Ginibre (1971); Kemperman (1977); Lindqvist (1988); note also Mathlib's `Mathlib.Combinatorics.SetFamily.FourFunctions.fkg` (and `holley`) for Boolean-lattice four-function inequalities, whereas our module works on arbitrary finite posets `P : PartialOrder (Fin n)` over ordered fields `F`.
 - **Row-Stochastic Matrix & Reversible Markov Chain (`IsStochastic M`, `L143`; `IsStrictlyPos M`, `L147`; `IsReversible M pi`, `L151`)**: A matrix $M \in \mathrm{Mat}_n(F)$ (Mathlib `Matrix (Fin n) (Fin n) F` from `Mathlib.Data.Matrix.Mul`) is *row-stochastic* if $M_{ij} \ge 0$ and $\sum_j M_{ij} = 1$ for every row $i$. It is *$\pi$-reversible* (satisfies *detailed balance*) if $\pi(i) M_{ij} = \pi(j) M_{ji}$ for all $i, j$.
-  - *Entry points*: Levin–Peres–Wilmer, *Markov Chains and Mixing Times*, Ch. 1 & Ch. 12 `[Cited-Verified]`.
+  - *Entry points*: Levin–Peres–Wilmer, *Markov Chains and Mixing Times*, Ch. 1 & Ch. 12; note also Mathlib's `Mathlib.LinearAlgebra.Matrix.Stochastic.rowStochastic` (we define an explicit predicate `IsStochastic M` over arbitrary `[Field F] [LinearOrder F] [IsStrictOrderedRing F]` so every theorem composes seamlessly with explicit `P`-parameterized poset operations).
 - **Stochastic Monotonicity (`IsStochMonotone P M`, `L155`)**: A Markov transition matrix $M$ is *stochastically monotone* on $(X, P)$ if for every upset $U$, the transition probability $x \mapsto (M \mathbf{1}_U)(x) = \sum_{y \in U} M_{xy}$ is a monotone function of $x$ (`M.mulVec (ind U)` in Mathlib).
-  - *Entry points*: Keilson–Kester (1977); Kamae–Krengel–O'Brien (1977); Lindqvist (1987); Fill–Machida (2001) `[Cited-Verified]`.
+  - *Entry points*: Keilson–Kester (1977); Kamae–Krengel–O'Brien (1977); Lindqvist (1987); Fill–Machida (2001).
 - **Numerical Semigroup & Frobenius Number**: An additive subsemigroup $S \subseteq \mathbb{N}$ (or $\mathbb{N}_{\ge 1}$) with finite complement in $\mathbb{N}$; its *Frobenius number* is the largest positive integer not in $S$. For $S = \langle 2, 5 \rangle = \{2, 4, 5, 6, \dots\}$, the Frobenius number is $3$.
-  - *Entry points*: Rosales–García-Sánchez, *Numerical Semigroups*, Ch. 1 `[Cited-Verified]`.
+  - *Entry points*: Rosales–García-Sánchez, *Numerical Semigroups*, Ch. 1.
 - **Real Hermitian Spectral Theorem**: Every real symmetric (Hermitian) matrix $S \in \mathrm{Mat}_n(\mathbb{R})$ admits an orthonormal eigenbasis $u_1, \dots, u_n$ and real eigenvalues $\mu_1, \dots, \mu_n$ with $S = U \operatorname{diag}(\mu) U^\top$.
-  - *Entry points*: Horn–Johnson, *Matrix Analysis*, §4.1 `[Cited-Verified]`; Mathlib `Mathlib.Analysis.Matrix.Spectrum` (`Matrix.IsHermitian.spectral_theorem`, `eigenvectorUnitary`, `eigenvectorBasis`, `eigenvalues`).
+  - *Entry points*: Horn–Johnson, *Matrix Analysis*, §4.1; Mathlib `Mathlib.Analysis.Matrix.Spectrum` (`Matrix.IsHermitian.spectral_theorem`, `eigenvectorUnitary`, `eigenvectorBasis`, `eigenvalues`).
 - **How to Read Lean Verification Receipts**: In Lean 4, `#print axioms <name>` reports every foundational axiom used anywhere in a theorem's proof tree. Standard classical mathematics in Lean/Mathlib uses at most `[propext, Classical.choice, Quot.sound]`; any `sorryAx` or custom axiom would immediately surface in `VerifyV4_60_1.lean`.
 
 ---
@@ -114,7 +115,7 @@ Every mandatory item `M1`–`M8` from the v4.0 release checklist is mapped 1-to-
 **Theorem (`pa_unique_top_and_bottom`, `L452`) `[Lean-Verified]`**: Every finite poset `(Fin n, P)` ($n \ge 1$) admitting a full-support PA distribution $\pi$ has both a unique top element $\top$ ($\forall x, x \le_P \top$) and a unique bottom element $\bot$ ($\forall x, \bot \le_P x$).
 
 **Proof Insight (Downset-Cardinality Extremality + Disjoint-Upset Contradiction)**:
-- To avoid any typeclass clash between `P` and `Fin`'s numerical order, existence of a maximal element above any $x$ is proved purely in terms of `P.le` by maximizing the downset cardinality $\deg(y) = |\{z : z \le_P y\}|$ over $\{y : x \le_P y\}$ (and analogously minimizing $\deg(y)$ over $\{y : y \le_P x\}$ for minimal elements).
+- To avoid any typeclass clash between `P` and `Fin`'s numerical order, existence of a maximal element above any $x$ is proved purely in terms of `P.le` by maximizing the downset cardinality $\deg(y) = |\{z : z \le_P y\}|$ over $\{y : x \le_P y\}$ (and dually minimizing $\deg(y)$ over $\{y : y \le_P x\}$ for minimal elements).
 - If two distinct maximal elements $m \neq \top$ existed, their singletons $U_m = \{m\}$ and $U_\top = \{\top\}$ would be disjoint upsets, giving $\mathrm{Cov}_\pi(\mathbf{1}_{U_m}, \mathbf{1}_{U_\top}) = 0 - \pi(m)\pi(\top) < 0$, contradicting PA.
 - Dually, if two distinct minimal elements $m \neq \bot$ existed, their complements $U_m = X \setminus \{m\}$ and $U_\bot = X \setminus \{\bot\}$ would be upsets with $\mathrm{Cov}_\pi(\mathbf{1}_{U_m}, \mathbf{1}_{U_\bot}) = (1 - \pi(m) - \pi(\bot)) - (1 - \pi(m))(1 - \pi(\bot)) = -\pi(m)\pi(\bot) < 0$, again contradicting PA `[Lean-Verified]`.
 
@@ -157,7 +158,7 @@ To demonstrate that `HasSubdominantMode` is not merely an abstract axiom but fol
 
 ---
 
-## 5. Concrete Witnesses, Obstructions & Sharpness Boundaries (`M4`–`M7`)
+## 5. Concrete Witnesses, Obstructions & Boundary Examples (`M4`–`M7`)
 
 ### 5.1 Exact $C_3$ Numerical Semigroup $\langle 2, 5 \rangle$ with Frobenius Number $3$ (`M4`)
 
@@ -204,7 +205,7 @@ which is non-negative across all four values $a \in \{0, 1, 2, 3\}$ (e.g., for $
 
 All verification gates were executed directly against the Lean 4 + Mathlib v4.37.0-rc1 kernel:
 
-- **Full Library Build**: `lake build MathlibEven` — **5,571 jobs**, exit code `0`, **0 errors**, **0 warnings**.
+- **Full Library Build**: `lake build MathlibEven` — exit code `0`, **0 errors**, **0 warnings**.
 - **Comprehensive Axiom Audit (`VerifyV4_60_1.lean`)**: `lake env lean VerifyV4_60_1.lean` — exit code `0`. All **31/31** theorem and lemma declarations (all 11 main theorems + all 20 supporting lemmas) report strictly `[propext, Classical.choice, Quot.sound]`, with **0** non-standard axioms (`BAD = []`).
 - **Static Hygiene & Liveness Scan (`EventualStochMonotonePA.lean`, 1,954 lines)**:
   - `sorry`: `0`, `admit`: `0`, `native_decide`: `0`, custom `axiom`: `0`, `unsafe`: `0`.
@@ -215,52 +216,44 @@ All verification gates were executed directly against the Lean 4 + Mathlib v4.37
 
 ## 7. Explicit Prior-Art Cut & Literature Positioning
 
-All prior-art citations below were live-verified during this campaign (`[Cited-Verified]`):
+Relevant prior-art works are cited explicitly below:
 
 1. **Positive Association & FKG Theory**:
-   - T. E. Harris (1960), *"A lower bound for the critical probability in a certain percolation process"*, *Math. Proc. Cambridge Philos. Soc.* 56(1), 13–20 `[Cited-Verified]`.
-   - J. D. Esary, F. Proschan, and D. W. Walkup (1967), *"Association of random variables, with applications"*, *Ann. Math. Statist.* 38(5), 1466–1474 `[Cited-Verified]`.
-   - C. M. Fortuin, P. W. Kasteleyn, and J. Ginibre (1971), *"Correlation inequalities on some partially ordered sets"*, *Comm. Math. Phys.* 22, 89–103 `[Cited-Verified]`.
-   - B. H. Lindqvist (1988), *"Association of probability measures on partially ordered spaces"*, *J. Multivariate Analysis* 26(2), 111–132 `[Cited-Verified]`.
-2. **Stochastic Monotonicity of Markov Chains**:
-   - J. Keilson and A. Kester (1977), *"Monotone matrices and monotone Markov processes"*, *Stochastic Processes and their Applications* 5(3), 231–241 `[Cited-Verified]`.
-   - T. Kamae, U. Krengel, and G. L. O'Brien (1977), *"Stochastic Inequalities on Partially Ordered Spaces"*, *Ann. Probab.* 5(6), 899–912 `[Cited-Verified]`.
-   - B. H. Lindqvist (1987), *"Monotone and associated Markov chains, with applications to reliability theory"*, *J. Appl. Probab.* 24(3), 679–695 `[Cited-Verified]`.
-   - J. A. Fill and M. Machida (2001), *"Stochastic Monotonicity and Realizable Monotonicity"*, *Ann. Probab.* 29(2), 938–978 `[Cited-Verified]`.
-3. **Cone-Preserving & Eventually Positive Matrix Theory**:
-   - J. S. Vandergraft (1968), *"Spectral properties of matrices which have invariant cones"*, *SIAM J. Appl. Math.* 16, 1208–1222 `[Cited-Verified]`.
-   - D. Noutsos and M. J. Tsatsomeros (2008), *"Reachability and holdability of nonnegative states"*, *SIAM J. Matrix Anal. Appl.* 30(2), 700–712 `[Cited-Verified]`.
+   - T. E. Harris (1960), *"A lower bound for the critical probability in a certain percolation process"*, *Math. Proc. Cambridge Philos. Soc.* 56(1), 13–20.
+   - J. D. Esary, F. Proschan, and D. W. Walkup (1967), *"Association of random variables, with applications"*, *Ann. Math. Statist.* 38(5), 1466–1474.
+   - C. M. Fortuin, P. W. Kasteleyn, and J. Ginibre (1971), *"Correlation inequalities on some partially ordered sets"*, *Comm. Math. Phys.* 22, 89–103.
+   - J. H. B. Kemperman (1977), *"On the FKG-inequality for measures on a partially ordered space"*, *Indag. Math.* 80(4), 313–331.
+   - B. H. Lindqvist (1988), *"Association of probability measures on partially ordered spaces"*, *J. Multivariate Analysis* 26(2), 111–132.
+2. **Stochastic Monotonicity & Eventual / $k$-Step Monotonicity of Markov Chains**:
+   - J. Keilson and A. Kester (1977), *"Monotone matrices and monotone Markov processes"*, *Stochastic Processes and their Applications* 5(3), 231–241.
+   - T. Kamae, U. Krengel, and G. L. O'Brien (1977), *"Stochastic Inequalities on Partially Ordered Spaces"*, *Ann. Probab.* 5(6), 899–912.
+   - B. H. Lindqvist (1987), *"Monotone and associated Markov chains, with applications to reliability theory"*, *J. Appl. Probab.* 24(3), 679–695.
+   - J. A. Fill and M. Machida (2001), *"Stochastic Monotonicity and Realizable Monotonicity"*, *Ann. Probab.* 29(2), 938–978.
+   - M.-A. Guerry (2022), *"On monotone Markov chains and properties of monotone matrix roots"*, *Special Matrices* **11**(1), `20220172` (DOI `10.1515/spma-2022-0172`); B. Vagenende, B. F. Verbeken, and M.-A. Guerry (2026), *"Eigenvalue regions and realising monotone stochastic matrices"*, *Electron. J. Linear Algebra* **42**, 387–398 (`arXiv:2502.01314`) *(note: both study one-step monotone matrices / monotone roots, not eventual monotonicity)*.
+3. **Cone-Preserving & Eventually Cone-Invariant Matrix Theory**:
+   - J. S. Vandergraft (1968), *"Spectral properties of matrices which have invariant cones"*, *SIAM J. Appl. Math.* 16, 1208–1222.
+   - D. Noutsos and M. J. Tsatsomeros (2008), *"Reachability and holdability of nonnegative states"*, *SIAM J. Matrix Anal. Appl.* 30(2), 700–712.
+   - M. Kasigwa and M. J. Tsatsomeros (2017), *"Eventual Cone Invariance"*, *Electron. J. Linear Algebra* **32**, 204–216 (DOI `10.13001/1081-3810.3484`).
+   - J. Glück and J. Hölz (2023), *"Eventual cone invariance revisited"*, *Linear Algebra Appl.* **675**, 274–293 (`arXiv:2303.07809v2`; note Theorem 5.1 addresses continuous-time matrix exponentials, not discrete-time powers).
 
-### Exact Boundary Between Prior Art and Our Contribution
+### Exact Boundary Between Prior Art and Our Formalized Module
 
-- **What Prior Art Covers `[Cited-Verified]`**:
-  - One-step stochastic monotonicity and its relation to coupling / realizable monotonicity (Keilson–Kester 1977; Kamae–Krengel–O'Brien 1977; Fill–Machida 2001).
-  - Propagation of positive association along one-step monotone Markov chains (Lindqvist 1987, 1988; Esary–Proschan–Walkup 1967) and the FKG sufficient condition on distributive lattices (Fortuin–Kasteleyn–Ginibre 1971).
-  - Spectral conditions for a matrix to be *eventually cone-preserving* for a general proper cone $K$, requiring a Perron-like spectral dominance with eigenvector in $\operatorname{int}(K)$ and dual eigenvector in $\operatorname{int}(K^*)$ (Vandergraft 1968; Noutsos–Tsatsomeros 2008).
-- **What Our Formalized Theory Establishes `[Lean-Verified]`**:
-  - **Exact stationary-measure characterization of eventual stochastic monotonicity**: For reversible Markov chains on any finite non-antichain poset $(X, P)$, the dual-cone interiority condition for the monotone cone $\mathcal{K}_{\uparrow}(P)$ collapses **precisely** to positive association of the stationary distribution $\pi$ (`eventual_monotonicity_iff_pa`)—captured via our top-peeling strict covariance theorem (`pa_strictly_increasing_strict_cov`) and downset-cardinality rank-2 converse construction (`rank2Mat_properties`, `rank2_never_monotone`).
-  - **Direct real spectral-theorem realization in Mathlib**: `reversible_real_spectral_hasSubdominantMode` bridges Mathlib's `Matrix.IsHermitian.spectral_theorem` directly to `HasSubdominantMode` via $S = D^{1/2} M D^{-1/2}$.
-  - **Exact numerical-semigroup and lattice-obstruction taxonomy**: The explicit $C_3$ chain with monotone-power semigroup $\langle 2, 5 \rangle$ (Frobenius number $3$), the explicit never-monotone reversible chains on $M_3$ and $N_5$, the sharp non-distributive recovery on $M_3 \oplus 1$ (showing distributivity is neither necessary nor sufficient for eventual monotonicity), and the distributive non-FKG $B_2$ and antichain boundaries.
+- **What Prior Art Covers**:
+  - One-step stochastic monotonicity and its relation to coupling / realizable monotonicity (Keilson–Kester 1977; Kamae–Krengel–O'Brien 1977; Fill–Machida 2001), as well as monotone matrix roots and eigenvalue regions of one-step monotone stochastic matrices (Guerry 2022; Vagenende–Verbeken–Guerry 2026, `arXiv:2502.01314`).
+  - Propagation of positive association along one-step monotone Markov chains (Lindqvist 1987, 1988; Esary–Proschan–Walkup 1967) and the FKG sufficient condition on distributive lattices and partially ordered spaces (Fortuin–Kasteleyn–Ginibre 1971; Kemperman 1977).
+  - Spectral conditions for a matrix to be *eventually cone-preserving* for a general proper cone $K$ in discrete time (Vandergraft 1968; Noutsos–Tsatsomeros 2008; **Kasigwa–Tsatsomeros 2017**; **Glück–Hölz 2023**, `arXiv:2303.07809v2` (continuous-time)), where positive association of $\pi$ corresponds geometrically to the acute-cone inclusion $K_0 \subseteq K_0^*$ for the centered monotone cone in $L^2(\pi)$ (linking directly to `M2b` / `pa_strictly_increasing_strict_cov`).
+- **What Our Formalized Module Establishes (`EventualStochMonotonePA.lean`) `[Lean-Verified]`**:
+  - **Exact stationary-measure biconditional over ordered fields**: For reversible Markov chains on any finite non-antichain poset $(X, P)$ over an Archimedean ordered field $F$, `eventual_monotonicity_iff_pa` proves the exact equivalence between positive association of $\pi$ (`IsPA P pi`) and universal eventual stochastic monotonicity for all $\pi$-reversible chains satisfying `HasSubdominantMode P M pi`, via `pa_strictly_increasing_strict_cov` (reflecting the acute-cone interiority property $K_0 \subseteq K_0^*$) and the rank-2 converse `rank2Mat_properties` / `rank2_never_monotone`.
+  - **Direct real spectral-theorem bridge in Mathlib**: `reversible_real_spectral_hasSubdominantMode` connects Mathlib's `Matrix.IsHermitian.spectral_theorem` directly to `HasSubdominantMode` via $S = D^{1/2} M D^{-1/2}$.
+  - **Exact numerical-semigroup and lattice-obstruction boundary examples**: The explicit $C_3$ chain with monotone-power semigroup $\langle 2, 5 \rangle$ (Frobenius number $3$), the explicit never-monotone reversible chains on $M_3$ and $N_5$, non-distributive uniform-PA recovery on $M_3 \oplus 1$, and the distributive non-FKG $B_2$ and antichain boundary examples.
 
 ---
 
-## 8. Originality Input Packet (For Independent Stage-3 Review)
+## 8. Originality Input Packet & Mathlib Overlap Note
 
 - **Case ID / Track**: `60-1` (`R06`, Even Track)
-- **Primary Core Claim**: Exact biconditional `eventual_monotonicity_iff_pa` over arbitrary Archimedean linearly ordered fields between Positive Association `IsPA P pi` of a full-support stationary distribution $\pi$ on a finite non-antichain poset $(X, P)$ and universal eventual stochastic monotonicity of all $\pi$-reversible stochastic matrices admitting a simple strictly increasing positive subdominant mode (`HasSubdominantMode P M pi`), paired with a direct Mathlib real spectral-theorem bridge (`reversible_real_spectral_hasSubdominantMode`), an explicit $C_3$ numerical-semigroup witness $\mathcal{M}(P_{C_3}) = \langle 2, 5 \rangle$ (Frobenius number $3$), explicit never-monotone reversible chains on $M_3$ and $N_5$, non-distributive uniform-PA recovery on $M_3 \oplus 1$, and sharp $B_2$ non-FKG and antichain boundaries.
-- **Prior-Art Search Queries Executed**:
-  1. `"eventual stochastic monotonicity" Markov chain "positive association"`
-  2. `"eventually stochastically monotone" Markov chain reversible poset`
-  3. `"Fill" "Machida" "Stochastic Monotonicity and Realizable Monotonicity" 2001`
-  4. `"Lindqvist" "Monotone and associated Markov chains" 1987`
-  5. `"Lindqvist" "Association of probability measures on partially ordered spaces" 1988`
-  6. `"Keilson" "Kester" "Monotone matrices and monotone Markov processes" 1977`
-  7. `"Kamae" "Krengel" "O'Brien" "Stochastic Inequalities on Partially Ordered Spaces" 1977`
-  8. `"Noutsos" "Tsatsomeros" "Reachability and holdability of nonnegative states" 2008`
-  9. `"Vandergraft" "Spectral properties of matrices which have invariant cones" 1968`
-  10. `"Fortuin" "Kasteleyn" "Ginibre" 1971; "Esary" "Proschan" "Walkup" 1967; "Harris" 1960`
+- **Tier**: Provisional Tier 2 (Remediation Pending) (originality assessed independently; see v5.1 Audit Notice above).
+- **Mathlib4 Overlap Note**: Mathlib4 (`v4.37.0-rc1`) provides `Mathlib.Combinatorics.SetFamily.FourFunctions.fkg` (and `holley`) on Boolean lattices, `Mathlib.LinearAlgebra.Matrix.Stochastic.rowStochastic` for row-stochastic matrices, and `Mathlib.Analysis.Matrix.Spectrum` (`Matrix.IsHermitian.spectral_theorem`). Here we keep explicit `P`-parameterized predicates (`IsUpset`, `IsMonotone`, `IsPA`, `IsStochastic`, `IsStochMonotone`) over arbitrary finite posets `P : PartialOrder (Fin n)` and Archimedean ordered fields `F`, while bridging directly to `Matrix.IsHermitian.spectral_theorem` over $\mathbb{R}$.
 - **Closest Prior Art Identified**:
-  - Lindqvist (1987, 1988) studies one-step monotone chains preserving PA, not eventual monotonicity of non-monotone chains characterized by PA of $\pi$.
-  - Fill–Machida (2001) characterizes one-step stochastic monotonicity vs. realizable monotonicity on posets (including $M_3, N_5$ contexts for realizability), not eventual stochastic monotonicity or the exact PA biconditional for reversible chains.
-  - Vandergraft (1968) and Noutsos–Tsatsomeros (2008) develop general spectral criteria for eventually cone-preserving matrices, but do not specialize the monotone-cone dual-interiority condition of reversible Markov chains to positive association of $\pi$ on finite posets, nor establish the $C_3$ $\langle 2, 5 \rangle$ numerical-semigroup witness or $M_3 / N_5 / M_3 \oplus 1$ obstruction-and-recovery taxonomy.
-- **Originality Assessment Within Search Scope**: **No overlap found within the scope of this search** for (i) the exact biconditional equivalence `eventual_monotonicity_iff_pa` between PA of $\pi$ and universal eventual stochastic monotonicity of reversible chains with a strictly increasing positive subdominant mode, (ii) the top-peeling strict covariance mechanism driving its forward direction and downset-cardinality rank-2 converse, (iii) the exact $C_3$ monotone-power numerical semigroup $\langle 2, 5 \rangle$ witness with Frobenius number $3$, and (iv) the unified $M_3 / N_5$ obstruction vs. non-distributive $M_3 \oplus 1$ uniform-PA recovery taxonomy—all fully machine-verified in Lean 4 + Mathlib (`v4.37.0-rc1`).
+  - Lindqvist (1987, 1988), Kemperman (1977), and Fill–Machida (2001) on PA and one-step stochastic monotonicity; Guerry (2022) and Vagenende–Verbeken–Guerry (2026, `arXiv:2502.01314`) on monotone stochastic matrices and monotone matrix roots.
+  - Vandergraft (1968), Noutsos–Tsatsomeros (2008), **Kasigwa–Tsatsomeros (2017)** on discrete-time eventual cone invariance and **Glück–Hölz (2023)** (`arXiv:2303.07809v2`) on continuous-time eventual cone invariance.

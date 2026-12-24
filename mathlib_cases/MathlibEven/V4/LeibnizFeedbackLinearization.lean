@@ -22,7 +22,7 @@ public import Mathlib.Tactic.NormNum
 /-!
 # Left Leibniz Embedding-Tensor Feedback Control (`17A32 → 93B52 / 93C55 / 93B05`)
 
-Mathlib-native v4.0 module (`P4-02`, Case `17-2`; Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`)
+Mathlib-native v5.1 module (`P4-02`, Case `17-2`; Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`)
 formalizing the algebraic and control-theoretic theory of commutator-equivariant state-dependent
 feedback gains `Θ : V →ₗ[k] Module.End k V` satisfying `Θ (Θ x y) = [Θ x, Θ y]`:
 
@@ -56,8 +56,10 @@ feedback gains `Θ : V →ₗ[k] Module.End k V` satisfying `Θ (Θ x y) = [Θ x
    - exact quotient `LieEquiv` to `sl₂(ℚ)`,
    - exact Gaussian-spiral orbit `(1 - i)^t`,
    - exact hyperbolic Pell orbit `v₀(t)² - 2 v₁(t)² = (-1)^t`,
-   - exact fiber Kalman determinant `det [b, (I + h ρ(X)) b] = h * c`,
-   - rank switch `1 ↔ 2` across the Borel hyperplane `c = 0`, and
+   - exact fiber Kalman matrix bridge (`sl2_fiberKalmanOp_eq_matrix_mulVec`) and determinant
+     `det [b, (I + h ρ(X)) b] = h * c`,
+   - `2`-step fiber surjectivity switch across the Borel hyperplane `c = 0` (with every `N`-step
+     image trapped in `w₁ = 0` on `c = 0` via `sl2_borel_kalmanOp_snd_one_eq_zero`), and
    - explicit 3-step two-stage quotient-switching reachability witness from `c = 0`;
 8. (`M8`) Exact symmetric-kernel characterization of weak orbit-freeze over any `CommRing k`
    with `IsUnit (2 : k)`: `(∀ x, Θ (Θ x x) = 0) ↔ (∀ x y, Θ (Θ x y + Θ y x) = 0)`;
@@ -66,7 +68,11 @@ feedback gains `Θ : V →ₗ[k] Module.End k V` satisfying `Θ (Θ x y) = [Θ x
      `equivariant = False`), and
    - 2D `ℚ²` single-entry perturbation `Θ(e₁)_{22} = 1` causing immediate divergence at `t = 2`
      (`25 ≠ 13`), exact recurrence `y_{t+1} = (y_t + 1)²`, and double-exponential growth
-     `y_t + 1 ≥ 2 ^ (2 ^ t)`.
+     `y_t + 1 ≥ 2 ^ (2 ^ t)`;
+10. (`M10`) Exact Banach-space continuous-time weak orbit-freeze equivalence
+    `(∀ x, Θ (Θ x x) = 0) ↔ (∀ x₀ t, Θ (exp (t • Θ x₀) x₀) = Θ x₀)` (`continuous_weak_orbit_freeze_iff`),
+    iterated power annihilation (`continuous_weak_orbit_freeze_iter_pow`), and continuous Markus ODE
+    linearization under weak orbit-freeze alone (`continuous_markus_ode_of_weak_freeze`).
 -/
 
 namespace LeibnizFeedbackLinearization
@@ -1404,6 +1410,27 @@ theorem sl2_fiber_kalman_det (h : ℚ) (X : SL2Q) :
   rw [sl2FiberKalmanMatrix, Matrix.det_fin_two]
   simp
 
+/-- Direct bridge connecting the `2`-step `sl2Gain` fiber Kalman operator to `sl2FiberKalmanMatrix`:
+since `fiberKalmanOp ... 2 u = (I + h • ρ(X)) b • u 0 + b • u 1`, its fiber component equals
+`(sl2FiberKalmanMatrix h X).mulVec ![u 1, u 0]`. -/
+theorem sl2_fiberKalmanOp_eq_matrix_mulVec (h : ℚ) (X : SL2Q) (v₀ : Fin 2 → ℚ) (u : Fin 2 → ℚ) :
+    (fiberKalmanOp sl2Gain h sl2FiberB (Submodule.Quotient.mk (X, v₀)) 2 u).2 =
+      (sl2FiberKalmanMatrix h X).mulVec ![u 1, u 0] := by
+  ext i
+  change (∑ j : Fin 2,
+    ((quotientTransitionOp sl2Gain h (Submodule.Quotient.mk (X, v₀))) ^ (2 - 1 - j.val))
+      (sl2FiberB (u j))).2 i = _
+  rw [Fin.sum_univ_two]
+  fin_cases i
+  · change (u 0 + h * (X.a * u 0 + X.b * 0)) + u 1 =
+      (sl2FiberKalmanMatrix h X).mulVec ![u 1, u 0] 0
+    simp [sl2FiberKalmanMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  · change (0 + h * (X.c * u 0 - X.a * 0)) + 0 =
+      (sl2FiberKalmanMatrix h X).mulVec ![u 1, u 0] 1
+    simp [sl2FiberKalmanMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+
 /-- Helper: on the Borel hyperplane `X.c = 0`, every power `(1 + h • sl2Gain (X, v₀))^m (0, w)`
 with `w 1 = 0` has second fiber coordinate identically `0`. -/
 theorem sl2_borel_pow_snd_one_eq_zero (h : ℚ) (X : SL2Q) (hc : X.c = 0) (v₀ : Fin 2 → ℚ) :
@@ -1426,10 +1453,32 @@ theorem sl2_borel_pow_snd_one_eq_zero (h : ℚ) (X : SL2Q) (hc : X.c = 0) (v₀ 
     · change p.2 1 + h * (X.c * p.2 0 - X.a * p.2 1) = 0
       rw [hc, h2]; ring
 
-/-- **`M7` (Quotient-Parameterized Kalman Rank Switch across the Borel Hyperplane `c = 0`)**:
+/-- On the Borel hyperplane `X.c = 0`, every `N`-step fiber Kalman image has second fiber
+coordinate identically `0`. -/
+theorem sl2_borel_kalmanOp_snd_one_eq_zero (h : ℚ) (X : SL2Q) (hc : X.c = 0)
+    (v₀ : Fin 2 → ℚ) (N : ℕ) (u : Fin N → ℚ) :
+    (fiberKalmanOp sl2Gain h sl2FiberB (Submodule.Quotient.mk (X, v₀)) N u).2 1 = 0 := by
+  change (∑ j : Fin N,
+    ((quotientTransitionOp sl2Gain h (Submodule.Quotient.mk (X, v₀))) ^ (N - 1 - j.val))
+      (sl2FiberB (u j))).2 1 = 0
+  have hsum : ∀ s : Finset (Fin N),
+      (∑ j ∈ s, ((quotientTransitionOp sl2Gain h (Submodule.Quotient.mk (X, v₀))) ^ (N - 1 - j.val))
+        (sl2FiberB (u j))).2 1 =
+      ∑ j ∈ s, (((quotientTransitionOp sl2Gain h (Submodule.Quotient.mk (X, v₀))) ^ (N - 1 - j.val))
+        (sl2FiberB (u j))).2 1 := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => rfl
+    | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, Prod.snd_add, Pi.add_apply, ih]
+  rw [hsum]
+  exact Finset.sum_eq_zero fun j _ =>
+    (sl2_borel_pow_snd_one_eq_zero h X hc v₀ (N - 1 - j.val) ![u j, 0] rfl).2
+
+/-- **`M7` (Quotient-Parameterized `2`-Step Fiber Surjectivity Switch across `c = 0`)**:
 For `h ≠ 0`, the `2`-step frozen fiber Kalman operator at `(X, v₀)` is surjective onto `ker sl2Gain`
-(rank `2`) **if and only if** `X.c ≠ 0` (off the Borel hyperplane; on `X.c = 0`, rank drops to `1`
-and every `N`-step Kalman image is trapped in `w₁ = 0`). -/
+**if and only if** `X.c ≠ 0` (off the Borel hyperplane; on `X.c = 0`, every `N`-step Kalman image is
+trapped in `w₁ = 0` by `sl2_borel_kalmanOp_snd_one_eq_zero`). -/
 theorem sl2_kalman_rank_switch_iff (h : ℚ) (hh : h ≠ 0) (X : SL2Q) (v₀ : Fin 2 → ℚ) :
     Function.Surjective
       (fiberKalmanMap sl2Gain h sl2FiberB sl2FiberB_range_le_ker
@@ -1669,7 +1718,7 @@ theorem pertGain2D_orbit_fst (t : ℕ) :
 /-- **`M9b` (2D Perturbation Immediate Divergence & Double-Exponential Blow-Up)**:
 Perturbing `baseGain2D` in a single matrix entry `Θ(e₁)_{22} = 1` produces `pertGain2D`, whose
 nonlinear orbit from `x₀ = (1, 1)` (`h = 1`):
-1. violates weak orbit-freeze and equivariance;
+1. violates weak orbit-freeze (hence also commutator equivariance via `equivariant_implies_weak_freeze`);
 2. satisfies the exact quadratic recurrence `y_{t+1} = (y_t + 1)²` for all `t : ℕ`;
 3. diverges immediately at `t = 2` from the linearized prediction (`25 ≠ 13`); and
 4. exhibits double-exponential blow-up `y_t + 1 ≥ 2 ^ (2 ^ t)` for all `t : ℕ`. -/
@@ -1728,5 +1777,105 @@ theorem counterexample_2D_perturbation_blowup :
   norm_num
 
 end M9_SharpBoundaries
+
+/-! ============================================================================
+    SECTION 10 (`M10`): CONTINUOUS-TIME WEAK ORBIT-FREEZE EQUIVALENCE
+    (RESOLUTION OF CONTINUOUS-TIME WEAK ORBIT-FREEZE VS. EQUIVARIANCE)
+    ============================================================================ -/
+
+section M10_ContinuousWeakOrbitFreeze
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Iterated power annihilation under weak orbit-freeze alone (NO commutator equivariance
+required): over `ℝ`, `∀ x, Θ (Θ x x) = 0` implies `∀ x₀ n, Θ (((Θ x₀) ^ (n + 1)) x₀) = 0` via
+polarization (`Θ (Θ x y + Θ y x) = 0`) and induction on `n`. -/
+theorem continuous_weak_orbit_freeze_iter_pow
+    (Θ : E →L[ℝ] (E →L[ℝ] E)) (hW : ∀ x : E, Θ (Θ x x) = 0) (x₀ : E) :
+    ∀ n : ℕ, Θ (((Θ x₀) ^ (n + 1)) x₀) = 0 := by
+  have hsym : ∀ x y : E, Θ (Θ x y + Θ y x) = 0 := by
+    intro x y
+    have hpol : Θ x y + Θ y x = Θ (x + y) (x + y) - Θ x x - Θ y y := by
+      simp only [map_add, add_apply]
+      abel
+    rw [hpol, map_sub, map_sub, hW (x + y), hW x, hW y, sub_self, sub_zero]
+  intro n
+  induction n with
+  | zero =>
+    rw [pow_one]
+    exact hW x₀
+  | succ n ih =>
+    rw [pow_succ']
+    set y : E := ((Θ x₀) ^ (n + 1)) x₀
+    change Θ (Θ x₀ y) = 0
+    have hxy := hsym x₀ y
+    rw [map_add, ih, zero_apply, map_zero, add_zero] at hxy
+    exact hxy
+
+/-- **`M10` (Exact Continuous-Time Weak Orbit-Freeze Equivalence on Real Banach Spaces)**:
+For EVERY real Banach space `E` and continuous linear gain `Θ : E →L[ℝ] (E →L[ℝ] E)`,
+weak orbit-freeze `∀ x, Θ (Θ x x) = 0` is **necessary and sufficient** for continuous-time
+gain invariance along all exponential orbits:
+`(∀ x, Θ (Θ x x) = 0) ↔ (∀ x₀ : E, ∀ t : ℝ, Θ ((NormedSpace.exp (t • Θ x₀)) x₀) = Θ x₀)`.
+(Continuous-time Markus quadratic ODE linearization follows in `continuous_markus_ode_of_weak_freeze`.) -/
+theorem continuous_weak_orbit_freeze_iff
+    [CompleteSpace E] (Θ : E →L[ℝ] (E →L[ℝ] E)) :
+    (∀ x : E, Θ (Θ x x) = 0) ↔
+    (∀ x₀ : E, ∀ t : ℝ, Θ ((NormedSpace.exp (t • Θ x₀)) x₀) = Θ x₀) := by
+  constructor
+  · intro hW x₀ t
+    let L : (E →L[ℝ] E) →L[ℝ] (E →L[ℝ] E) :=
+      Θ.comp (ContinuousLinearMap.apply ℝ E x₀)
+    have hsum : Summable (fun n : ℕ => ((n.factorial : ℝ)⁻¹ • (t • Θ x₀) ^ n)) :=
+      (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) (t • Θ x₀)).summable
+    have hexp : NormedSpace.exp (t • Θ x₀) =
+        ∑' n : ℕ, ((n.factorial : ℝ)⁻¹ • (t • Θ x₀) ^ n) :=
+      congrFun (NormedSpace.exp_eq_tsum (𝕂 := ℝ)) (t • Θ x₀)
+    change L (NormedSpace.exp (t • Θ x₀)) = Θ x₀
+    rw [hexp, L.map_tsum hsum]
+    rw [tsum_eq_single 0]
+    · simp [L]
+    · intro n hn
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+      change Θ (((((m + 1).factorial : ℝ)⁻¹ • (t • Θ x₀) ^ (m + 1))) x₀) = 0
+      rw [smul_pow, smul_smul, FunLike.coe_smul, Pi.smul_apply, map_smul,
+        continuous_weak_orbit_freeze_iter_pow Θ hW x₀ m, smul_zero]
+  · intro hinv x₀
+    have h1 : HasDerivAt (fun u : ℝ => NormedSpace.exp (u • Θ x₀))
+        (Θ x₀ * NormedSpace.exp ((0 : ℝ) • Θ x₀)) 0 :=
+      hasDerivAt_exp_smul_const' (Θ x₀) 0
+    have h2 : HasDerivAt (fun u : ℝ => (NormedSpace.exp (u • Θ x₀)) x₀)
+        ((Θ x₀ * NormedSpace.exp ((0 : ℝ) • Θ x₀)) x₀) 0 :=
+      (ContinuousLinearMap.apply ℝ E x₀).hasFDerivAt.comp_hasDerivAt 0 h1
+    have h3 : HasDerivAt (fun u : ℝ => Θ ((NormedSpace.exp (u • Θ x₀)) x₀))
+        (Θ ((Θ x₀ * NormedSpace.exp ((0 : ℝ) • Θ x₀)) x₀)) 0 :=
+      Θ.hasFDerivAt.comp_hasDerivAt 0 h2
+    have hconst : (fun u : ℝ => Θ ((NormedSpace.exp (u • Θ x₀)) x₀)) = fun _ => Θ x₀ :=
+      funext (hinv x₀)
+    have h0 : HasDerivAt (fun u : ℝ => Θ ((NormedSpace.exp (u • Θ x₀)) x₀)) 0 0 := by
+      rw [hconst]; exact hasDerivAt_const (0 : ℝ) (Θ x₀)
+    have heq := h3.unique h0
+    simpa using heq
+
+/-- Corollary: weak orbit-freeze alone suffices for exact continuous-time Markus quadratic ODE
+linearization `HasDerivAt x (Θ (x t) (x t)) t` on any real Banach space `E`. -/
+theorem continuous_markus_ode_of_weak_freeze
+    [CompleteSpace E] (Θ : E →L[ℝ] (E →L[ℝ] E)) (hW : ∀ x : E, Θ (Θ x x) = 0) (x₀ : E) :
+    let x : ℝ → E := fun t => (NormedSpace.exp (t • Θ x₀)) x₀
+    x 0 = x₀ ∧ (∀ t : ℝ, Θ (x t) = Θ x₀) ∧ (∀ t : ℝ, HasDerivAt x (Θ (x t) (x t)) t) := by
+  have hinv := (continuous_weak_orbit_freeze_iff Θ).mp hW x₀
+  refine ⟨by simp, hinv, fun t => ?_⟩
+  have h1 : HasDerivAt (fun u : ℝ => NormedSpace.exp (u • Θ x₀))
+      (Θ x₀ * NormedSpace.exp (t • Θ x₀)) t :=
+    hasDerivAt_exp_smul_const' (Θ x₀) t
+  have h2 : HasDerivAt (fun u : ℝ => (NormedSpace.exp (u • Θ x₀)) x₀)
+      ((Θ x₀ * NormedSpace.exp (t • Θ x₀)) x₀) t :=
+    (ContinuousLinearMap.apply ℝ E x₀).hasFDerivAt.comp_hasDerivAt t h1
+  have h3 : (Θ x₀ * NormedSpace.exp (t • Θ x₀)) x₀ =
+      Θ ((NormedSpace.exp (t • Θ x₀)) x₀) ((NormedSpace.exp (t • Θ x₀)) x₀) := by
+    rw [hinv t]; rfl
+  rwa [h3] at h2
+
+end M10_ContinuousWeakOrbitFreeze
 
 end LeibnizFeedbackLinearization

@@ -36,8 +36,8 @@ with social choice / Condorcet domains (`91B14`) over native Mathlib `Group`, `S
 5. `klein_tower_complete_classification_and_condorcet` (**M5**): Complete classification
    `LeftOrder (KleinTower r) ≃ (Fin r → Bool)` for all `r : ℕ`, non-abelianness for `r ≥ 2`,
    and unconditional closure under all odd voter counts `2k + 1`.
-6. `infinite_klein_tower_uncountable_condorcet_boundary` (**M6**): Uncountable non-finitely-generated
-   direct limit `KInf` satisfying `IsCondorcetDomain KInf` with Cantor diagonalization uncountability.
+6. `infinite_klein_tower_uncountable_condorcet_boundary` (**M6**) and `kinf_not_finitely_generated`:
+   Uncountable non-finitely-generated direct limit `KInf` with Cantor uncountability and `majOdd` closure.
 7. `z2_condorcet_failure_and_incomparable_convex_subgroups` (**M7**): Minimal `ℤ × ℤ`
    (`Multiplicative (ℤ × ℤ)`) 3-order Condorcet violation and incomparable convex `Subgroup`s.
 8. `bs12_rational_nonconradian_and_condorcet_failure` (**M8**): Exact Baumslag–Solitar group
@@ -437,8 +437,8 @@ theorem condorcet_obstruction_iff_magnitude_reversal {G : Type u} [Group G] :
     · exact hn3 h3
     · exact hn2 h2
 
-/-- Navas's 2-step Conradian left-order criterion:
-`P` is Conradian iff `∀ f g ∈ P, g <_P f * g^2` (i.e., `g⁻¹ * f * g^2 ∈ P`). -/
+/-- Exponent-2 Conradian left-order predicate:
+`∀ f g ∈ P, g <_P f * g^2` (i.e., `g⁻¹ * f * g^2 ∈ P`). -/
 def IsConradian {G : Type u} [Group G] (P : LeftOrder G) : Prop :=
   ∀ f g : G, P.pos f → P.pos g → P.pos (g⁻¹ * (f * (g * g)))
 
@@ -966,7 +966,7 @@ def ktGen {r : ℕ} (k : Fin r) : KleinTower r :=
 Complete classification and Condorcet rigidity for all finite Tararin Klein-bottle towers
 `KleinTower r` (`r : ℕ`):
 1. `KleinTower r` is non-abelian for every `r ≥ 2`;
-2. Exact bijection `LeftOrder (KleinTower r) ≃ (Fin r → Bool)` (`|LO(K_r)| = 2^r`);
+2. Exact bijection `LeftOrder (KleinTower r) ≃ (Fin r → Bool)` (cardinality `2^r` in `klein_tower_left_order_card`);
 3. Unconditional closure under every odd voter count `2k + 1` and `IsCondorcetDomain (KleinTower r)`. -/
 theorem klein_tower_complete_classification_and_condorcet :
     (∀ (r : ℕ) (hr : 2 ≤ r),
@@ -1666,7 +1666,7 @@ lemma kinfOrder_gen_iff (ε : ℕ → Bool) (k : ℕ) :
       dsimp [kleinOrder]; rw [htop]; simp [ktGen, hε]
 
 /-- **Main Theorem 7 (`infinite_klein_tower_uncountable_condorcet_boundary`, M6)**:
-Sharp non-finitely-generated boundary:
+Uncountable non-finitely-generated boundary (non-finite generation proved in `kinf_not_finitely_generated`):
 1. `kinfOrder : (ℕ → Bool) → LeftOrder KInf` is injective;
 2. `LO(KInf)` is **uncountable** (Cantor diagonalization: `¬ ∃ f : ℕ → LeftOrder KInf, Function.Surjective f`);
 3. Yet `IsCondorcetDomain KInf` still holds unconditionally. -/
@@ -2223,5 +2223,125 @@ theorem condorcet_quotient_descent_and_arrow_contrast :
   · intro h3
     have hval : F Ppp Ppp Pmm = Ppp := by ext x; rw [hF]; unfold maj3; tauto
     rw [h3] at hval; exact hne_pp_mm hval.symm
+
+/-! ## Section 7: Cardinality, Non-Finite Generation, and Odd-Voter Closure on `KInf` -/
+
+/-- Exact cardinality `|LO(KleinTower r)| = 2 ^ r` via the bijection `LeftOrder (KleinTower r) ≃ (Fin r → Bool)`. -/
+theorem klein_tower_left_order_card (r : ℕ) :
+    ∃ _ : Fintype (LeftOrder (KleinTower r)),
+      Fintype.card (LeftOrder (KleinTower r)) = 2 ^ r := by
+  classical
+  rcases klein_tower_complete_classification_and_condorcet.2.2.2.1 r with ⟨e⟩
+  let _ : Fintype (LeftOrder (KleinTower r)) := Fintype.ofEquiv (Fin r → Bool) e.symm
+  refine ⟨inferInstance, ?_⟩
+  rw [Fintype.card_congr e]
+  simp [Fintype.card_bool, Fintype.card_fin]
+
+/-- `KInf` is not finitely generated: no `Finset KInf` generates `⊤ : Subgroup KInf`. -/
+theorem kinf_not_finitely_generated :
+    ∀ S : Finset KInf, Subgroup.closure (S : Set KInf) ≠ ⊤ := by
+  classical
+  intro S htop
+  have hbound : ∃ R : ℕ, ∀ x ∈ S, ∀ i, R ≤ i → kinfEval x i = 0 := by
+    clear htop
+    induction S using Finset.induction_on with
+    | empty => exact ⟨0, fun _ hx => False.elim (Finset.notMem_empty _ hx)⟩
+    | @insert a s _ ih =>
+      rcases ih with ⟨R₁, hR1⟩
+      rcases kinf_exists_bound a with ⟨R₂, hR2⟩
+      refine ⟨max R₁ R₂, fun x hx i hi => ?_⟩
+      rcases Finset.mem_insert.mp hx with rfl | hxs
+      · exact hR2 i (le_trans (Nat.le_max_right _ _) hi)
+      · exact hR1 x hxs i (le_trans (Nat.le_max_left _ _) hi)
+  rcases hbound with ⟨R, hR⟩
+  let H : Subgroup KInf :=
+    { carrier := {x : KInf | ∀ i, R ≤ i → kinfEval x i = 0}
+      one_mem' := fun _ _ => rfl
+      mul_mem' := fun {x y} hx hy i hi => by
+        induction x using Quot.ind with
+        | _ a =>
+          induction y using Quot.ind with
+          | _ b =>
+            change ktiSign b i * a.seq i + b.seq i = 0
+            have ha : a.seq i = 0 := hx i hi
+            have hb : b.seq i = 0 := hy i hi
+            rw [ha, hb]; ring
+      inv_mem' := fun {x} hx i hi => by
+        induction x using Quot.ind with
+        | _ a =>
+          change -(ktiSign a i * a.seq i) = 0
+          have ha : a.seq i = 0 := hx i hi
+          rw [ha]; ring }
+  have hsub : Subgroup.closure (S : Set KInf) ≤ H :=
+    (Subgroup.closure_le H).mpr (fun x hx => hR x (Finset.mem_coe.mp hx))
+  have hmem : kinfGen R ∈ H := hsub (by rw [htop]; trivial)
+  have hzero : kinfEval (kinfGen R) R = 0 := hmem R (le_refl R)
+  have hone : kinfEval (kinfGen R) R = 1 := by
+    change (if h : R < R + 1 then (ktGen ⟨R, Nat.lt_succ_self R⟩).val ⟨R, h⟩ else 0) = 1
+    simp [ktGen]
+  omega
+
+/-- All odd-voter majority closure on `KInf`: for every `k : ℕ` and profile
+`ps : Fin (2 * k + 1) → LeftOrder KInf`, `majOdd ps` is itself a `LeftOrder KInf`. -/
+theorem kinf_odd_voter_condorcet (k : ℕ) (ps : Fin (2 * k + 1) → LeftOrder KInf) :
+    ∃ M : LeftOrder KInf, ∀ x : KInf, M.pos x ↔ majOdd ps x := by
+  classical
+  let ε : ℕ → Bool := fun n => decide (majOdd ps (kinfGen n))
+  refine ⟨kinfOrder ε, ?_⟩
+  have hfwd : ∀ x : KInf, majOdd ps x → (kinfOrder ε).pos x := by
+    intro x hmaj
+    rcases kinf_exists_bound x with ⟨r, hr⟩
+    have hx_emb : kinfEmbed r (kinfTrunc r x) = x := by
+      apply kinf_ext; intro i
+      change (if h : i < r then kinfEval x i else 0) = kinfEval x i
+      by_cases hi : i < r
+      · simp [hi]
+      · simp [hi]; exact (hr i (by omega)).symm
+    let qs : Fin (2 * k + 1) → LeftOrder (KleinTower r) := fun i => kinfRestrictOrder r (ps i)
+    rcases klein_tower_complete_classification_and_condorcet.2.2.2.2.1 r k qs with ⟨Mr, hMr⟩
+    rcases klein_tower_complete_classification_and_condorcet.2.2.1 r Mr with ⟨εr, hMr_eq⟩
+    have hε_eq : εr = fun j : Fin r => ε j.val := by
+      funext j
+      have hgen_emb : kinfEmbed r (ktGen j) = kinfGen j.val := by
+        apply kinf_ext; intro i
+        change (if h : i < r then (ktGen j).val ⟨i, h⟩ else 0) =
+          (if h : i < j.val + 1 then (ktGen ⟨j.val, Nat.lt_succ_self j.val⟩).val ⟨i, h⟩ else 0)
+        by_cases hij : i = j.val
+        · subst hij
+          simp [j.isLt, ktGen]
+        · by_cases hir : i < r <;> by_cases hij1 : i < j.val + 1 <;>
+            simp [hir, hij1, ktGen, Fin.ext_iff, hij]
+      have htop : topCoordAux r (ktGen j).val = some j := by
+        apply topCoordAux_eq_some_of
+        · simp [ktGen]
+        · intro i hi
+          have hne : i ≠ j := fun h => by subst h; exact Nat.lt_irrefl _ hi
+          simp [ktGen, hne]
+      have hiff : (εr j = true) ↔ majOdd ps (kinfGen j.val) := by
+        have h1 : (kleinOrder r εr).pos (ktGen j) ↔ (εr j = true) := by
+          dsimp [kleinOrder]; rw [htop]; simp [ktGen]
+        have h2 : (kleinOrder r εr).pos (ktGen j) ↔ majOdd qs (ktGen j) := by
+          rw [← hMr_eq]; exact hMr (ktGen j)
+        have h3 : majOdd qs (ktGen j) ↔ majOdd ps (kinfGen j.val) := by
+          simp [majOdd, qs, kinfRestrictOrder, hgen_emb]
+        exact h1.symm.trans (h2.trans h3)
+      dsimp [ε]
+      cases hval : εr j
+      · symm; apply decide_eq_false; intro hm; have ht := hiff.mpr hm; rw [hval] at ht; cases ht
+      · symm; exact decide_eq_true (hiff.mp hval)
+    have hmaj_q : majOdd qs (kinfTrunc r x) := by
+      simpa [majOdd, qs, kinfRestrictOrder, hx_emb] using hmaj
+    have hpos_r : (kleinOrder r (fun j => ε j.val)).pos (kinfTrunc r x) := by
+      rw [← hε_eq, ← hMr_eq]
+      exact (hMr (kinfTrunc r x)).mpr hmaj_q
+    exact ⟨r, hr, hpos_r⟩
+  intro x
+  constructor
+  · intro hx
+    have hne : x ≠ 1 := (kinfOrder ε).ne_one_of_pos hx
+    rcases (odd_voter_majority_antisym_trichotomy.1 k ps).2.2.1 x hne with hm | hmi
+    · exact hm
+    · exact False.elim ((kinfOrder ε).antisym hx (hfwd x⁻¹ hmi))
+  · exact hfwd x
 
 end LeftOrderCondorcet

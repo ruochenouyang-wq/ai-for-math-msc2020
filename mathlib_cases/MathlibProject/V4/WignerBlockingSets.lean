@@ -16,7 +16,7 @@ public import Mathlib.Tactic.Ring
   WignerBlockingSets.lean
   Lean 4 (v4.37.0-rc1) + Mathlib formalization (zero sorry, zero admit, zero native_decide)
   for MSC2020 Route `81-1` (`81P68 → 51E21` — Quantum Information → Finite Geometry):
-  **Original Exploration (v4.0 Redo R03 / Flagship Anchor #3)**:
+  **Case R03 (`81-1`)**:
   Quantum PSD Obstructions to Jamison Minimal Affine Blocking Sets in AG(2, p).
 
   Main results proved over ANY linearly ordered field `F` and its complexification
@@ -43,20 +43,20 @@ public import Mathlib.Tactic.Ring
     7. `no_line_minimal_blocking_all_odd_primes`: For EVERY odd prime `p ≥ 5`, NO quantum
        state `ρ` (pure or mixed) can have its non-negative Wigner support contained in ANY
        `(2p - 1)`-point affine blocking set containing a full affine line (vertical or sloped).
-    8. `ag25_blocking9_classification`: Complete in-Lean classification of ALL 9-point affine
-       blocking sets in `AG(2, 5)` (Case B3 empty; Case B4 reduces to 4 explicit `SL^{±}_2(F_5) ⋉ F_5^2`
-       orbit representatives).
+    8. `ag25_blocking9_classification`, `caseB4Rep_is_nonline_blocking9`, and
+       `caseB4Rep_orbits_pairwise_disjoint`: Complete in-Lean classification of ALL 9-point
+       affine blocking sets in `AG(2, 5)` into line-containing sets plus 4 distinct Case B4 orbits.
     9. `caseB4_all_four_orbits_exact_ldl_certs`: Exact `Q(ζ_5)` `LDL†` 5-term SOS certificates
        with small positive integer weights in `{1, 2, 3}` for all 4 Case B4 orbits.
-   10. `quantum_jamison_p5_strict_lower_bound`: Strict quantum-vs-polytope separation
-       `β_Q(5) ≥ 10 > 9 = β_W(5)` for EVERY quantum state `ρ` over ANY `OrdField F` with
-       primitive 5th root `ζ` (no sign assumption on `ζ.re`).
-   11. `p5_quantum_pure_state_upper_bound_13`: Explicit `p = 5` pure state `(-5, 1, 1, 1, 1)/√29`
-       achieving exact non-negative Wigner support size `13` (`10 ≤ β_Q(5) ≤ 13`).
+   10. `quantum_jamison_p5_strict_lower_bound`, `ag25_jamison_lower_bound`, `ag23_jamison_lower_bound`,
+       and `quantum_jamison_p5_exact_10`: Exact quantum-vs-polytope separation
+       `β_Q(3) = 5 = β_W(3)` and `β_Q(5) = 10 > 9 = β_W(5)` over ANY `OrdField F` (no sign assumption).
+   11. `p5_quantum_pure_state_upper_bound_13` & `p5_quantum_pure_state_upper_bound_12`: Explicit `p = 5`
+       pure states `(-5, 1, 1, 1, 1)` (size `13`) and `(-8, 7, 6, 2, 8)` (size `12`, `β_Q^pure(5) ≤ 12`).
 
   Prior-art attribution: Wootters (1987), Gross (2006) discrete Hudson theorem,
   Veitch–Ferrie–Gross–Emerson (2012/2014), Jamison (1977) / Brouwer–Schrijver (1978),
-  De Bièvre (2021/2023) discrete uncertainty.
+  DeBrota & Fuchs (2017), Jain & Prakash (2020), De Bièvre (2021/2023).
 -/
 
 namespace WignerBlockingSets
@@ -688,7 +688,7 @@ theorem cxPow_unit (z : Cx F) (hz : cxMul z (cxConj z) = cxOne) (k : Nat) :
       _ = cxMul cxOne cxOne := by rw [ih, hz]
       _ = cxOne := cxOne_mul cxOne
 
-/-- **Theorem 4 (`re_pow_unit_bounds`) — Peer-AI Ordered-Field Unit-Circle Bound**:
+/-- **Theorem 4 (`re_pow_unit_bounds`) — Ordered-Field Unit-Circle Bound**:
     For EVERY linearly ordered field `F`, EVERY unit-modulus `ζ : Cx F` (`ζ * conj ζ = 1`),
     and EVERY `k : Nat`, `-1 ≤ (ζ ^ k).re ≤ 1` (pure ordered-field algebra, zero trigonometry). -/
 theorem re_pow_unit_bounds (ζ : Cx F) (hunit : cxMul ζ (cxConj ζ) = cxOne) (k : Nat) :
@@ -1875,10 +1875,10 @@ theorem wigner_nonneg_support_is_blocking {p : Nat} (hp : IsOddPrime p) {ζ : Cx
     exact fNot_lt_of_le (hline_nonneg ℓ) hsum_neg
 
 /-- **Theorem 3 (`p3_quantum_saturates_jamison`)**:
-    Sharp phase-transition baseline at `p = 3`: over EVERY `OrdField F` with primitive
+    Qutrit upper-bound witness at `p = 3`: over EVERY `OrdField F` with primitive
     3rd root `ζ`, the pure state `ρ = (1/6) |v⟩⟨v|` (`v = (2, 1, 1)`) is a valid quantum
     state whose exact Wigner function is strictly positive on `twoLineSet 3` (size `5 = 2·3 - 1`)
-    and strictly negative on the 4 complement points (`β_Q(3) ≤ 5 = β_W(3)`). -/
+    and strictly negative on the 4 complement points (`β_Q(3) ≤ 5`; paired with `ag23_jamison_lower_bound` in Section 10). -/
 theorem p3_quantum_saturates_jamison {ζ : Cx F} (hζ : IsPrimRoot 3 ζ) :
     let v : Fin 3 → Cx F := fun i =>
       match i with | ⟨0, _⟩ => cxReal (fOfNat 2) | _ => cxOne
@@ -2280,7 +2280,7 @@ theorem line_blocking_sos_identity_all_odd_primes {p : Nat} (hp : IsOddPrime p) 
   have hpm2_pos : fLt (fZero : F) (fOfNat (p - 2)) := fOfNat_pos (by omega)
   have hpm2_ne : (fOfNat (p - 2) : F) ≠ fZero := (fNe_of_lt hpm2_pos).symm
   have hinv_pm2_pos : fLt (fZero : F) (fInv (fOfNat (p - 2))) := fInv_pos hpm2_pos
-  -- Part 1: Strict positivity `w_y(u) ≥ (p - 4) / (p - 2) > 0` via Peer-AI's ordered-field lemma!
+  -- Part 1: Strict positivity `w_y(u) ≥ (p - 4) / (p - 2) > 0` via the ordered-field unit-circle bound!
   have hwt_pos : ∀ u : Pt p,
       fLe (fMul (fOfNat (p - 4)) (fInv (fOfNat (p - 2)))) (lineWeight p ζ y u) ∧
       fLt fZero (lineWeight p ζ y u) := by
@@ -4839,7 +4839,7 @@ theorem clifford_conj_preserves_sos_cert {p : Nat} (hp : IsOddPrime p) {ζ : Cx 
             rw [this] at hsum; omega
       rw [Nat.add_mod _ g.tr.val p, hneg, Nat.mod_mod, ← Nat.add_mod (g.c.val * q.val + g.d.val * r.val) g.tr.val p]
 
-/-- **Theorem 7 (`no_line_minimal_blocking_all_odd_primes`) — FLAGSHIP UNIVERSAL OBSTRUCTION**:
+/-- **Theorem 7 (`no_line_minimal_blocking_all_odd_primes`) — UNIVERSAL LINE-BLOCKING OBSTRUCTION**:
     For EVERY odd prime `p ≥ 5`, EVERY `OrdField F` with primitive `p`-th root `ζ`,
     EVERY affine blocking set `B` in `AG(2, p)` of exact size `2p - 1` containing ANY full
     affine line `ℓ` (vertical or sloped), and EVERY quantum state `ρ` (pure or mixed):
@@ -7311,8 +7311,8 @@ theorem ag25_blocking9_classification (B : Pt 5 → Bool)
 end AG25Classification
 
 /-! ## Section 8: Exact Pure-Integer `Cyc5Z` SOS Certificates for All 4 Case B4 Orbits,
-    Strict Quantum–Jamison Separation `β_Q(5) ≥ 10 > 9 = β_W(5)`,
-    and Exact Pure-State Upper Bound `10 ≤ β_Q(5) ≤ 13` -/
+    Strict Quantum Lower Bound `β_Q(5) ≥ 10`,
+    and Pure-State Upper Bound `β_Q^pure(5) ≤ 13` (tightened to exact `β_Q(5) = 10` & `β_Q^pure(5) ≤ 12` in Section 10) -/
 
 section QuantumJamisonP5
 
@@ -7489,7 +7489,7 @@ section Cyc5ZSoundness
 variable {F : Type} [OrdField F]
 
 /-- Evaluation homomorphism `ℤ[ζ_5] → Cx F` sending `ζ_5 ↦ ζ`. -/
-private def evalCyc5Z (ζ : Cx F) (x : Cyc5Z) : Cx F :=
+def evalCyc5Z (ζ : Cx F) (x : Cyc5Z) : Cx F :=
   cxAdd (cxAdd (cxReal (fOfInt x.a0)) (cxScale (fOfInt x.a1) ζ))
         (cxAdd (cxScale (fOfInt x.a2) (cxPow ζ 2)) (cxScale (fOfInt x.a3) (cxPow ζ 3)))
 
@@ -8241,7 +8241,7 @@ theorem caseB4_all_four_orbits_exact_ldl_certs {F : Type} [OrdField F]
   · exact hasSOSCert_of_checkCert hζ hre (caseB4Rep 2) _ wtOrb2 pqOrb2 vOrb2 wtOrb2_pos wtOrb2_zero checkCert_orb2
   · exact hasSOSCert_of_checkCert hζ hre (caseB4Rep 3) _ wtOrb3 pqOrb3 vOrb3 wtOrb3_pos wtOrb3_zero checkCert_orb3
 
-/-! ### 8.4 Root-Sign Reduction, Subset Padding & Flagship Theorem 10 (`β_Q(5) ≥ 10 > 9 = β_W(5)`) -/
+/-! ### 8.4 Root-Sign Reduction, Subset Padding & Theorem 10 (`β_Q(5) ≥ 10 > 9`) -/
 
 section MainTheoremsP5
 variable {F : Type} [OrdField F]
@@ -8254,7 +8254,7 @@ private theorem primRoot5_re_ne_zero {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) : ζ.re
   rw [h0, fAdd_zero, fMul_zero, fAdd_zero] at hq
   exact (fNe_of_lt fZero_lt_one) hq
 
-private theorem primRoot5_sq_pos_re {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) (hneg : fLt ζ.re fZero) :
+theorem primRoot5_sq_pos_re {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) (hneg : fLt ζ.re fZero) :
     IsPrimRoot 5 (cxPow ζ 2) ∧ fLt fZero (cxPow ζ 2).re ∧
     ∀ (ρ : Mat 5 F) (q r : Fin 5),
       wigner 5 ζ ρ (q, r) = wigner 5 (cxPow ζ 2) ρ (q, ⟨(3 * r.val) % 5, Nat.mod_lt _ (by omega)⟩) := by
@@ -8419,14 +8419,14 @@ private theorem exists_superset_card9 (B : Pt 5 → Bool) (hle : cardAG B ≤ 9)
       · exact hu
   exact hstep (9 - cardAG B) B (by omega)
 
-/-- **Theorem 10 (`quantum_jamison_p5_strict_lower_bound`) — FLAGSHIP QUANTUM JAMISON SEPARATION AT `p = 5`**:
+/-- **Theorem 10 (`quantum_jamison_p5_strict_lower_bound`) — QUANTUM JAMISON SEPARATION AT `p = 5`**:
     For EVERY linearly ordered field `F`, EVERY primitive 5th root of unity `ζ` (with ZERO sign
     assumption on `ζ.re`), EVERY valid quantum state `ρ` on `ℂ^5` (pure or mixed), and EVERY
     subset `B ⊆ AG(2, 5)` of cardinality `|B| ≤ 9`, there exists a phase-space point `u ∉ B`
     with `W_ρ(u) ≥ 0`.
     Equivalently: **NO quantum state has its non-negative Wigner support contained in ANY
-    9-point subset of `AG(2, 5)`**, establishing the strict quantum–stabilizer separation
-    `β_Q(5) ≥ 10 > 9 = 2·5 - 1 = β_W(5)` (contrasting with `β_Q(3) = 5 = β_W(3)` in Theorem 3). -/
+    9-point subset of `AG(2, 5)`**, establishing `β_Q(5) ≥ 10` (paired with `ag25_jamison_lower_bound`
+    and `quantum_jamison_p5_exact_10` in Section 10 for exact `β_Q(5) = 10 > 9 = β_W(5)`). -/
 theorem quantum_jamison_p5_strict_lower_bound {ζ : Cx F} (hζ : IsPrimRoot 5 ζ)
     (ρ : Mat 5 F) (hρ : IsQuantumState 5 ρ)
     (B : Pt 5 → Bool) (hcard : cardAG B ≤ 9) :
@@ -8491,7 +8491,7 @@ def p5Upper13Pos (u : Pt 5) : Bool :=
   | 4, 1 | 4, 4 => true
   | _, _ => false
 
-private def vUpper13Z (i : Fin 5) : Int :=
+def vUpper13Z (i : Fin 5) : Int :=
   if i.val == 0 then -5 else 1
 
 private def qfUpper13Z (q r : Fin 5) : Cyc5Z :=
@@ -8965,6 +8965,1481 @@ theorem mathlib_p5_quantum_jamison_bracket_real :
     exact ⟨ρ, B, hρ, by rw [← cardAG_eq_finset_card]; exact hcard, hpos, hneg⟩
 
 end MathlibIntegration
+
+/-! ============================================================================
+    SECTION 10: EXACT JAMISON LOWER BOUNDS AT `p = 3, 5`, `M8` CONVERSE & ORBIT
+    DISTINCTNESS, EXACT `β_Q(5) = 10` RANK-2 MIXED WITNESS, AND `β_Q^pure(5) ≤ 12`
+    ============================================================================ -/
+
+section ExactTightBounds
+
+/-! ### 10.1 Pure-Kernel Jamison Lower Bound at `p = 3` (`β_W(3) = 5` & Exact `β_Q(3) = 5`) -/
+
+private def grid3Val (b00 b01 b02 b10 b11 b12 b20 b21 b22 : Bool) (q r : Nat) : Bool :=
+  match q, r with
+  | 0, 0 => b00 | 0, 1 => b01 | 0, 2 => b02
+  | 1, 0 => b10 | 1, 1 => b11 | 1, 2 => b12
+  | 2, 0 => b20 | 2, 1 => b21 | _, _ => b22
+
+private def grid3IsBlocking (b00 b01 b02 b10 b11 b12 b20 b21 b22 : Bool) : Bool :=
+  (b00 || b01 || b02) && (b10 || b11 || b12) && (b20 || b21 || b22) &&
+  (b00 || b10 || b20) && (b01 || b11 || b21) && (b02 || b12 || b22) &&
+  (b00 || b11 || b22) && (b01 || b12 || b20) && (b02 || b10 || b21) &&
+  (b00 || b12 || b21) && (b01 || b10 || b22) && (b02 || b11 || b20)
+
+private def grid3Pop (b00 b01 b02 b10 b11 b12 b20 b21 b22 : Bool) : Nat :=
+  boolNat b00 + boolNat b01 + boolNat b02 +
+  boolNat b10 + boolNat b11 + boolNat b12 +
+  boolNat b20 + boolNat b21 + boolNat b22
+
+private theorem ag23_all_grids_jamison :
+    ∀ b00 b01 b02 b10 b11 b12 b20 b21 b22 : Bool,
+      grid3IsBlocking b00 b01 b02 b10 b11 b12 b20 b21 b22 = true →
+      5 ≤ grid3Pop b00 b01 b02 b10 b11 b12 b20 b21 b22 := by
+  decide
+
+private theorem cardAG3_eq_sum9 (B : Pt 3 → Bool) :
+    cardAG B = grid3Pop (B (0, 0)) (B (0, 1)) (B (0, 2))
+                        (B (1, 0)) (B (1, 1)) (B (1, 2))
+                        (B (2, 0)) (B (2, 1)) (B (2, 2)) := by
+  have hrow : ∀ q : Fin 3, ((List.finRange 3).filter fun r => B (q, r)).length =
+      boolNat (B (q, 0)) + boolNat (B (q, 1)) + boolNat (B (q, 2)) := by
+    intro q
+    change (List.filter (fun r => B (q, r)) [0, 1, 2]).length = _
+    simp only [List.filter_cons, List.filter_nil, boolNat]
+    cases B (q, 0) <;> cases B (q, 1) <;> cases B (q, 2) <;> rfl
+  unfold cardAG grid3Pop
+  change List.foldl (fun acc q => acc + ((List.finRange 3).filter fun r => B (q, r)).length) 0 [0, 1, 2] = _
+  simp only [List.foldl_cons, List.foldl_nil, Nat.zero_add, hrow]
+  omega
+
+/-- **Jamison Lower Bound at `p = 3` (`ag23_jamison_lower_bound`)**:
+    Every affine blocking set `B` in `AG(2, 3)` has cardinality `cardAG B ≥ 5`,
+    establishing exact `β_W(3) = 5` alongside `stab_polytope_achieves_jamison_bound`. -/
+theorem ag23_jamison_lower_bound (B : Pt 3 → Bool) (hblock : IsBlockingSet 3 B) :
+    5 ≤ cardAG B := by
+  rw [cardAG3_eq_sum9]
+  apply ag23_all_grids_jamison
+  have hv : ∀ c : Fin 3, (B (c, 0) || B (c, 1) || B (c, 2)) = true := by
+    intro c
+    rcases hblock (AffineLine.vert c) with ⟨⟨q, r⟩, hmem, hBu⟩
+    dsimp [AffineLine.mem] at hmem; subst hmem
+    rcases r with ⟨r, hr⟩
+    match r with
+    | 0 => change B (q, 0) = true at hBu; simp [hBu]
+    | 1 => change B (q, 1) = true at hBu; simp [hBu]
+    | 2 => change B (q, 2) = true at hBu; simp [hBu]
+  have hs : ∀ a b : Fin 3,
+      (B (0, b) || B (1, ⟨(a.val + b.val) % 3, Nat.mod_lt _ (by omega)⟩) ||
+       B (2, ⟨(2 * a.val + b.val) % 3, Nat.mod_lt _ (by omega)⟩)) = true := by
+    intro a b
+    rcases hblock (AffineLine.slope a b) with ⟨⟨q, r⟩, hmem, hBu⟩
+    dsimp [AffineLine.mem] at hmem
+    rcases q with ⟨q, hq⟩
+    match q with
+    | 0 =>
+      have hr : r = b := Fin.ext (by simpa [Nat.mod_eq_of_lt b.isLt] using hmem)
+      rw [hr] at hBu; change B (0, b) = true at hBu; simp [hBu]
+    | 1 =>
+      have hr : r = ⟨(a.val + b.val) % 3, Nat.mod_lt _ (by omega)⟩ := Fin.ext (by simpa using hmem)
+      rw [hr] at hBu
+      change B (1, ⟨(a.val + b.val) % 3, Nat.mod_lt _ (by omega)⟩) = true at hBu
+      simp [hBu]
+    | 2 =>
+      have hr : r = ⟨(2 * a.val + b.val) % 3, Nat.mod_lt _ (by omega)⟩ := Fin.ext (by simpa [Nat.mul_comm] using hmem)
+      rw [hr] at hBu
+      change B (2, ⟨(2 * a.val + b.val) % 3, Nat.mod_lt _ (by omega)⟩) = true at hBu
+      simp [hBu]
+  unfold grid3IsBlocking
+  have h1 : (B (0, 0) || B (0, 1) || B (0, 2)) = true := hv 0
+  have h2 : (B (1, 0) || B (1, 1) || B (1, 2)) = true := hv 1
+  have h3 : (B (2, 0) || B (2, 1) || B (2, 2)) = true := hv 2
+  have h4 : (B (0, 0) || B (1, 0) || B (2, 0)) = true := hs 0 0
+  have h5 : (B (0, 1) || B (1, 1) || B (2, 1)) = true := hs 0 1
+  have h6 : (B (0, 2) || B (1, 2) || B (2, 2)) = true := hs 0 2
+  have h7 : (B (0, 0) || B (1, 1) || B (2, 2)) = true := hs 1 0
+  have h8 : (B (0, 1) || B (1, 2) || B (2, 0)) = true := hs 1 1
+  have h9 : (B (0, 2) || B (1, 0) || B (2, 1)) = true := hs 1 2
+  have h10 : (B (0, 0) || B (1, 2) || B (2, 1)) = true := hs 2 0
+  have h11 : (B (0, 1) || B (1, 0) || B (2, 2)) = true := hs 2 1
+  have h12 : (B (0, 2) || B (1, 1) || B (2, 0)) = true := hs 2 2
+  simp only [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12]
+  rfl
+
+/-- **Exact Qutrit Saturation (`p3_quantum_exact_5`)**:
+    Over EVERY linearly ordered field `F` and EVERY primitive 3rd root `ζ`:
+    1. Every qutrit quantum state `ρ` and every subset `B` with `cardAG B ≤ 4` leaves a point
+       `u ∉ B` with `0 ≤ W_ρ(u)` (`β_Q(3) ≥ 5`);
+    2. There exists a pure qutrit state achieving exact nonnegative support size `5` (`β_Q(3) ≤ 5`).
+    Thus `β_Q(3) = 5 = β_W(3)`. -/
+theorem p3_quantum_exact_5 {F : Type} [OrdField F] {ζ : Cx F} (hζ : IsPrimRoot 3 ζ) :
+    (∀ (ρ : Mat 3 F), IsQuantumState 3 ρ →
+      ∀ (B : Pt 3 → Bool), cardAG B ≤ 4 →
+      ∃ u : Pt 3, B u = false ∧ fLe fZero (wigner 3 ζ ρ u)) ∧
+    (∃ (ρ : Mat 3 F) (B : Pt 3 → Bool),
+      IsQuantumState 3 ρ ∧ cardAG B = 5 ∧
+      (∀ u : Pt 3, B u = true → fLt fZero (wigner 3 ζ ρ u)) ∧
+      (∀ u : Pt 3, B u = false → fLt (wigner 3 ζ ρ u) fZero)) := by
+  have hp3 : IsOddPrime 3 := ⟨by omega, by omega, fun d hd1 hd2 => by
+    have : d = 2 := by omega
+    subst this; decide⟩
+  constructor
+  · intro ρ hρ B hcard
+    exact Classical.byContradiction fun hnone => by
+      have hall_neg : ∀ u : Pt 3, B u = false → fLt (wigner 3 ζ ρ u) fZero := by
+        intro u hu
+        rcases OrdField.lt_total (wigner 3 ζ ρ u) fZero with hlt | heq | hgt
+        · exact hlt
+        · exact (hnone ⟨u, hu, Or.inr heq.symm⟩).elim
+        · exact (hnone ⟨u, hu, Or.inl hgt⟩).elim
+      have hblk := (wigner_nonneg_support_is_blocking hp3 hζ ρ hρ).2 B hall_neg
+      have hge5 := ag23_jamison_lower_bound B hblk
+      omega
+  · rcases p3_quantum_saturates_jamison hζ with ⟨hρ, hpos, hneg⟩
+    have hcard3 : cardAG (twoLineSet 3) = 5 := by decide
+    exact ⟨_, twoLineSet 3, hρ, hcard3, hpos, hneg⟩
+
+/-! ### 10.2 Pure-Kernel Jamison Lower Bound at `p = 5` (`β_W(5) = 9`) -/
+
+private def allLines5 : List (AffineLine 5) :=
+  ((List.finRange 5).map AffineLine.vert) ++
+  ((List.finRange 5).flatMap fun a => (List.finRange 5).map fun b => AffineLine.slope a b)
+
+private def allPts5 : List (Pt 5) :=
+  (List.finRange 5).flatMap fun q => (List.finRange 5).map fun r => (q, r)
+
+private theorem allLines5_length : allLines5.length = 30 := by decide
+
+private theorem pt_line_count_5 :
+    allPts5.all (fun u => (allLines5.filter fun ℓ => lineMemBool5 ℓ u).length == 6) = true := by
+  decide
+
+private theorem pair_line_count_5 :
+    allPts5.all (fun u => allPts5.all (fun v =>
+      decide (u = v) || ((allLines5.filter fun ℓ => lineMemBool5 ℓ u && lineMemBool5 ℓ v).length == 1))) = true := by
+  decide
+
+private theorem cardAG5_eq_count_allPts5 (B : Pt 5 → Bool) :
+    cardAG B = (allPts5.map (fun u => boolNat (B u))).sum := by
+  rw [cardAG5_eq_sum25]
+  change _ =
+    boolNat (B (0, 0)) + (boolNat (B (0, 1)) + (boolNat (B (0, 2)) + (boolNat (B (0, 3)) + (boolNat (B (0, 4)) +
+    (boolNat (B (1, 0)) + (boolNat (B (1, 1)) + (boolNat (B (1, 2)) + (boolNat (B (1, 3)) + (boolNat (B (1, 4)) +
+    (boolNat (B (2, 0)) + (boolNat (B (2, 1)) + (boolNat (B (2, 2)) + (boolNat (B (2, 3)) + (boolNat (B (2, 4)) +
+    (boolNat (B (3, 0)) + (boolNat (B (3, 1)) + (boolNat (B (3, 2)) + (boolNat (B (3, 3)) + (boolNat (B (3, 4)) +
+    (boolNat (B (4, 0)) + (boolNat (B (4, 1)) + (boolNat (B (4, 2)) + (boolNat (B (4, 3)) + (boolNat (B (4, 4)) + 0))))))))))))))))))))))))
+  omega
+
+private theorem list_sum_flatMap {α : Type} (xs : List α) (f : α → List Nat) :
+    (xs.flatMap f).sum = (xs.map fun x => (f x).sum).sum := by
+  induction xs with
+  | nil => rfl
+  | cons a t ih => simp [List.flatMap_cons, List.sum_append, ih]
+
+private theorem lineCard5_eq_sum_allPts5 (B : Pt 5 → Bool) (ℓ : AffineLine 5) :
+    lineCard5 B ℓ = (allPts5.map (fun u => if lineMemBool5 ℓ u && B u then 1 else 0)).sum := by
+  have hall : (allPts5.map (fun u => if lineMemBool5 ℓ u && B u then 1 else 0)).sum =
+      ((List.finRange 5).map (fun q =>
+        ((List.finRange 5).map (fun r => if lineMemBool5 ℓ (q, r) && B (q, r) then 1 else 0)).sum)).sum := by
+    unfold allPts5
+    rw [List.map_flatMap, list_sum_flatMap]
+    exact congrArg List.sum (List.map_congr_left fun q _ => by rw [List.map_map]; rfl)
+  rw [hall, lineCard5_eq_sum5]
+  cases ℓ with
+  | vert c =>
+    have hrow : ∀ q : Fin 5,
+        ((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.vert c) (q, r) && B (q, r) then 1 else 0)).sum =
+        if q = c then
+          boolNat (B (c, 0)) + boolNat (B (c, 1)) + boolNat (B (c, 2)) + boolNat (B (c, 3)) + boolNat (B (c, 4))
+        else 0 := by
+      intro q
+      change (if (q == c) && B (q, 0) then 1 else 0) +
+        ((if (q == c) && B (q, 1) then 1 else 0) +
+        ((if (q == c) && B (q, 2) then 1 else 0) +
+        ((if (q == c) && B (q, 3) then 1 else 0) +
+        ((if (q == c) && B (q, 4) then 1 else 0) + 0)))) = _
+      by_cases hqc : q = c
+      · subst hqc; simp [boolNat]; omega
+      · have hf : (q == c) = false := beq_false_of_ne hqc
+        simp [hqc, hf]
+    change _ =
+      ((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.vert c) (0, r) && B (0, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.vert c) (1, r) && B (1, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.vert c) (2, r) && B (2, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.vert c) (3, r) && B (3, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.vert c) (4, r) && B (4, r) then 1 else 0)).sum + 0))))
+    rw [hrow 0, hrow 1, hrow 2, hrow 3, hrow 4]
+    dsimp [AffineLine.pt]
+    have hpick : ∀ (k : Fin 5) (x : Nat),
+        x =
+        (if (0 : Fin 5) = k then x else 0) +
+        ((if (1 : Fin 5) = k then x else 0) +
+        ((if (2 : Fin 5) = k then x else 0) +
+        ((if (3 : Fin 5) = k then x else 0) +
+        ((if (4 : Fin 5) = k then x else 0) + 0)))) := by
+      intro ⟨k, hk⟩ x
+      match k with
+      | 0 => simp
+      | 1 => simp
+      | 2 => simp
+      | 3 => simp
+      | 4 => simp
+    exact hpick c _
+  | slope a b =>
+    have hrow : ∀ q : Fin 5,
+        ((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.slope a b) (q, r) && B (q, r) then 1 else 0)).sum =
+        boolNat (B (q, ⟨(a.val * q.val + b.val) % 5, Nat.mod_lt _ (by omega)⟩)) := by
+      intro q
+      let r0 : Fin 5 := ⟨(a.val * q.val + b.val) % 5, Nat.mod_lt _ (by omega)⟩
+      have hmem : ∀ r : Fin 5, lineMemBool5 (AffineLine.slope a b) (q, r) = (r == r0) := by
+        intro r; dsimp [lineMemBool5, r0]
+        by_cases hr : r = ⟨(a.val * q.val + b.val) % 5, Nat.mod_lt _ (by omega)⟩
+        · subst hr; simp
+        · have hne : r.val ≠ (a.val * q.val + b.val) % 5 := fun h => hr (Fin.ext h)
+          rw [beq_false_of_ne hne, beq_false_of_ne hr]
+      change (if lineMemBool5 (AffineLine.slope a b) (q, 0) && B (q, 0) then 1 else 0) +
+        ((if lineMemBool5 (AffineLine.slope a b) (q, 1) && B (q, 1) then 1 else 0) +
+        ((if lineMemBool5 (AffineLine.slope a b) (q, 2) && B (q, 2) then 1 else 0) +
+        ((if lineMemBool5 (AffineLine.slope a b) (q, 3) && B (q, 3) then 1 else 0) +
+        ((if lineMemBool5 (AffineLine.slope a b) (q, 4) && B (q, 4) then 1 else 0) + 0)))) =
+        boolNat (B (q, r0))
+      rw [hmem 0, hmem 1, hmem 2, hmem 3, hmem 4]
+      have hsum5 : ∀ k : Fin 5,
+          (if (0 == k) && B (q, 0) then 1 else 0) +
+          ((if (1 == k) && B (q, 1) then 1 else 0) +
+          ((if (2 == k) && B (q, 2) then 1 else 0) +
+          ((if (3 == k) && B (q, 3) then 1 else 0) +
+          ((if (4 == k) && B (q, 4) then 1 else 0) + 0)))) = boolNat (B (q, k)) := by
+        intro ⟨k, hk⟩
+        match k with
+        | 0 => simp [boolNat]
+        | 1 => simp [boolNat]
+        | 2 => simp [boolNat]
+        | 3 => simp [boolNat]
+        | 4 => simp [boolNat]
+      exact hsum5 r0
+    change _ =
+      ((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.slope a b) (0, r) && B (0, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.slope a b) (1, r) && B (1, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.slope a b) (2, r) && B (2, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.slope a b) (3, r) && B (3, r) then 1 else 0)).sum +
+      (((List.finRange 5).map (fun r => if lineMemBool5 (AffineLine.slope a b) (4, r) && B (4, r) then 1 else 0)).sum + 0))))
+    rw [hrow 0, hrow 1, hrow 2, hrow 3, hrow 4]
+    dsimp [AffineLine.pt]; omega
+
+private theorem list_sum_map_swap {α β : Type} (xs : List α) (ys : List β) (f : α → β → Nat) :
+    (xs.map fun x => (ys.map fun y => f x y).sum).sum =
+    (ys.map fun y => (xs.map fun x => f x y).sum).sum := by
+  induction xs with
+  | nil => simp
+  | cons a t ih =>
+    simp only [List.map_cons, List.sum_cons, ih]
+    clear ih
+    induction ys with
+    | nil => simp
+    | cons b s ihs => simp only [List.map_cons, List.sum_cons]; omega
+
+private theorem list_sum_map_add {α : Type} (xs : List α) (f g : α → Nat) :
+    (xs.map fun x => f x + g x).sum = (xs.map f).sum + (xs.map g).sum := by
+  induction xs with
+  | nil => simp
+  | cons a t ih => simp only [List.map_cons, List.sum_cons, ih]; omega
+
+private theorem list_sum_map_mul_left {α : Type} (c : Nat) (xs : List α) (f : α → Nat) :
+    (xs.map fun x => c * f x).sum = c * (xs.map f).sum := by
+  induction xs with
+  | nil => simp
+  | cons a t ih => simp only [List.map_cons, List.sum_cons, ih, Nat.mul_add]
+
+private theorem list_sum_map_mul_right {α : Type} (c : Nat) (xs : List α) (f : α → Nat) :
+    (xs.map fun x => f x * c).sum = (xs.map f).sum * c := by
+  induction xs with
+  | nil => simp
+  | cons a t ih => simp only [List.map_cons, List.sum_cons, ih, Nat.add_mul]
+
+private theorem list_sum_indicator_eq_filter_length {α : Type} (xs : List α) (p : α → Bool) :
+    (xs.map fun x => if p x then 1 else 0).sum = (xs.filter p).length := by
+  induction xs with
+  | nil => rfl
+  | cons a t ih =>
+    simp only [List.map_cons, List.sum_cons, List.filter_cons]
+    cases p a <;> simp [ih]; omega
+
+private theorem sum_lineCard5_eq_6_card (B : Pt 5 → Bool) :
+    (allLines5.map (fun ℓ => lineCard5 B ℓ)).sum = 6 * cardAG B := by
+  have h1 : (allLines5.map (fun ℓ => lineCard5 B ℓ)).sum =
+      (allLines5.map (fun ℓ => (allPts5.map (fun u => if lineMemBool5 ℓ u && B u then 1 else 0)).sum)).sum :=
+    congrArg List.sum (List.map_congr_left fun ℓ _ => lineCard5_eq_sum_allPts5 B ℓ)
+  rw [h1, list_sum_map_swap]
+  have hpt : ∀ u ∈ allPts5,
+      (allLines5.map (fun ℓ => if lineMemBool5 ℓ u && B u then 1 else 0)).sum = 6 * boolNat (B u) := by
+    intro u hu
+    have h6 := beq_iff_eq.mp (List.all_eq_true.mp pt_line_count_5 u hu)
+    cases hBu : B u
+    · simp only [Bool.and_false, Bool.false_eq_true, ↓reduceIte, boolNat, Nat.mul_zero]
+      have : ∀ (L : List (AffineLine 5)), (L.map fun _ => (0 : Nat)).sum = 0 := by
+        intro L; induction L with | nil => rfl | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]
+      exact this allLines5
+    · simp only [Bool.and_true, boolNat, ↓reduceIte, Nat.mul_one]
+      rw [list_sum_indicator_eq_filter_length, h6]
+  have h2 : (allPts5.map (fun u => (allLines5.map (fun ℓ => if lineMemBool5 ℓ u && B u then 1 else 0)).sum)).sum =
+      (allPts5.map (fun u => 6 * boolNat (B u))).sum :=
+    congrArg List.sum (List.map_congr_left hpt)
+  rw [h2, list_sum_map_mul_left, cardAG5_eq_count_allPts5]
+
+private theorem allPts5_nodup : allPts5.Nodup := by decide
+
+private theorem sum_lineCard5_pairs_eq_card_sq (B : Pt 5 → Bool) :
+    (allLines5.map (fun ℓ => lineCard5 B ℓ * (lineCard5 B ℓ - 1))).sum = cardAG B * (cardAG B - 1) := by
+  have hpair_line : ∀ ℓ : AffineLine 5,
+      lineCard5 B ℓ * (lineCard5 B ℓ - 1) =
+      (allPts5.map (fun u => (allPts5.map (fun v =>
+        if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum)).sum := by
+    intro ℓ
+    let f : Pt 5 → Nat := fun u => if lineMemBool5 ℓ u && B u then 1 else 0
+    have hc : lineCard5 B ℓ = (allPts5.map f).sum := lineCard5_eq_sum_allPts5 B ℓ
+    have hdiag : ∀ u ∈ allPts5,
+        (allPts5.map (fun v => if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum +
+        f u = f u * (allPts5.map f).sum := by
+      intro u hu
+      have hsplit : ∀ (xs : List (Pt 5)), xs.Nodup → u ∈ xs →
+          (xs.map (fun v => if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum + f u =
+          (xs.map (fun v => f u * f v)).sum := by
+        intro xs hnd hmem
+        induction xs with
+        | nil => cases hmem
+        | cons a t ih =>
+          rw [List.nodup_cons] at hnd
+          simp only [List.map_cons, List.sum_cons]
+          rcases List.mem_cons.mp hmem with rfl | ht
+          · have hneq : ∀ v ∈ t, (!decide (u = v)) = true := by
+              intro v hv
+              have : u ≠ v := fun h => hnd.1 (h ▸ hv)
+              simp [this]
+            have hcongr : (t.map (fun v => if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum =
+                (t.map (fun v => f u * f v)).sum :=
+              congrArg List.sum (List.map_congr_left fun v hv => by
+                rw [hneq v hv]; dsimp [f]
+                cases lineMemBool5 ℓ u <;> cases lineMemBool5 ℓ v <;> cases B u <;> cases B v <;> rfl)
+            have hself : f u * f u = f u := by dsimp [f]; cases lineMemBool5 ℓ u <;> cases B u <;> rfl
+            rw [hcongr, hself]
+            simp only [decide_true, Bool.not_true, Bool.false_and, Bool.false_eq_true, ↓reduceIte, Nat.zero_add]
+            omega
+          · have hne : u ≠ a := fun h => hnd.1 (h ▸ ht)
+            have hterm : (if (!decide (u = a)) && lineMemBool5 ℓ u && lineMemBool5 ℓ a && B u && B a then 1 else 0) =
+                f u * f a := by
+              simp only [hne, decide_false, Bool.not_false, Bool.true_and]
+              dsimp [f]; cases lineMemBool5 ℓ u <;> cases lineMemBool5 ℓ a <;> cases B u <;> cases B a <;> rfl
+            rw [hterm]
+            have := ih hnd.2 ht
+            omega
+      rw [hsplit allPts5 allPts5_nodup hu, list_sum_map_mul_left]
+    have hsum := congrArg List.sum (List.map_congr_left hdiag)
+    rw [list_sum_map_add, list_sum_map_mul_right, ← hc] at hsum
+    have hmul_sub : lineCard5 B ℓ * (lineCard5 B ℓ - 1) + lineCard5 B ℓ = lineCard5 B ℓ * lineCard5 B ℓ := by
+      cases lineCard5 B ℓ with
+      | zero => simp
+      | succ k => simp [Nat.mul_succ]
+    omega
+  have hlhs : (allLines5.map (fun ℓ => lineCard5 B ℓ * (lineCard5 B ℓ - 1))).sum =
+      (allPts5.map (fun u => (allPts5.map (fun v =>
+        (allLines5.map (fun ℓ =>
+          if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum)).sum)).sum := by
+    have h1 : (allLines5.map (fun ℓ => lineCard5 B ℓ * (lineCard5 B ℓ - 1))).sum =
+        (allLines5.map (fun ℓ => (allPts5.map (fun u => (allPts5.map (fun v =>
+          if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum)).sum)).sum :=
+      congrArg List.sum (List.map_congr_left fun ℓ _ => hpair_line ℓ)
+    rw [h1, list_sum_map_swap]
+    exact congrArg List.sum (List.map_congr_left fun u _ => list_sum_map_swap allLines5 allPts5 _)
+  rw [hlhs]
+  have hinner : ∀ u ∈ allPts5, ∀ v ∈ allPts5,
+      (allLines5.map (fun ℓ =>
+        if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum =
+      if (!decide (u = v)) && B u && B v then 1 else 0 := by
+    intro u hu v hv
+    by_cases huv : u = v
+    · subst huv
+      simp only [decide_true, Bool.not_true, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+      have : ∀ (L : List (AffineLine 5)), (L.map fun _ => (0 : Nat)).sum = 0 := by
+        intro L; induction L with | nil => rfl | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]
+      exact this allLines5
+    · have hpair := List.all_eq_true.mp (List.all_eq_true.mp pair_line_count_5 u hu) v hv
+      simp only [huv, decide_false, Bool.false_or, beq_iff_eq] at hpair
+      simp only [huv, decide_false, Bool.not_false, Bool.true_and]
+      cases hBu : B u <;> cases hBv : B v
+      · simp only [Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+        have : ∀ (L : List (AffineLine 5)), (L.map fun _ => (0 : Nat)).sum = 0 := by
+          intro L; induction L with | nil => rfl | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]
+        exact this allLines5
+      · simp only [Bool.and_false, Bool.and_true, Bool.false_eq_true, ↓reduceIte]
+        have : ∀ (L : List (AffineLine 5)), (L.map fun _ => (0 : Nat)).sum = 0 := by
+          intro L; induction L with | nil => rfl | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]
+        exact this allLines5
+      · simp only [Bool.and_false, Bool.and_true, Bool.false_eq_true, ↓reduceIte]
+        have : ∀ (L : List (AffineLine 5)), (L.map fun _ => (0 : Nat)).sum = 0 := by
+          intro L; induction L with | nil => rfl | cons _ _ ih => simp only [List.map_cons, List.sum_cons, ih]
+        exact this allLines5
+      · simp only [Bool.and_true, ↓reduceIte]
+        rw [list_sum_indicator_eq_filter_length, hpair]
+  have h2 : (allPts5.map (fun u => (allPts5.map (fun v =>
+      (allLines5.map (fun ℓ =>
+        if (!decide (u = v)) && lineMemBool5 ℓ u && lineMemBool5 ℓ v && B u && B v then 1 else 0)).sum)).sum)).sum =
+      (allPts5.map (fun u => (allPts5.map (fun v =>
+        if (!decide (u = v)) && B u && B v then 1 else 0)).sum)).sum :=
+    congrArg List.sum (List.map_congr_left fun u hu =>
+      congrArg List.sum (List.map_congr_left fun v hv => hinner u hu v hv))
+  rw [h2]
+  have hdiag2 : ∀ u ∈ allPts5,
+      (allPts5.map (fun v => if (!decide (u = v)) && B u && B v then 1 else 0)).sum + boolNat (B u) =
+      boolNat (B u) * (allPts5.map (fun v => boolNat (B v))).sum := by
+    intro u hu
+    have hsplit : ∀ (xs : List (Pt 5)), xs.Nodup → u ∈ xs →
+        (xs.map (fun v => if (!decide (u = v)) && B u && B v then 1 else 0)).sum + boolNat (B u) =
+        (xs.map (fun v => boolNat (B u) * boolNat (B v))).sum := by
+      intro xs hnd hmem
+      induction xs with
+      | nil => cases hmem
+      | cons a t ih =>
+        rw [List.nodup_cons] at hnd
+        simp only [List.map_cons, List.sum_cons]
+        rcases List.mem_cons.mp hmem with rfl | ht
+        · have hneq : ∀ v ∈ t, (!decide (u = v)) = true := by
+            intro v hv; have : u ≠ v := fun h => hnd.1 (h ▸ hv); simp [this]
+          have hcongr : (t.map (fun v => if (!decide (u = v)) && B u && B v then 1 else 0)).sum =
+              (t.map (fun v => boolNat (B u) * boolNat (B v))).sum :=
+            congrArg List.sum (List.map_congr_left fun v hv => by
+              rw [hneq v hv]; cases B u <;> cases B v <;> rfl)
+          have hself : boolNat (B u) * boolNat (B u) = boolNat (B u) := by cases B u <;> rfl
+          rw [hcongr, hself]
+          simp only [decide_true, Bool.not_true, Bool.false_and, Bool.false_eq_true, ↓reduceIte, Nat.zero_add]
+          omega
+        · have hne : u ≠ a := fun h => hnd.1 (h ▸ ht)
+          have hterm : (if (!decide (u = a)) && B u && B a then 1 else 0) = boolNat (B u) * boolNat (B a) := by
+            simp only [hne, decide_false, Bool.not_false, Bool.true_and]
+            cases B u <;> cases B a <;> rfl
+          rw [hterm]
+          have := ih hnd.2 ht
+          omega
+    rw [hsplit allPts5 allPts5_nodup hu, list_sum_map_mul_left]
+  have hsum2 := congrArg List.sum (List.map_congr_left hdiag2)
+  rw [list_sum_map_add, list_sum_map_mul_right, ← cardAG5_eq_count_allPts5] at hsum2
+  have hmul_sub : cardAG B * (cardAG B - 1) + cardAG B = cardAG B * cardAG B := by
+    cases cardAG B with
+    | zero => simp
+    | succ k => simp [Nat.mul_succ]
+  omega
+
+private def sz8B3Mem (rMiss q1 q2 q3 q4 q r : Nat) : Bool :=
+  if q == 0 then
+    (r != 0) && (r != rMiss)
+  else
+    (q == 1 && r == 0) ||
+    (q == q1 && r == (1 * q1) % 5) ||
+    (q == q2 && r == (2 * q2) % 5) ||
+    (q == q3 && r == (3 * q3) % 5) ||
+    (q == q4 && r == (4 * q4) % 5)
+
+private def hasZeroLine5 (mem : Nat → Nat → Bool) : Bool :=
+  ([0, 1, 2, 3, 4].any fun c => lineCount5Aux mem true c 0 == 0) ||
+  ([0, 1, 2, 3, 4].any fun a =>
+    [0, 1, 2, 3, 4].any fun b => lineCount5Aux mem false a b == 0)
+
+private theorem allSz8B3Bad_decide :
+    ([1, 2, 3, 4].all fun rMiss =>
+      [1, 2, 3, 4].all fun q1 =>
+        [1, 2, 3, 4].all fun q2 =>
+          [1, 2, 3, 4].all fun q3 =>
+            [1, 2, 3, 4].all fun q4 =>
+              hasZeroLine5 (sz8B3Mem rMiss q1 q2 q3 q4)) = true := by
+  decide
+
+private theorem exists_zero_line_of_hasZeroLine5 (B : Pt 5 → Bool) (mem : Nat → Nat → Bool)
+    (hEq : ∀ u : Pt 5, B u = mem u.1.val u.2.val) (hbad : hasZeroLine5 mem = true) :
+    ∃ L : AffineLine 5, lineCard5 B L = 0 := by
+  unfold hasZeroLine5 at hbad
+  rcases Bool.or_eq_true_iff.mp hbad with hv | hs
+  · rcases List.any_eq_true.mp hv with ⟨c, hc_mem, hcnt⟩
+    have hc5 : c < 5 := by simp at hc_mem; omega
+    refine ⟨AffineLine.vert ⟨c, hc5⟩, ?_⟩
+    rw [← (lineCount5Aux_eq_lineCard5 B mem (fun q r => hEq (q, r))).1 ⟨c, hc5⟩]
+    exact beq_iff_eq.mp hcnt
+  · rcases List.any_eq_true.mp hs with ⟨a, ha_mem, hs2⟩
+    rcases List.any_eq_true.mp hs2 with ⟨b, hb_mem, hcnt⟩
+    have ha5 : a < 5 := by simp at ha_mem; omega
+    have hb5 : b < 5 := by simp at hb_mem; omega
+    refine ⟨AffineLine.slope ⟨a, ha5⟩ ⟨b, hb5⟩, ?_⟩
+    rw [← (lineCount5Aux_eq_lineCard5 B mem (fun q r => hEq (q, r))).2 ⟨a, ha5⟩ ⟨b, hb5⟩]
+    exact beq_iff_eq.mp hcnt
+
+/-- **Jamison Lower Bound at `p = 5` (`ag25_jamison_lower_bound`)**:
+    Every affine blocking set `B` in `AG(2, 5)` has cardinality `cardAG B ≥ 9`,
+    establishing exact `β_W(5) = 9` alongside `stab_polytope_achieves_jamison_bound`. -/
+theorem ag25_jamison_lower_bound (B : Pt 5 → Bool) (hblock : IsBlockingSet 5 B) :
+    9 ≤ cardAG B := by
+  by_contra hlt
+  have hle8 : cardAG B ≤ 8 := by omega
+  -- Case 1: Some line has ≥ 5 points (`lineCard5 B ℓ = 5`)
+  by_cases h5 : ∃ ℓ : AffineLine 5, lineCard5 B ℓ = 5
+  · rcases h5 with ⟨ℓ, hℓ5⟩
+    let P0 : Pt 5 := ℓ.pt (by omega) 0
+    have hP0 : ℓ.mem P0 := by
+      cases ℓ with
+      | vert c => rfl
+      | slope a b => dsimp [P0, AffineLine.pt, AffineLine.mem]
+    let g := ag25_norm_line_map ℓ P0
+    have hspec := ag25_norm_line_map_spec ℓ P0 hP0
+    let B1 : Pt 5 → Bool := fun u => B ((affMap5_inv g).apply (by omega) u)
+    have hB1_card : cardAG B1 = cardAG B := affMap5_cardAG (affMap5_inv g) B
+    have hB1_block : IsBlockingSet 5 B1 := affMap5_isBlocking (affMap5_inv g) B hblock
+    have hB1_v0 : lineCard5 B1 (AffineLine.vert 0) = 5 := by
+      have := affMap5_lineCard5 g B1 ℓ
+      have hB1g : (fun u => B1 (g.apply (by omega) u)) = B := funext fun u => by
+        dsimp [B1]; rw [affMap5_inv_left]
+      rw [hB1g, hspec.2] at this
+      omega
+    have hsum_v : cardAG B1 =
+        lineCard5 B1 (AffineLine.vert 0) + lineCard5 B1 (AffineLine.vert 1) +
+        lineCard5 B1 (AffineLine.vert 2) + lineCard5 B1 (AffineLine.vert 3) +
+        lineCard5 B1 (AffineLine.vert 4) := by
+      rw [cardAG5_eq_sum25, lineCard5_eq_sum5, lineCard5_eq_sum5, lineCard5_eq_sum5,
+          lineCard5_eq_sum5, lineCard5_eq_sum5]
+      rfl
+    have h1 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.vert 1)
+    have h2 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.vert 2)
+    have h3 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.vert 3)
+    have h4 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.vert 4)
+    omega
+  -- Case 2: Some line has 4 points (`lineCard5 B ℓ = 4`)
+  by_cases h4 : ∃ ℓ : AffineLine 5, lineCard5 B ℓ = 4
+  · rcases h4 with ⟨ℓ, hℓ4⟩
+    have hex_miss : ∃ P0 : Pt 5, ℓ.mem P0 ∧ B P0 = false := by
+      exact Classical.byContradiction fun hall => by
+        have hfull : ∀ u : Pt 5, ℓ.mem u → B u = true := by
+          intro u hu
+          cases hBu : B u
+          · exact (hall ⟨u, hu, hBu⟩).elim
+          · rfl
+        have := (lineCard5_eq5_iff B ℓ).mpr hfull
+        omega
+    rcases hex_miss with ⟨P0, hP0, hBP0⟩
+    let g := ag25_norm_line_map ℓ P0
+    have hspec := ag25_norm_line_map_spec ℓ P0 hP0
+    let B1 : Pt 5 → Bool := fun u => B ((affMap5_inv g).apply (by omega) u)
+    have hB1_card : cardAG B1 = cardAG B := affMap5_cardAG (affMap5_inv g) B
+    have hB1_block : IsBlockingSet 5 B1 := affMap5_isBlocking (affMap5_inv g) B hblock
+    have hB1_00 : B1 (0, 0) = false := by
+      dsimp [B1]; rw [← hspec.1, affMap5_inv_left]; exact hBP0
+    have hB1_v0 : lineCard5 B1 (AffineLine.vert 0) = 4 := by
+      have := affMap5_lineCard5 g B1 ℓ
+      have hB1g : (fun u => B1 (g.apply (by omega) u)) = B := funext fun u => by
+        dsimp [B1]; rw [affMap5_inv_left]
+      rw [hB1g, hspec.2] at this
+      omega
+    have hpart := cardAG5_partition_origin B1
+    rw [hB1_00, hB1_v0] at hpart
+    dsimp [boolNat] at hpart
+    have hs0 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 0 0)
+    have hs1 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 1 0)
+    have hs2 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 2 0)
+    have hs3 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 3 0)
+    have hs4 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 4 0)
+    omega
+  -- Case 3: Some line has 3 points (`lineCard5 B ℓ = 3`)
+  by_cases h3 : ∃ ℓ : AffineLine 5, lineCard5 B ℓ = 3
+  · rcases h3 with ⟨ℓ, hℓ3⟩
+    have hex_miss : ∃ P0 : Pt 5, ℓ.mem P0 ∧ B P0 = false := by
+      exact Classical.byContradiction fun hall => by
+        have hfull : ∀ u : Pt 5, ℓ.mem u → B u = true := by
+          intro u hu
+          cases hBu : B u
+          · exact (hall ⟨u, hu, hBu⟩).elim
+          · rfl
+        have := (lineCard5_eq5_iff B ℓ).mpr hfull
+        omega
+    rcases hex_miss with ⟨P0, hP0, hBP0⟩
+    let g := ag25_norm_line_map ℓ P0
+    have hspec := ag25_norm_line_map_spec ℓ P0 hP0
+    let B1 : Pt 5 → Bool := fun u => B ((affMap5_inv g).apply (by omega) u)
+    have hB1_card : cardAG B1 = cardAG B := affMap5_cardAG (affMap5_inv g) B
+    have hB1_block : IsBlockingSet 5 B1 := affMap5_isBlocking (affMap5_inv g) B hblock
+    have hB1_00 : B1 (0, 0) = false := by
+      dsimp [B1]; rw [← hspec.1, affMap5_inv_left]; exact hBP0
+    have hB1_v0 : lineCard5 B1 (AffineLine.vert 0) = 3 := by
+      have := affMap5_lineCard5 g B1 ℓ
+      have hB1g : (fun u => B1 (g.apply (by omega) u)) = B := funext fun u => by
+        dsimp [B1]; rw [affMap5_inv_left]
+      rw [hB1g, hspec.2] at this
+      omega
+    have hpart := cardAG5_partition_origin B1
+    rw [hB1_00, hB1_v0] at hpart
+    dsimp [boolNat] at hpart
+    have hs0 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 0 0)
+    have hs1 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 1 0)
+    have hs2 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 2 0)
+    have hs3 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 3 0)
+    have hs4 := lineCard5_ge1_of_blocking B1 hB1_block (AffineLine.slope 4 0)
+    have hs0_eq1 : lineCard5 B1 (AffineLine.slope 0 0) = 1 := by omega
+    rcases extract_unique_on_slope0 B1 0 hB1_00 hs0_eq1 with ⟨q0, hq0_ne, hq0_spec⟩
+    -- Scale `(q, r) ↦ (q0 * q, (modInv 5 q0) * r)` so `(1, 0) ∈ B2`!
+    have hq0_det : ((q0.val * ((modInv 5 q0.val) % 5) + 25 - 0 * 0) % 5 = 1) := by
+      have hchk : ∀ x : Fin 5, x.val ≠ 0 → (x.val * ((modInv 5 x.val) % 5) + 25 - 0 * 0) % 5 = 1 := by decide
+      exact hchk q0 hq0_ne
+    let gS : AffMap 5 := ⟨q0, 0, 0, ⟨(modInv 5 q0.val) % 5, Nat.mod_lt _ (by omega)⟩, 0, 0, Or.inl hq0_det⟩
+    let B2 : Pt 5 → Bool := fun u => B1 (gS.apply (by omega) u)
+    have hB2_card : cardAG B2 = cardAG B1 := affMap5_cardAG gS B1
+    have hB2_block : IsBlockingSet 5 B2 := affMap5_isBlocking gS B1 hB1_block
+    have hB2_00 : B2 (0, 0) = false := by
+      dsimp [B2, gS, AffMap.apply]; exact hB1_00
+    have hB2_v0 : lineCard5 B2 (AffineLine.vert 0) = 3 := by
+      have himg : affMap5_image_line gS (AffineLine.vert 0) = AffineLine.vert 0 := by
+        dsimp [affMap5_image_line, gS]
+      have hcardEq := affMap5_lineCard5 gS B1 (AffineLine.vert 0)
+      rw [himg] at hcardEq
+      exact hcardEq.trans hB1_v0
+    have hpart2 := cardAG5_partition_origin B2
+    rw [hB2_00, hB2_v0] at hpart2
+    dsimp [boolNat] at hpart2
+    have h2s0 := lineCard5_ge1_of_blocking B2 hB2_block (AffineLine.slope 0 0)
+    have h2s1 := lineCard5_ge1_of_blocking B2 hB2_block (AffineLine.slope 1 0)
+    have h2s2 := lineCard5_ge1_of_blocking B2 hB2_block (AffineLine.slope 2 0)
+    have h2s3 := lineCard5_ge1_of_blocking B2 hB2_block (AffineLine.slope 3 0)
+    have h2s4 := lineCard5_ge1_of_blocking B2 hB2_block (AffineLine.slope 4 0)
+    have h2s0_eq1 : lineCard5 B2 (AffineLine.slope 0 0) = 1 := by omega
+    have h2s1_eq1 : lineCard5 B2 (AffineLine.slope 1 0) = 1 := by omega
+    have h2s2_eq1 : lineCard5 B2 (AffineLine.slope 2 0) = 1 := by omega
+    have h2s3_eq1 : lineCard5 B2 (AffineLine.slope 3 0) = 1 := by omega
+    have h2s4_eq1 : lineCard5 B2 (AffineLine.slope 4 0) = 1 := by omega
+    have hB2_10 : B2 (1, 0) = true := by
+      have h10 : gS.apply (by omega) (1, 0) = (q0, 0) := by
+        dsimp [gS, AffMap.apply]
+        apply Prod.ext <;> apply Fin.ext <;> simp [Nat.mod_eq_of_lt q0.isLt]
+      dsimp [B2]; rw [h10]
+      have := hq0_spec q0
+      simpa using this
+    rcases extract_unique_on_slope0 B2 0 hB2_00 h2s0_eq1 with ⟨p0, hp0_ne, hp0_spec⟩
+    have hp0_eq1 : p0 = 1 := by
+      have h1 := hp0_spec 1
+      change B2 (1, 0) = decide ((1 : Fin 5) = p0) at h1
+      rw [hB2_10] at h1
+      exact (decide_eq_true_eq.mp h1.symm).symm
+    rcases extract_unique_on_slope0 B2 1 hB2_00 h2s1_eq1 with ⟨p1, hp1_ne, hp1_spec⟩
+    rcases extract_unique_on_slope0 B2 2 hB2_00 h2s2_eq1 with ⟨p2, hp2_ne, hp2_spec⟩
+    rcases extract_unique_on_slope0 B2 3 hB2_00 h2s3_eq1 with ⟨p3, hp3_ne, hp3_spec⟩
+    rcases extract_unique_on_slope0 B2 4 hB2_00 h2s4_eq1 with ⟨p4, hp4_ne, hp4_spec⟩
+    -- Extract the unique missing `rMiss ∈ {1,2,3,4}` on `vert 0` (`lineCard5 B2 (vert 0) = 3` and `B2 (0,0) = false`)!
+    have hex_rMiss : ∃ rMiss : Fin 5, rMiss.val ≠ 0 ∧
+        ∀ r : Fin 5, B2 (0, r) = ((r.val != 0) && (r.val != rMiss.val)) := by
+      rw [lineCard5_eq_sum5] at hB2_v0
+      dsimp [AffineLine.pt] at hB2_v0
+      rw [hB2_00] at hB2_v0
+      simp only [boolNat, Bool.false_eq_true, ↓reduceIte] at hB2_v0
+      cases hb1 : B2 (0, 1) <;> cases hb2 : B2 (0, 2) <;>
+      cases hb3 : B2 (0, 3) <;> cases hb4 : B2 (0, 4)
+      all_goals
+        rw [hb1, hb2, hb3, hb4] at hB2_v0
+        simp only [Bool.false_eq_true, ↓reduceIte] at hB2_v0
+        try omega
+      all_goals first
+        | omega
+        | exact ⟨4, by decide, fun r => match r with | ⟨0, _⟩ => hB2_00 | ⟨1, _⟩ => hb1 | ⟨2, _⟩ => hb2 | ⟨3, _⟩ => hb3 | ⟨4, _⟩ => hb4⟩
+        | exact ⟨3, by decide, fun r => match r with | ⟨0, _⟩ => hB2_00 | ⟨1, _⟩ => hb1 | ⟨2, _⟩ => hb2 | ⟨3, _⟩ => hb3 | ⟨4, _⟩ => hb4⟩
+        | exact ⟨2, by decide, fun r => match r with | ⟨0, _⟩ => hB2_00 | ⟨1, _⟩ => hb1 | ⟨2, _⟩ => hb2 | ⟨3, _⟩ => hb3 | ⟨4, _⟩ => hb4⟩
+        | exact ⟨1, by decide, fun r => match r with | ⟨0, _⟩ => hB2_00 | ⟨1, _⟩ => hb1 | ⟨2, _⟩ => hb2 | ⟨3, _⟩ => hb3 | ⟨4, _⟩ => hb4⟩
+    rcases hex_rMiss with ⟨rMiss, hrMiss_ne, hrMiss_spec⟩
+    have hB2_eq_mem : ∀ u : Pt 5, B2 u = sz8B3Mem rMiss.val p1.val p2.val p3.val p4.val u.1.val u.2.val := by
+      intro ⟨q, r⟩
+      by_cases hq0 : q.val = 0
+      · have hq_eq : q = 0 := Fin.ext hq0
+        subst hq_eq
+        change B2 (0, r) = ((r.val != 0) && (r.val != rMiss.val))
+        exact hrMiss_spec r
+      · rcases nonzero_pt_on_slope0 q r hq0 with ⟨m, hm⟩
+        have hq_ne : (q.val == 0) = false := beq_false_of_ne hq0
+        simp only [sz8B3Mem, hq_ne, Bool.false_eq_true, ↓reduceIte]
+        rw [hm]
+        have hneq_term : ∀ (m k : Nat) (p : Fin 5), m < 5 → k < 5 → m ≠ k →
+            (q.val == p.val && (m * q.val) % 5 == (k * p.val) % 5) = false := by
+          intro m k p hm5 hk5 hmk
+          by_cases hqp : q.val = p.val
+          · rw [← hqp]
+            have hmod : ∀ (a b c : Fin 5), a ≠ b → c.val ≠ 0 → (a.val * c.val) % 5 ≠ (b.val * c.val) % 5 := by decide
+            have hne := hmod ⟨m, hm5⟩ ⟨k, hk5⟩ q (fun h => hmk (congrArg Fin.val h)) hq0
+            dsimp at hne
+            rw [beq_false_of_ne hne, Bool.and_false]
+          · rw [beq_false_of_ne hqp, Bool.false_and]
+        have heq_term : ∀ (m : Nat) (p : Fin 5),
+            (q.val == p.val && (m * q.val) % 5 == (m * p.val) % 5) = decide (q = p) := by
+          intro m p
+          by_cases hqp : q = p
+          · subst hqp; simp
+          · have hne : q.val ≠ p.val := fun h => hqp (Fin.ext h)
+            simp [hqp, beq_false_of_ne hne]
+        rcases m with ⟨m, hm5⟩
+        match m with
+        | 0 =>
+          have hspec := hp0_spec q
+          rw [hp0_eq1] at hspec
+          change B2 (q, ⟨(0 * q.val) % 5, Nat.mod_lt _ (by omega)⟩) = decide (q = 1) at hspec
+          rw [hspec]
+          have ht0 : (q.val == 1 && (0 * q.val) % 5 == 0) = decide (q = 1) := heq_term 0 1
+          have ht1 := hneq_term 0 1 p1 (by omega) (by omega) (by omega)
+          have ht2 := hneq_term 0 2 p2 (by omega) (by omega) (by omega)
+          have ht3 := hneq_term 0 3 p3 (by omega) (by omega) (by omega)
+          have ht4 := hneq_term 0 4 p4 (by omega) (by omega) (by omega)
+          change decide (q = 1) =
+            ((q.val == 1 && (0 * q.val) % 5 == 0) ||
+             (q.val == p1.val && (0 * q.val) % 5 == (1 * p1.val) % 5) ||
+             (q.val == p2.val && (0 * q.val) % 5 == (2 * p2.val) % 5) ||
+             (q.val == p3.val && (0 * q.val) % 5 == (3 * p3.val) % 5) ||
+             (q.val == p4.val && (0 * q.val) % 5 == (4 * p4.val) % 5))
+          rw [ht0, ht1, ht2, ht3, ht4]; simp
+        | 1 =>
+          have hspec := hp1_spec q
+          change B2 (q, ⟨(1 * q.val) % 5, Nat.mod_lt _ (by omega)⟩) = decide (q = p1) at hspec
+          rw [hspec]
+          have ht0 : (q.val == 1 && (1 * q.val) % 5 == 0) = false := hneq_term 1 0 1 (by omega) (by omega) (by omega)
+          have ht1 := heq_term 1 p1
+          have ht2 := hneq_term 1 2 p2 (by omega) (by omega) (by omega)
+          have ht3 := hneq_term 1 3 p3 (by omega) (by omega) (by omega)
+          have ht4 := hneq_term 1 4 p4 (by omega) (by omega) (by omega)
+          change decide (q = p1) =
+            ((q.val == 1 && (1 * q.val) % 5 == 0) ||
+             (q.val == p1.val && (1 * q.val) % 5 == (1 * p1.val) % 5) ||
+             (q.val == p2.val && (1 * q.val) % 5 == (2 * p2.val) % 5) ||
+             (q.val == p3.val && (1 * q.val) % 5 == (3 * p3.val) % 5) ||
+             (q.val == p4.val && (1 * q.val) % 5 == (4 * p4.val) % 5))
+          rw [ht0, ht1, ht2, ht3, ht4]; simp
+        | 2 =>
+          have hspec := hp2_spec q
+          change B2 (q, ⟨(2 * q.val) % 5, Nat.mod_lt _ (by omega)⟩) = decide (q = p2) at hspec
+          rw [hspec]
+          have ht0 : (q.val == 1 && (2 * q.val) % 5 == 0) = false := hneq_term 2 0 1 (by omega) (by omega) (by omega)
+          have ht1 := hneq_term 2 1 p1 (by omega) (by omega) (by omega)
+          have ht2 := heq_term 2 p2
+          have ht3 := hneq_term 2 3 p3 (by omega) (by omega) (by omega)
+          have ht4 := hneq_term 2 4 p4 (by omega) (by omega) (by omega)
+          change decide (q = p2) =
+            ((q.val == 1 && (2 * q.val) % 5 == 0) ||
+             (q.val == p1.val && (2 * q.val) % 5 == (1 * p1.val) % 5) ||
+             (q.val == p2.val && (2 * q.val) % 5 == (2 * p2.val) % 5) ||
+             (q.val == p3.val && (2 * q.val) % 5 == (3 * p3.val) % 5) ||
+             (q.val == p4.val && (2 * q.val) % 5 == (4 * p4.val) % 5))
+          rw [ht0, ht1, ht2, ht3, ht4]; simp
+        | 3 =>
+          have hspec := hp3_spec q
+          change B2 (q, ⟨(3 * q.val) % 5, Nat.mod_lt _ (by omega)⟩) = decide (q = p3) at hspec
+          rw [hspec]
+          have ht0 : (q.val == 1 && (3 * q.val) % 5 == 0) = false := hneq_term 3 0 1 (by omega) (by omega) (by omega)
+          have ht1 := hneq_term 3 1 p1 (by omega) (by omega) (by omega)
+          have ht2 := hneq_term 3 2 p2 (by omega) (by omega) (by omega)
+          have ht3 := heq_term 3 p3
+          have ht4 := hneq_term 3 4 p4 (by omega) (by omega) (by omega)
+          change decide (q = p3) =
+            ((q.val == 1 && (3 * q.val) % 5 == 0) ||
+             (q.val == p1.val && (3 * q.val) % 5 == (1 * p1.val) % 5) ||
+             (q.val == p2.val && (3 * q.val) % 5 == (2 * p2.val) % 5) ||
+             (q.val == p3.val && (3 * q.val) % 5 == (3 * p3.val) % 5) ||
+             (q.val == p4.val && (3 * q.val) % 5 == (4 * p4.val) % 5))
+          rw [ht0, ht1, ht2, ht3, ht4]; simp
+        | 4 =>
+          have hspec := hp4_spec q
+          change B2 (q, ⟨(4 * q.val) % 5, Nat.mod_lt _ (by omega)⟩) = decide (q = p4) at hspec
+          rw [hspec]
+          have ht0 : (q.val == 1 && (4 * q.val) % 5 == 0) = false := hneq_term 4 0 1 (by omega) (by omega) (by omega)
+          have ht1 := hneq_term 4 1 p1 (by omega) (by omega) (by omega)
+          have ht2 := hneq_term 4 2 p2 (by omega) (by omega) (by omega)
+          have ht3 := hneq_term 4 3 p3 (by omega) (by omega) (by omega)
+          have ht4 := heq_term 4 p4
+          change decide (q = p4) =
+            ((q.val == 1 && (4 * q.val) % 5 == 0) ||
+             (q.val == p1.val && (4 * q.val) % 5 == (1 * p1.val) % 5) ||
+             (q.val == p2.val && (4 * q.val) % 5 == (2 * p2.val) % 5) ||
+             (q.val == p3.val && (4 * q.val) % 5 == (3 * p3.val) % 5) ||
+             (q.val == p4.val && (4 * q.val) % 5 == (4 * p4.val) % 5))
+          rw [ht0, ht1, ht2, ht3, ht4]; simp
+    have hp_mem : ∀ x : Fin 5, x.val ≠ 0 → x.val ∈ ([1, 2, 3, 4] : List Nat) := by
+      intro x hx; have := x.isLt; simp; omega
+    have hbad := List.all_eq_true.mp allSz8B3Bad_decide rMiss.val (hp_mem rMiss hrMiss_ne)
+    have hbad := List.all_eq_true.mp hbad p1.val (hp_mem p1 hp1_ne)
+    have hbad := List.all_eq_true.mp hbad p2.val (hp_mem p2 hp2_ne)
+    have hbad := List.all_eq_true.mp hbad p3.val (hp_mem p3 hp3_ne)
+    have hbad := List.all_eq_true.mp hbad p4.val (hp_mem p4 hp4_ne)
+    rcases exists_zero_line_of_hasZeroLine5 B2 (sz8B3Mem rMiss.val p1.val p2.val p3.val p4.val) hB2_eq_mem hbad with ⟨L, hL0⟩
+    have := lineCard5_ge1_of_blocking B2 hB2_block L
+    omega
+  -- Case 4: Every line has `1 ≤ lineCard5 B ℓ ≤ 2`! Double-counting yields `n*(n-1) + 60 = 12*n`, impossible!
+  have hall_le2 : ∀ ℓ : AffineLine 5, lineCard5 B ℓ ≤ 2 := by
+    intro ℓ
+    have hle5 := lineCard5_le5 B ℓ
+    have hne5 : lineCard5 B ℓ ≠ 5 := fun h => h5 ⟨ℓ, h⟩
+    have hne4 : lineCard5 B ℓ ≠ 4 := fun h => h4 ⟨ℓ, h⟩
+    have hne3 : lineCard5 B ℓ ≠ 3 := fun h => h3 ⟨ℓ, h⟩
+    omega
+  have hline_id : ∀ ℓ ∈ allLines5,
+      lineCard5 B ℓ * (lineCard5 B ℓ - 1) + 2 = 2 * lineCard5 B ℓ := by
+    intro ℓ _
+    have hge1 := lineCard5_ge1_of_blocking B hblock ℓ
+    have hle2 := hall_le2 ℓ
+    have hc : lineCard5 B ℓ = 1 ∨ lineCard5 B ℓ = 2 := by omega
+    rcases hc with h | h <;> rw [h]
+  have hsum_id := congrArg List.sum (List.map_congr_left hline_id)
+  rw [list_sum_map_add, list_sum_map_mul_left, sum_lineCard5_pairs_eq_card_sq, sum_lineCard5_eq_6_card] at hsum_id
+  have hconst2 : (allLines5.map (fun _ => (2 : Nat))).sum = 60 := by decide
+  rw [hconst2] at hsum_id
+  -- `cardAG B * (cardAG B - 1) + 60 = 2 * (6 * cardAG B)`, impossible for `cardAG B ≤ 8`!
+  have hcheck : ∀ n : Nat, n ≤ 8 → n * (n - 1) + 60 ≠ 2 * (6 * n) := by decide
+  exact hcheck (cardAG B) hle8 hsum_id
+
+/-! ### 10.3 `M8` Converse and Pairwise Orbit Distinctness (`caseB4Rep 0..3`) -/
+
+private def checkB4RepValid : Bool :=
+  (List.finRange 4).all fun idx =>
+    (cardAG (caseB4Rep idx) == 9) &&
+    (allLines5.all fun ℓ =>
+      let c := lineCard5 (caseB4Rep idx) ℓ
+      (1 ≤ c) && (c ≤ 4))
+
+private theorem checkB4RepValid_decide : checkB4RepValid = true := by decide
+
+/-- **`M8` Converse (`caseB4Rep_is_nonline_blocking9`)**:
+    Every orbit representative `caseB4Rep idx` (`idx : Fin 4`) is a genuine 9-point affine
+    blocking set in `AG(2, 5)` containing NO full affine line. -/
+theorem caseB4Rep_is_nonline_blocking9 (idx : Fin 4) :
+    cardAG (caseB4Rep idx) = 9 ∧
+    IsBlockingSet 5 (caseB4Rep idx) ∧
+    ¬ ∃ ℓ : AffineLine 5, ∀ u : Pt 5, ℓ.mem u → caseB4Rep idx u = true := by
+  have h := List.all_eq_true.mp checkB4RepValid_decide idx (List.mem_finRange idx)
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h
+  have hallL : ∀ ℓ : AffineLine 5, ℓ ∈ allLines5 := by
+    intro ℓ; cases ℓ with
+    | vert c =>
+      unfold allLines5; exact List.mem_append_left _ (List.mem_map.mpr ⟨c, List.mem_finRange c, rfl⟩)
+    | slope a b =>
+      unfold allLines5; apply List.mem_append_right
+      exact List.mem_flatMap.mpr ⟨a, List.mem_finRange a, List.mem_map.mpr ⟨b, List.mem_finRange b, rfl⟩⟩
+  refine ⟨h.1, ?_, ?_⟩
+  · intro ℓ
+    have hge1 := (h.2 ℓ (hallL ℓ)).1
+    exact Classical.byContradiction fun hno => by
+      have h0 : lineCard5 (caseB4Rep idx) ℓ = 0 := by
+        rw [lineCard5_eq_sum5]
+        have hf : ∀ t : Fin 5, caseB4Rep idx (ℓ.pt (by omega) t) = false := by
+          intro t
+          cases hv : caseB4Rep idx (ℓ.pt (by omega) t)
+          · rfl
+          · exfalso; apply hno; refine ⟨ℓ.pt (by omega) t, ?_, hv⟩
+            cases ℓ with
+            | vert c => rfl
+            | slope a b => dsimp [AffineLine.pt, AffineLine.mem]
+        simp [hf, boolNat]
+      omega
+  · rintro ⟨ℓ, hfull⟩
+    have h5 := (lineCard5_eq5_iff (caseB4Rep idx) ℓ).mpr hfull
+    have hle4 := (h.2 ℓ (hallL ℓ)).2
+    omega
+
+private def affApply5Raw (a b c d tq tr : Fin 5) (u : Pt 5) : Pt 5 :=
+  (⟨(a.val * u.1.val + b.val * u.2.val + tq.val) % 5, Nat.mod_lt _ (by omega)⟩,
+   ⟨(c.val * u.1.val + d.val * u.2.val + tr.val) % 5, Nat.mod_lt _ (by omega)⟩)
+
+private def noAffEquivB4Pair (i j : Fin 4) : Bool :=
+  (List.finRange 5).all fun tq =>
+  (List.finRange 5).all fun tr =>
+    if caseB4Rep j (tq, tr) then true
+    else
+      (List.finRange 5).all fun b =>
+      (List.finRange 5).all fun d =>
+        let p1 := (⟨(b.val + tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(d.val + tr.val) % 5, Nat.mod_lt _ (by omega)⟩)
+        let p2 := (⟨(2 * b.val + tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(2 * d.val + tr.val) % 5, Nat.mod_lt _ (by omega)⟩)
+        let p3 := (⟨(3 * b.val + tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(3 * d.val + tr.val) % 5, Nat.mod_lt _ (by omega)⟩)
+        let p4 := (⟨(4 * b.val + tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(4 * d.val + tr.val) % 5, Nat.mod_lt _ (by omega)⟩)
+        if !(caseB4Rep j p1 && caseB4Rep j p2 && caseB4Rep j p3 && caseB4Rep j p4) then true
+        else
+          (List.finRange 5).all fun a =>
+          (List.finRange 5).all fun c =>
+            let det := (a.val * d.val + 25 - b.val * c.val) % 5
+            if !(det == 1 || det == 4) then true
+            else
+              !(allPts5.all fun u => caseB4Rep i u == caseB4Rep j (affApply5Raw a b c d tq tr u))
+
+private theorem caseB4Rep_distinct_decide :
+    (List.finRange 4).all (fun i => (List.finRange 4).all (fun j =>
+      (i == j) || noAffEquivB4Pair i j)) = true := by
+  decide
+
+/-- **`M8` Orbit Distinctness (`caseB4Rep_orbits_pairwise_disjoint`)**:
+    The 4 non-line 9-point blocking-set representatives `caseB4Rep 0..3` lie in pairwise
+    disjoint `SL^{±}_2(F_5) ⋉ F_5^2` orbits. Combined with `ag25_blocking9_classification`
+    and `caseB4Rep_is_nonline_blocking9`, this certifies that `AG(2, 5)` has **exactly 4**
+    non-line `SL^{±}_2(F_5) ⋉ F_5^2` orbits of 9-point blocking sets. -/
+theorem caseB4Rep_orbits_pairwise_disjoint (i j : Fin 4) (hij : i ≠ j) :
+    ¬ ∃ g : AffMap 5, ∀ u : Pt 5, caseB4Rep i u = caseB4Rep j (g.apply (by omega) u) := by
+  rintro ⟨g, hEq⟩
+  have hpair := List.all_eq_true.mp (List.all_eq_true.mp caseB4Rep_distinct_decide i (List.mem_finRange i)) j (List.mem_finRange j)
+  have hne : (i == j) = false := beq_false_of_ne hij
+  rw [hne, Bool.false_or] at hpair
+  unfold noAffEquivB4Pair at hpair
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp hpair g.tq (List.mem_finRange g.tq)) g.tr (List.mem_finRange g.tr)
+  have hg00 : g.apply (by omega) (0, 0) = (g.tq, g.tr) := by
+    dsimp [AffMap.apply]
+    apply Prod.ext <;> apply Fin.ext <;> simp [Nat.mod_eq_of_lt g.tq.isLt, Nat.mod_eq_of_lt g.tr.isLt]
+  have hrep00 : caseB4Rep i (0, 0) = false := by fin_cases i <;> rfl
+  have hj00 : caseB4Rep j (g.tq, g.tr) = false := by
+    rw [← hg00, ← hEq (0, 0), hrep00]
+  rw [hj00] at h1
+  simp only [Bool.false_eq_true, ↓reduceIte] at h1
+  have h2 := List.all_eq_true.mp (List.all_eq_true.mp h1 g.b (List.mem_finRange g.b)) g.d (List.mem_finRange g.d)
+  have hgr : ∀ r : Fin 5, g.apply (by omega) (0, r) =
+      (⟨(r.val * g.b.val + g.tq.val) % 5, Nat.mod_lt _ (by omega)⟩,
+       ⟨(r.val * g.d.val + g.tr.val) % 5, Nat.mod_lt _ (by omega)⟩) := by
+    intro r; dsimp [AffMap.apply]
+    apply Prod.ext <;> apply Fin.ext <;> simp [Nat.mul_comm]
+  have hrep1 : caseB4Rep i (0, 1) = true := by fin_cases i <;> rfl
+  have hrep2 : caseB4Rep i (0, 2) = true := by fin_cases i <;> rfl
+  have hrep3 : caseB4Rep i (0, 3) = true := by fin_cases i <;> rfl
+  have hrep4 : caseB4Rep i (0, 4) = true := by fin_cases i <;> rfl
+  have hj1 : caseB4Rep j (⟨(g.b.val + g.tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(g.d.val + g.tr.val) % 5, Nat.mod_lt _ (by omega)⟩) = true := by
+    have := hEq (0, 1); rw [hrep1, hgr 1] at this; simpa [Nat.one_mul] using this.symm
+  have hj2 : caseB4Rep j (⟨(2 * g.b.val + g.tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(2 * g.d.val + g.tr.val) % 5, Nat.mod_lt _ (by omega)⟩) = true := by
+    have := hEq (0, 2); rw [hrep2, hgr 2] at this; exact this.symm
+  have hj3 : caseB4Rep j (⟨(3 * g.b.val + g.tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(3 * g.d.val + g.tr.val) % 5, Nat.mod_lt _ (by omega)⟩) = true := by
+    have := hEq (0, 3); rw [hrep3, hgr 3] at this; exact this.symm
+  have hj4 : caseB4Rep j (⟨(4 * g.b.val + g.tq.val) % 5, Nat.mod_lt _ (by omega)⟩, ⟨(4 * g.d.val + g.tr.val) % 5, Nat.mod_lt _ (by omega)⟩) = true := by
+    have := hEq (0, 4); rw [hrep4, hgr 4] at this; exact this.symm
+  simp only [hj1, hj2, hj3, hj4, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at h2
+  have h3 := List.all_eq_true.mp (List.all_eq_true.mp h2 g.a (List.mem_finRange g.a)) g.c (List.mem_finRange g.c)
+  have hdet_bool : (((g.a.val * g.d.val + 25 - g.b.val * g.c.val) % 5 == 1) ||
+      ((g.a.val * g.d.val + 25 - g.b.val * g.c.val) % 5 == 4)) = true := by
+    rcases g.det_pm1 with hd1 | hd4
+    · rw [beq_iff_eq.mpr hd1]; rfl
+    · rw [beq_iff_eq.mpr hd4]; simp
+  simp only [hdet_bool, Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bool.not_eq_true'] at h3
+  have hall_eq : (allPts5.all fun u => caseB4Rep i u == caseB4Rep j (affApply5Raw g.a g.b g.c g.d g.tq g.tr u)) = true := by
+    rw [List.all_eq_true]; intro u _
+    exact beq_iff_eq.mpr (hEq u)
+  rw [hall_eq] at h3
+  exact Bool.noConfusion h3
+
+/-! ### 10.4 Exact `β_Q(5) = 10` Rank-2 Real Mixed Witness and Pure-State `β_Q^pure(5) ≤ 12` -/
+
+/-- Exact integer vector `v₁ = (21, -27, 13, -7, 17)` (`‖v₁‖² = 1677`) for the rank-2
+    mixed quantum state `ρ₁₀ = (1/2516)(|v₁⟩⟨v₁| + |v₂⟩⟨v₂|)` achieving exact `β_Q(5) = 10`. -/
+def vExact10AZ (i : Fin 5) : Int :=
+  match i.val with
+  | 0 => 21 | 1 => -27 | 2 => 13 | 3 => -7 | _ => 17
+
+/-- Exact integer vector `v₂ = (11, 6, 12, 23, -3)` (`‖v₂‖² = 839`) for `ρ₁₀`. -/
+def vExact10BZ (i : Fin 5) : Int :=
+  match i.val with
+  | 0 => 11 | 1 => 6 | 2 => 12 | 3 => 23 | _ => -3
+
+/-- Exact 10-point non-line blocking set realized as the nonnegative Wigner support of `ρ₁₀`
+    when `0 < ζ.re`. -/
+def p5Exact10Pos (u : Pt 5) : Bool :=
+  match u.1.val, u.2.val with
+  | 0, 1 | 0, 4
+  | 1, 0 | 1, 2 | 1, 3
+  | 2, 0
+  | 3, 2 | 3, 3
+  | 4, 2 | 4, 3 => true
+  | _, _ => false
+
+/-- Exact integer pure-state vector `v₁₂ = (-8, 7, 6, 2, 8)` (`‖v₁₂‖² = 217`) achieving
+    nonnegative Wigner support size `12 < 13` (`β_Q^pure(5) ≤ 12`). -/
+def vUpper12Z (i : Fin 5) : Int :=
+  match i.val with
+  | 0 => -8 | 1 => 7 | 2 => 6 | 3 => 2 | _ => 8
+
+/-- Exact 12-point nonnegative Wigner support of `v₁₂ = (-8, 7, 6, 2, 8)` when `0 < ζ.re`. -/
+def p5Upper12Pos (u : Pt 5) : Bool :=
+  match u.1.val, u.2.val with
+  | 0, 0 | 0, 2 | 0, 3
+  | 1, 1 | 1, 4
+  | 2, 2 | 2, 3
+  | 3, 2 | 3, 3
+  | 4, 0 | 4, 1 | 4, 4 => true
+  | _, _ => false
+
+private def qfVecZ (vZ : Fin 5 → Int) (q r : Fin 5) : Cyc5Z :=
+  (List.finRange 5).foldl (fun acc i =>
+    (List.finRange 5).foldl (fun acc2 j =>
+      if (i.val + j.val) % 5 == (2 * q.val) % 5 then
+        czAdd acc2 (czScale (vZ i * vZ j) (czPow5 (r.val * (i.val + 5 - j.val))))
+      else acc2) acc) czZero
+
+private def checkExact10 : Bool :=
+  (List.finRange 5).all fun q =>
+    (List.finRange 5).all fun r =>
+      let z := czAdd (qfVecZ vExact10AZ q r) (qfVecZ vExact10BZ q r)
+      let Q := -z.a2
+      let P := z.a0 + Q
+      (z == czRealAB P Q) &&
+      (if p5Exact10Pos (q, r) then posThetaZ P Q else posThetaZ (-P) (-Q))
+
+private def checkUpper12 : Bool :=
+  (List.finRange 5).all fun q =>
+    (List.finRange 5).all fun r =>
+      let z := qfVecZ vUpper12Z q r
+      let Q := -z.a2
+      let P := z.a0 + Q
+      (z == czRealAB P Q) &&
+      (if p5Upper12Pos (q, r) then posThetaZ P Q else posThetaZ (-P) (-Q))
+
+private theorem checkExact10_decide : checkExact10 = true := by decide
+private theorem checkUpper12_decide : checkUpper12 = true := by decide
+private theorem cardAG_p5Exact10Pos : cardAG p5Exact10Pos = 10 := by decide
+private theorem cardAG_p5Upper12Pos : cardAG p5Upper12Pos = 12 := by decide
+private theorem p5Exact10Pos_noLine_decide :
+    allLines5.all (fun ℓ => lineCard5 p5Exact10Pos ℓ ≤ 4) = true := by decide
+
+section ExactWitnessProofs
+variable {F : Type} [OrdField F]
+
+private theorem evalCyc5Z_qfVecZ (vZ : Fin 5 → Int) {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) (q r : Fin 5) :
+    evalCyc5Z ζ (qfVecZ vZ q r) =
+    quadForm (phasePointOp 5 ζ (q, r)) (fun i => cxReal (fOfInt (vZ i))) := by
+  have hterm : ∀ i j : Fin 5,
+      (if (i.val + j.val) % 5 == (2 * q.val) % 5 then
+         evalCyc5Z ζ (czScale (vZ i * vZ j) (czPow5 (r.val * (i.val + 5 - j.val))))
+       else cxZero) =
+      cxMul (cxConj (cxReal (fOfInt (vZ i))))
+            (cxMul (phasePointOp 5 ζ (q, r) i j) (cxReal (fOfInt (vZ j)))) := by
+    intro i j
+    have hcR : cxConj (cxReal (fOfInt (vZ i) : F)) = cxReal (fOfInt (vZ i) : F) := cxExt rfl fNeg_zero
+    rw [hcR]; unfold phasePointOp
+    by_cases hcond : (i.val + j.val) % 5 = (2 * q.val) % 5
+    · simp only [hcond, beq_self_eq_true, ↓reduceIte]
+      rw [evalCyc5Z_scale, evalCyc5Z_pow5 hζ, fOfInt_mul, cxScale_eq_mul, cxReal_mul,
+          cxMul_comm (cxPow ζ _) (cxReal (fOfInt (vZ j))), ← cxMul_assoc]
+    · have hbeq : ((i.val + j.val) % 5 == (2 * q.val) % 5) = false := beq_false_of_ne hcond
+      simp only [hbeq, Bool.false_eq_true, hcond, ↓reduceIte, cxZero_mul, cxMul_zero]
+  have hfold_inner : ∀ (acc : Cyc5Z) (i : Fin 5),
+      evalCyc5Z ζ ((List.finRange 5).foldl (fun acc2 j =>
+        if (i.val + j.val) % 5 == (2 * q.val) % 5 then
+          czAdd acc2 (czScale (vZ i * vZ j) (czPow5 (r.val * (i.val + 5 - j.val))))
+        else acc2) acc) =
+      cxAdd (evalCyc5Z ζ acc) (cxSum (fun j : Fin 5 =>
+        cxMul (cxConj (cxReal (fOfInt (vZ i))))
+              (cxMul (phasePointOp 5 ζ (q, r) i j) (cxReal (fOfInt (vZ j)))))) := by
+    intro acc i
+    have hstep : ∀ (a : Cyc5Z) (j : Fin 5),
+        evalCyc5Z ζ (if (i.val + j.val) % 5 == (2 * q.val) % 5 then
+          czAdd a (czScale (vZ i * vZ j) (czPow5 (r.val * (i.val + 5 - j.val))))
+        else a) =
+        cxAdd (evalCyc5Z ζ a)
+              (cxMul (cxConj (cxReal (fOfInt (vZ i))))
+                     (cxMul (phasePointOp 5 ζ (q, r) i j) (cxReal (fOfInt (vZ j))))) := by
+      intro a j
+      rw [← hterm i j]
+      by_cases hb : ((i.val + j.val) % 5 == (2 * q.val) % 5) = true
+      · simp only [hb, ↓reduceIte, evalCyc5Z_add]
+      · have hbf : ((i.val + j.val) % 5 == (2 * q.val) % 5) = false := by
+          cases h : ((i.val + j.val) % 5 == (2 * q.val) % 5)
+          · rfl
+          · exact (hb h).elim
+        simp only [hbf, Bool.false_eq_true, ↓reduceIte, cxAdd_zero]
+    change evalCyc5Z ζ (List.foldl (fun acc2 j =>
+      if (i.val + j.val) % 5 == (2 * q.val) % 5 then
+        czAdd acc2 (czScale (vZ i * vZ j) (czPow5 (r.val * (i.val + 5 - j.val))))
+      else acc2) acc [0, 1, 2, 3, 4]) = _
+    simp only [List.foldl_cons, List.foldl_nil, hstep]
+    rw [cxSum5_eq, ← cxAdd_assoc, ← cxAdd_assoc, ← cxAdd_assoc, ← cxAdd_assoc]
+  unfold qfVecZ quadForm
+  change evalCyc5Z ζ (List.foldl (fun acc i =>
+    (List.finRange 5).foldl (fun acc2 j =>
+      if (i.val + j.val) % 5 == (2 * q.val) % 5 then
+        czAdd acc2 (czScale (vZ i * vZ j) (czPow5 (r.val * (i.val + 5 - j.val))))
+      else acc2) acc) czZero [0, 1, 2, 3, 4]) = _
+  simp only [List.foldl_cons, List.foldl_nil]
+  rw [hfold_inner, hfold_inner, hfold_inner, hfold_inner, hfold_inner, evalCyc5Z_zero, cxZero_add]
+  exact (cxSum5_eq (fun i : Fin 5 => cxSum (fun j : Fin 5 =>
+    cxMul (cxConj (cxReal (fOfInt (vZ i))))
+          (cxMul (phasePointOp 5 ζ (q, r) i j) (cxReal (fOfInt (vZ j))))))).symm
+
+private theorem convexComb_isQuantumState {p : Nat} (ρ₁ ρ₂ : Mat p F)
+    (h1 : IsQuantumState p ρ₁) (h2 : IsQuantumState p ρ₂)
+    (w1 w2 : F) (hw1 : fLe fZero w1) (hw2 : fLe fZero w2) (hsum : fAdd w1 w2 = fOne) :
+    IsQuantumState p (fun i j => cxAdd (cxScale w1 (ρ₁ i j)) (cxScale w2 (ρ₂ i j))) := by
+  have hreal : ∀ c : F, cxConj (cxReal c) = cxReal c := fun _ => cxExt rfl fNeg_zero
+  refine ⟨?_, ?_, ?_⟩
+  · intro i j
+    simp only [cxConj_add, cxScale_eq_mul, cxConj_mul, hreal, h1.1 i j, h2.1 i j]
+  · intro u
+    have hq : quadForm (fun i j => cxAdd (cxScale w1 (ρ₁ i j)) (cxScale w2 (ρ₂ i j))) u =
+        cxAdd (cxScale w1 (quadForm ρ₁ u)) (cxScale w2 (quadForm ρ₂ u)) := by
+      unfold quadForm
+      rw [cxScale_eq_mul, cxScale_eq_mul, ← cxSum_mul_left, ← cxSum_mul_left, ← cxSum_add]
+      apply cxSum_congr; intro i
+      rw [← cxSum_mul_left, ← cxSum_mul_left, ← cxSum_add]
+      apply cxSum_congr; intro j
+      dsimp only
+      have hmul3 : ∀ c x y z : Cx F, cxMul x (cxMul (cxMul c y) z) = cxMul c (cxMul x (cxMul y z)) := by
+        intro c x y z
+        rw [← cxMul_assoc x (cxMul c y) z, ← cxMul_assoc x c y, cxMul_comm x c,
+            cxMul_assoc c x y, cxMul_assoc c (cxMul x y) z, cxMul_assoc x y z]
+      rw [cxScale_eq_mul, cxScale_eq_mul, cxRight_distrib, cxLeft_distrib, hmul3, hmul3]
+    rw [hq]
+    change fLe fZero (fAdd (fMul w1 (quadForm ρ₁ u).re) (fMul w2 (quadForm ρ₂ u).re))
+    have ha := fMul_nonneg hw1 (h1.2.1 u)
+    have hb := fMul_nonneg hw2 (h2.2.1 u)
+    have hab := fAdd_le_add ha hb
+    rwa [fAdd_zero] at hab
+  · rw [cxSum_add]
+    have hs1 : cxSum (fun i : Fin p => cxScale w1 (ρ₁ i i)) = cxReal w1 := by
+      have : (fun i : Fin p => cxScale w1 (ρ₁ i i)) = fun i => cxMul (cxReal w1) (ρ₁ i i) :=
+        funext fun i => cxScale_eq_mul w1 (ρ₁ i i)
+      rw [this, cxSum_mul_left, h1.2.2, cxMul_one]
+    have hs2 : cxSum (fun i : Fin p => cxScale w2 (ρ₂ i i)) = cxReal w2 := by
+      have : (fun i : Fin p => cxScale w2 (ρ₂ i i)) = fun i => cxMul (cxReal w2) (ρ₂ i i) :=
+        funext fun i => cxScale_eq_mul w2 (ρ₂ i i)
+      rw [this, cxSum_mul_left, h2.2.2, cxMul_one]
+    rw [hs1, hs2, ← cxReal_add, hsum]; rfl
+
+/-- **Exact `p = 5` Rank-2 Mixed-State Upper Bound (`p5_quantum_mixed_state_upper_bound_10`)**:
+    For EVERY linearly ordered field `F` and EVERY primitive 5th root of unity `ζ` (no sign
+    assumption on `ζ.re`), the rank-2 real mixed state `ρ₁₀ = (1/2516)(|v₁⟩⟨v₁| + |v₂⟩⟨v₂|)`
+    with `v₁ = (21, -27, 13, -7, 17)` and `v₂ = (11, 6, 12, 23, -3)` is a valid quantum state
+    whose exact nonnegative Wigner support `B` has `cardAG B = 10`, contains NO full affine line,
+    and satisfies `W_ρ(u) > 0` on `B` and `W_ρ(u) < 0` outside `B`. -/
+theorem p5_quantum_mixed_state_upper_bound_10 {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) :
+    ∃ (ρ : Mat 5 F) (B : Pt 5 → Bool),
+      IsQuantumState 5 ρ ∧ cardAG B = 10 ∧
+      (¬ ∃ ℓ : AffineLine 5, ∀ u : Pt 5, ℓ.mem u → B u = true) ∧
+      (∀ u : Pt 5, B u = true → fLt fZero (wigner 5 ζ ρ u)) ∧
+      (∀ u : Pt 5, B u = false → fLt (wigner 5 ζ ρ u) fZero) := by
+  let v1 : Fin 5 → Cx F := fun i => cxReal (fOfInt (vExact10AZ i))
+  let v2 : Fin 5 → Cx F := fun i => cxReal (fOfInt (vExact10BZ i))
+  have hsq : ∀ n : Int, cxNormSq (cxReal (fOfInt n) : Cx F) = fOfInt (n * n) := by
+    intro n; unfold cxNormSq cxReal; dsimp only; rw [fMul_zero, fAdd_zero, fOfInt_mul]
+  have hnorm1 : fSum (fun i : Fin 5 => cxNormSq (v1 i)) = fOfNat 1677 := by
+    rw [fSum5_eq]; simp only [v1, hsq]
+    change fAdd (fAdd (fAdd (fAdd (fOfInt (21 * 21)) (fOfInt ((-27) * (-27)))) (fOfInt (13 * 13))) (fOfInt ((-7) * (-7)))) (fOfInt (17 * 17)) = fOfNat 1677
+    rw [← fOfInt_add, ← fOfInt_add, ← fOfInt_add, ← fOfInt_add]; rfl
+  have hnorm2 : fSum (fun i : Fin 5 => cxNormSq (v2 i)) = fOfNat 839 := by
+    rw [fSum5_eq]; simp only [v2, hsq]
+    change fAdd (fAdd (fAdd (fAdd (fOfInt (11 * 11)) (fOfInt (6 * 6))) (fOfInt (12 * 12))) (fOfInt (23 * 23))) (fOfInt ((-3) * (-3))) = fOfNat 839
+    rw [← fOfInt_add, ← fOfInt_add, ← fOfInt_add, ← fOfInt_add]; rfl
+  have hnorm1_pos : fLt (fZero : F) (fSum (fun i : Fin 5 => cxNormSq (v1 i))) := by
+    rw [hnorm1]; exact fOfNat_pos (by omega)
+  have hnorm2_pos : fLt (fZero : F) (fSum (fun i : Fin 5 => cxNormSq (v2 i))) := by
+    rw [hnorm2]; exact fOfNat_pos (by omega)
+  let ρ1 : Mat 5 F := fun i j => cxScale (fInv (fSum (fun i : Fin 5 => cxNormSq (v1 i)))) (outerProd v1 i j)
+  let ρ2 : Mat 5 F := fun i j => cxScale (fInv (fSum (fun i : Fin 5 => cxNormSq (v2 i)))) (outerProd v2 i j)
+  have hρ1 : IsQuantumState 5 ρ1 := pureState_isQuantumState v1 hnorm1_pos
+  have hρ2 : IsQuantumState 5 ρ2 := pureState_isQuantumState v2 hnorm2_pos
+  let c2516 : F := fInv (fOfNat 2516)
+  have hc2516_pos : fLt fZero c2516 := fInv_pos (fOfNat_pos (by omega))
+  let w1 : F := fMul (fOfNat 1677) c2516
+  let w2 : F := fMul (fOfNat 839) c2516
+  have hw1_nonneg : fLe fZero w1 := Or.inl (fMul_pos (fOfNat_pos (by omega)) hc2516_pos)
+  have hw2_nonneg : fLe fZero w2 := Or.inl (fMul_pos (fOfNat_pos (by omega)) hc2516_pos)
+  have hw_sum : fAdd w1 w2 = fOne := by
+    dsimp [w1, w2, c2516]
+    rw [← fRight_distrib, ← fOfNat_add]
+    exact fMul_inv (fNe_of_lt (fOfNat_pos (by omega))).symm
+  let ρ : Mat 5 F := fun i j => cxAdd (cxScale w1 (ρ1 i j)) (cxScale w2 (ρ2 i j))
+  have hρ : IsQuantumState 5 ρ := convexComb_isQuantumState ρ1 ρ2 hρ1 hρ2 w1 w2 hw1_nonneg hw2_nonneg hw_sum
+  have hρ_entry : ∀ i j : Fin 5,
+      ρ i j = cxScale c2516 (cxAdd (outerProd v1 i j) (outerProd v2 i j)) := by
+    intro i j
+    dsimp [ρ, ρ1, ρ2, w1, w2]
+    rw [hnorm1, hnorm2, cxScale_eq_mul, cxScale_eq_mul, cxScale_eq_mul, cxScale_eq_mul,
+        cxScale_eq_mul, ← cxMul_assoc, ← cxMul_assoc, ← cxReal_mul, ← cxReal_mul]
+    have h1 : fMul (fMul (fOfNat 1677) c2516) (fInv (fOfNat 1677)) = c2516 := by
+      rw [fMul_comm (fOfNat 1677) c2516, fMul_assoc,
+          fMul_inv (fNe_of_lt (fOfNat_pos (by omega))).symm, fMul_one]
+    have h2 : fMul (fMul (fOfNat 839) c2516) (fInv (fOfNat 839)) = c2516 := by
+      rw [fMul_comm (fOfNat 839) c2516, fMul_assoc,
+          fMul_inv (fNe_of_lt (fOfNat_pos (by omega))).symm, fMul_one]
+    rw [h1, h2, ← cxLeft_distrib]
+  have hwig_eq : ∀ (ζ' : Cx F) (u : Pt 5),
+      wigner 5 ζ' ρ u =
+      fMul (fInv (fOfNat 5)) (fMul c2516
+        (cxAdd (quadForm (phasePointOp 5 ζ' u) v1) (quadForm (phasePointOp 5 ζ' u) v2)).re) := by
+    intro ζ' u
+    unfold wigner; congr 1
+    have hcomm : ∀ w : Fin 5 → Cx F,
+        trMul (phasePointOp 5 ζ' u) (outerProd w) = quadForm (phasePointOp 5 ζ' u) w := by
+      intro w
+      rw [← trMul_outerProd w (phasePointOp 5 ζ' u)]
+      unfold trMul; rw [cxSum_swap]
+      apply cxSum_congr; intro i; apply cxSum_congr; intro j; exact cxMul_comm _ _
+    have htr : trMul (phasePointOp 5 ζ' u) ρ =
+        cxScale c2516 (cxAdd (quadForm (phasePointOp 5 ζ' u) v1) (quadForm (phasePointOp 5 ζ' u) v2)) := by
+      rw [← hcomm v1, ← hcomm v2]
+      unfold trMul
+      rw [cxScale_eq_mul, ← cxSum_add, ← cxSum_mul_left]
+      apply cxSum_congr; intro i
+      rw [← cxSum_add, ← cxSum_mul_left]
+      apply cxSum_congr; intro j
+      rw [hρ_entry j i, cxScale_eq_mul, ← cxMul_assoc,
+          cxMul_comm (phasePointOp 5 ζ' u i j) (cxReal c2516), cxMul_assoc, cxLeft_distrib]
+    rw [htr]; rfl
+  have hpos_signs : ∀ (ζ' : Cx F), IsPrimRoot 5 ζ' → fLt fZero ζ'.re →
+      (∀ u : Pt 5, p5Exact10Pos u = true → fLt fZero (wigner 5 ζ' ρ u)) ∧
+      (∀ u : Pt 5, p5Exact10Pos u = false → fLt (wigner 5 ζ' ρ u) fZero) := by
+    intro ζ' hζ' hre'
+    have hθ_pos : fLt fZero (fAdd ζ'.re ζ'.re) := fAdd_pos hre' hre'
+    have hθ_quad : fAdd (fMul (fAdd ζ'.re ζ'.re) (fAdd ζ'.re ζ'.re)) (fAdd ζ'.re ζ'.re) = fOne :=
+      (theta5_identities hζ').2.2
+    have hc5 : fLt (fZero : F) (fInv (fOfNat 5)) := fInv_pos (fOfNat_pos (by omega))
+    have hall := checkExact10_decide
+    unfold checkExact10 at hall
+    simp only [List.all_eq_true, Bool.and_eq_true, beq_iff_eq] at hall
+    have hval_re : ∀ q r : Fin 5,
+        let z := czAdd (qfVecZ vExact10AZ q r) (qfVecZ vExact10BZ q r)
+        let Q := -z.a2
+        let P := z.a0 + Q
+        (cxAdd (quadForm (phasePointOp 5 ζ' (q, r)) v1) (quadForm (phasePointOp 5 ζ' (q, r)) v2)).re =
+        fAdd (fOfInt P) (fMul (fOfInt Q) (fAdd ζ'.re ζ'.re)) := by
+      intro q r
+      have hqr := (hall q (List.mem_finRange q) r (List.mem_finRange r)).1
+      have hev := congrArg (fun x => (evalCyc5Z ζ' x).re) hqr
+      rw [evalCyc5Z_add, evalCyc5Z_qfVecZ vExact10AZ hζ' q r, evalCyc5Z_qfVecZ vExact10BZ hζ' q r,
+          evalCyc5Z_realAB hζ'] at hev
+      exact hev
+    constructor
+    · intro ⟨q, r⟩ hu
+      have hpos := (hall q (List.mem_finRange q) r (List.mem_finRange r)).2
+      simp only [hu, ↓reduceIte] at hpos
+      rw [hwig_eq ζ' (q, r), hval_re q r]
+      exact fMul_pos hc5 (fMul_pos hc2516_pos (posThetaZ_sound _ hθ_pos hθ_quad _ _ hpos))
+    · intro ⟨q, r⟩ hu
+      have hneg := (hall q (List.mem_finRange q) r (List.mem_finRange r)).2
+      simp only [hu, Bool.false_eq_true, ↓reduceIte] at hneg
+      rw [hwig_eq ζ' (q, r), hval_re q r]
+      have hneg_pos := posThetaZ_sound _ hθ_pos hθ_quad _ _ hneg
+      rw [fOfInt_neg, fOfInt_neg, fNeg_mul, ← fNeg_add_distrib] at hneg_pos
+      let z := czAdd (qfVecZ vExact10AZ q r) (qfVecZ vExact10BZ q r)
+      have hlt0 : fLt (fAdd (fOfInt (z.a0 + -z.a2)) (fMul (fOfInt (-z.a2)) (fAdd ζ'.re ζ'.re))) fZero := by
+        have h := fNeg_lt_neg hneg_pos; rwa [fNeg_neg, fNeg_zero] at h
+      exact fMul_lt_of_pos_of_neg hc5 (fMul_lt_of_pos_of_neg hc2516_pos hlt0)
+  have hnoLine_base : ¬ ∃ ℓ : AffineLine 5, ∀ u : Pt 5, ℓ.mem u → p5Exact10Pos u = true := by
+    rintro ⟨ℓ, hfull⟩
+    have h5 := (lineCard5_eq5_iff p5Exact10Pos ℓ).mpr hfull
+    have hmem : ℓ ∈ allLines5 := by
+      cases ℓ with
+      | vert c => unfold allLines5; exact List.mem_append_left _ (List.mem_map.mpr ⟨c, List.mem_finRange c, rfl⟩)
+      | slope a b =>
+        unfold allLines5; apply List.mem_append_right
+        exact List.mem_flatMap.mpr ⟨a, List.mem_finRange a, List.mem_map.mpr ⟨b, List.mem_finRange b, rfl⟩⟩
+    have hle4 := decide_eq_true_eq.mp (List.all_eq_true.mp p5Exact10Pos_noLine_decide ℓ hmem)
+    omega
+  rcases OrdField.lt_total fZero ζ.re with hpos | hzero | hneg
+  · rcases hpos_signs ζ hζ hpos with ⟨hp, hn⟩
+    exact ⟨ρ, p5Exact10Pos, hρ, cardAG_p5Exact10Pos, hnoLine_base, hp, hn⟩
+  · exact (primRoot5_re_ne_zero hζ hzero.symm).elim
+  · rcases primRoot5_sq_pos_re hζ hneg with ⟨hζ2, hre2, hwig⟩
+    rcases hpos_signs (cxPow ζ 2) hζ2 hre2 with ⟨hp, hn⟩
+    let B' : Pt 5 → Bool := fun u => p5Exact10Pos (u.1, ⟨(3 * u.2.val) % 5, Nat.mod_lt _ (by omega)⟩)
+    have hcardB' : cardAG B' = 10 := by decide
+    have hnoLineB' : ¬ ∃ ℓ : AffineLine 5, ∀ u : Pt 5, ℓ.mem u → B' u = true := by
+      rintro ⟨ℓ, hfull⟩
+      have h5 := (lineCard5_eq5_iff B' ℓ).mpr hfull
+      have hle4_all : allLines5.all (fun L => lineCard5 B' L ≤ 4) = true := by decide
+      have hmem : ℓ ∈ allLines5 := by
+        cases ℓ with
+        | vert c => unfold allLines5; exact List.mem_append_left _ (List.mem_map.mpr ⟨c, List.mem_finRange c, rfl⟩)
+        | slope a b =>
+          unfold allLines5; apply List.mem_append_right
+          exact List.mem_flatMap.mpr ⟨a, List.mem_finRange a, List.mem_map.mpr ⟨b, List.mem_finRange b, rfl⟩⟩
+      have hle4 := decide_eq_true_eq.mp (List.all_eq_true.mp hle4_all ℓ hmem)
+      omega
+    refine ⟨ρ, B', hρ, hcardB', hnoLineB', ?_, ?_⟩
+    · intro ⟨q, r⟩ hu; rw [hwig ρ q r]; exact hp _ hu
+    · intro ⟨q, r⟩ hu; rw [hwig ρ q r]; exact hn _ hu
+
+/-- **Exact Ququint Quantum–Jamison Theorem (`quantum_jamison_p5_exact_10`)**:
+    For EVERY linearly ordered field `F` and EVERY primitive 5th root of unity `ζ` (with ZERO
+    sign assumption on `ζ.re`):
+    1. (`β_Q(5) ≥ 10`): Every quantum state `ρ` and every subset `B` with `cardAG B ≤ 9` leaves
+       a point `u ∉ B` with `0 ≤ W_ρ(u)`;
+    2. (`β_Q(5) ≤ 10`): There exists a rank-2 real mixed quantum state `ρ` and a 10-point
+       non-line blocking set `B` with `W_ρ > 0` on `B` and `W_ρ < 0` outside `B`.
+    Together with `ag25_jamison_lower_bound` (`β_W(5) = 9`), this establishes the exact separation
+    **`β_Q(5) = 10 > 9 = β_W(5)`**. -/
+theorem quantum_jamison_p5_exact_10 {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) :
+    (∀ (ρ : Mat 5 F), IsQuantumState 5 ρ →
+      ∀ (B : Pt 5 → Bool), cardAG B ≤ 9 →
+      ∃ u : Pt 5, B u = false ∧ fLe fZero (wigner 5 ζ ρ u)) ∧
+    (∃ (ρ : Mat 5 F) (B : Pt 5 → Bool),
+      IsQuantumState 5 ρ ∧ cardAG B = 10 ∧
+      (¬ ∃ ℓ : AffineLine 5, ∀ u : Pt 5, ℓ.mem u → B u = true) ∧
+      (∀ u : Pt 5, B u = true → fLt fZero (wigner 5 ζ ρ u)) ∧
+      (∀ u : Pt 5, B u = false → fLt (wigner 5 ζ ρ u) fZero)) :=
+  ⟨fun ρ hρ B hcard => quantum_jamison_p5_strict_lower_bound hζ ρ hρ B hcard,
+   p5_quantum_mixed_state_upper_bound_10 hζ⟩
+
+/-- **Tightened Pure-State Upper Bound at `p = 5` (`p5_quantum_pure_state_upper_bound_12`)**:
+    For EVERY linearly ordered field `F` and EVERY primitive 5th root `ζ` (no sign assumption
+    on `ζ.re`), the normalized pure state `ρ = (1/217) |v₁₂⟩⟨v₁₂|` with `v₁₂ = (-8, 7, 6, 2, 8)`
+    is a valid quantum state with exact 12-point nonnegative Wigner support (`β_Q^pure(5) ≤ 12`). -/
+theorem p5_quantum_pure_state_upper_bound_12 {ζ : Cx F} (hζ : IsPrimRoot 5 ζ) :
+    ∃ (ρ : Mat 5 F) (B : Pt 5 → Bool),
+      IsQuantumState 5 ρ ∧ cardAG B = 12 ∧
+      (∀ u : Pt 5, B u = true → fLt fZero (wigner 5 ζ ρ u)) ∧
+      (∀ u : Pt 5, B u = false → fLt (wigner 5 ζ ρ u) fZero) := by
+  let v : Fin 5 → Cx F := fun i => cxReal (fOfInt (vUpper12Z i))
+  have hsq : ∀ n : Int, cxNormSq (cxReal (fOfInt n) : Cx F) = fOfInt (n * n) := by
+    intro n; unfold cxNormSq cxReal; dsimp only; rw [fMul_zero, fAdd_zero, fOfInt_mul]
+  have hnorm_eq : fSum (fun i : Fin 5 => cxNormSq (v i)) = fOfNat 217 := by
+    rw [fSum5_eq]; simp only [v, hsq]
+    change fAdd (fAdd (fAdd (fAdd (fOfInt ((-8) * (-8))) (fOfInt (7 * 7))) (fOfInt (6 * 6))) (fOfInt (2 * 2))) (fOfInt (8 * 8)) = fOfNat 217
+    rw [← fOfInt_add, ← fOfInt_add, ← fOfInt_add, ← fOfInt_add]; rfl
+  have hnorm_pos : fLt (fZero : F) (fSum (fun i : Fin 5 => cxNormSq (v i))) := by
+    rw [hnorm_eq]; exact fOfNat_pos (by omega)
+  let ρ : Mat 5 F := fun i j => cxScale (fInv (fSum (fun i : Fin 5 => cxNormSq (v i)))) (outerProd v i j)
+  have hρ : IsQuantumState 5 ρ := pureState_isQuantumState v hnorm_pos
+  have hwig_eq : ∀ (ζ' : Cx F) (u : Pt 5),
+      wigner 5 ζ' ρ u =
+      fMul (fInv (fOfNat 5)) (fMul (fInv (fOfNat 217)) (quadForm (phasePointOp 5 ζ' u) v).re) := by
+    intro ζ' u
+    unfold wigner; congr 1
+    have hcomm : trMul (phasePointOp 5 ζ' u) (outerProd v) = quadForm (phasePointOp 5 ζ' u) v := by
+      rw [← trMul_outerProd v (phasePointOp 5 ζ' u)]
+      unfold trMul; rw [cxSum_swap]
+      apply cxSum_congr; intro i; apply cxSum_congr; intro j; exact cxMul_comm _ _
+    have htr : trMul (phasePointOp 5 ζ' u) ρ =
+        cxScale (fInv (fOfNat 217)) (quadForm (phasePointOp 5 ζ' u) v) := by
+      rw [← hcomm]; unfold trMul
+      rw [cxScale_eq_mul, ← cxSum_mul_left]
+      apply cxSum_congr; intro i
+      rw [← cxSum_mul_left]
+      apply cxSum_congr; intro j
+      dsimp only [ρ]; rw [hnorm_eq, cxScale_eq_mul, ← cxMul_assoc,
+        cxMul_comm (phasePointOp 5 ζ' u i j) (cxReal (fInv (fOfNat 217))), cxMul_assoc]
+    rw [htr]; rfl
+  have hpos_signs : ∀ (ζ' : Cx F), IsPrimRoot 5 ζ' → fLt fZero ζ'.re →
+      (∀ u : Pt 5, p5Upper12Pos u = true → fLt fZero (wigner 5 ζ' ρ u)) ∧
+      (∀ u : Pt 5, p5Upper12Pos u = false → fLt (wigner 5 ζ' ρ u) fZero) := by
+    intro ζ' hζ' hre'
+    have hθ_pos : fLt fZero (fAdd ζ'.re ζ'.re) := fAdd_pos hre' hre'
+    have hθ_quad : fAdd (fMul (fAdd ζ'.re ζ'.re) (fAdd ζ'.re ζ'.re)) (fAdd ζ'.re ζ'.re) = fOne :=
+      (theta5_identities hζ').2.2
+    have hc5 : fLt (fZero : F) (fInv (fOfNat 5)) := fInv_pos (fOfNat_pos (by omega))
+    have hc217 : fLt (fZero : F) (fInv (fOfNat 217)) := fInv_pos (fOfNat_pos (by omega))
+    have hall := checkUpper12_decide
+    unfold checkUpper12 at hall
+    simp only [List.all_eq_true, Bool.and_eq_true, beq_iff_eq] at hall
+    have hval_re : ∀ q r : Fin 5,
+        let z := qfVecZ vUpper12Z q r
+        let Q := -z.a2
+        let P := z.a0 + Q
+        (quadForm (phasePointOp 5 ζ' (q, r)) v).re =
+        fAdd (fOfInt P) (fMul (fOfInt Q) (fAdd ζ'.re ζ'.re)) := by
+      intro q r
+      have hqr := (hall q (List.mem_finRange q) r (List.mem_finRange r)).1
+      have hev := congrArg (fun x => (evalCyc5Z ζ' x).re) hqr
+      rw [evalCyc5Z_qfVecZ vUpper12Z hζ' q r, evalCyc5Z_realAB hζ'] at hev
+      exact hev
+    constructor
+    · intro ⟨q, r⟩ hu
+      have hpos := (hall q (List.mem_finRange q) r (List.mem_finRange r)).2
+      simp only [hu, ↓reduceIte] at hpos
+      rw [hwig_eq ζ' (q, r), hval_re q r]
+      exact fMul_pos hc5 (fMul_pos hc217 (posThetaZ_sound _ hθ_pos hθ_quad _ _ hpos))
+    · intro ⟨q, r⟩ hu
+      have hneg := (hall q (List.mem_finRange q) r (List.mem_finRange r)).2
+      simp only [hu, Bool.false_eq_true, ↓reduceIte] at hneg
+      rw [hwig_eq ζ' (q, r), hval_re q r]
+      have hneg_pos := posThetaZ_sound _ hθ_pos hθ_quad _ _ hneg
+      rw [fOfInt_neg, fOfInt_neg, fNeg_mul, ← fNeg_add_distrib] at hneg_pos
+      have hlt0 : fLt (fAdd (fOfInt ((qfVecZ vUpper12Z q r).a0 + -(qfVecZ vUpper12Z q r).a2))
+                            (fMul (fOfInt (-(qfVecZ vUpper12Z q r).a2)) (fAdd ζ'.re ζ'.re))) fZero := by
+        have h := fNeg_lt_neg hneg_pos; rwa [fNeg_neg, fNeg_zero] at h
+      exact fMul_lt_of_pos_of_neg hc5 (fMul_lt_of_pos_of_neg hc217 hlt0)
+  rcases OrdField.lt_total fZero ζ.re with hpos | hzero | hneg
+  · rcases hpos_signs ζ hζ hpos with ⟨hp, hn⟩
+    exact ⟨ρ, p5Upper12Pos, hρ, cardAG_p5Upper12Pos, hp, hn⟩
+  · exact (primRoot5_re_ne_zero hζ hzero.symm).elim
+  · rcases primRoot5_sq_pos_re hζ hneg with ⟨hζ2, hre2, hwig⟩
+    rcases hpos_signs (cxPow ζ 2) hζ2 hre2 with ⟨hp, hn⟩
+    let B' : Pt 5 → Bool := fun u => p5Upper12Pos (u.1, ⟨(3 * u.2.val) % 5, Nat.mod_lt _ (by omega)⟩)
+    have hcardB' : cardAG B' = 12 := by decide
+    refine ⟨ρ, B', hρ, hcardB', ?_, ?_⟩
+    · intro ⟨q, r⟩ hu; rw [hwig ρ q r]; exact hp _ hu
+    · intro ⟨q, r⟩ hu; rw [hwig ρ q r]; exact hn _ hu
+
+end ExactWitnessProofs
+
+/-! ### 10.5 Concrete Mathlib `ℝ` Exports for Exact `β_Q(3) = 5` and Exact `β_Q(5) = 10` -/
+
+/-- **Concrete Mathlib `ℝ` Exact Qutrit Saturation (`β_Q(3) = 5 = β_W(3)`)**:
+    Over Mathlib's `ℝ` with `realPrimRoot3`:
+    1. Every affine blocking set in `AG(2, 3)` has `Finset.card ≥ 5` (`β_W(3) ≥ 5`);
+    2. Every qutrit quantum state `ρ : Matrix (Fin 3) (Fin 3) (Cx ℝ)` and subset `B` with
+       `Finset.card ≤ 4` leaves a point `u ∉ B` with `0 ≤ W_ρ(u)` (`β_Q(3) ≥ 5`);
+    3. There exists a pure qutrit state with exact 5-point nonnegative Wigner support (`β_Q(3) ≤ 5`). -/
+theorem mathlib_p3_quantum_exact_5_real :
+    (∀ B : Pt 3 → Bool, IsBlockingSet 3 B →
+      5 ≤ (Finset.univ.filter (fun u : Pt 3 => B u = true)).card) ∧
+    (∀ (ρ : Matrix (Fin 3) (Fin 3) (Cx ℝ)),
+      @IsQuantumState ℝ (ordFieldOfMathlib ℝ) 3 ρ →
+      ∀ (B : Pt 3 → Bool), (Finset.univ.filter (fun u : Pt 3 => B u = true)).card ≤ 4 →
+      ∃ u : Pt 3, B u = false ∧ (0 : ℝ) ≤ @wigner ℝ (ordFieldOfMathlib ℝ) 3 realPrimRoot3 ρ u) ∧
+    (∃ (ρ : Matrix (Fin 3) (Fin 3) (Cx ℝ)) (B : Pt 3 → Bool),
+      @IsQuantumState ℝ (ordFieldOfMathlib ℝ) 3 ρ ∧
+      (Finset.univ.filter (fun u : Pt 3 => B u = true)).card = 5 ∧
+      (∀ u : Pt 3, B u = true → (0 : ℝ) < @wigner ℝ (ordFieldOfMathlib ℝ) 3 realPrimRoot3 ρ u) ∧
+      (∀ u : Pt 3, B u = false → @wigner ℝ (ordFieldOfMathlib ℝ) 3 realPrimRoot3 ρ u < (0 : ℝ))) := by
+  let _ : OrdField ℝ := ordFieldOfMathlib ℝ
+  rcases p3_quantum_exact_5 realPrimRoot3_isPrimRoot with ⟨hlow, hup⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro B hB; rw [← cardAG_eq_finset_card]; exact ag23_jamison_lower_bound B hB
+  · intro ρ hρ B hcard
+    have hcard' : cardAG B ≤ 4 := by rw [cardAG_eq_finset_card]; exact hcard
+    rcases hlow ρ hρ B hcard' with ⟨u, hBu, hle⟩
+    refine ⟨u, hBu, ?_⟩
+    rcases hle with hlt | heq
+    · exact le_of_lt hlt
+    · exact le_of_eq heq
+  · rcases hup with ⟨ρ, B, hρ, hcard, hpos, hneg⟩
+    exact ⟨ρ, B, hρ, by rw [← cardAG_eq_finset_card]; exact hcard, hpos, hneg⟩
+
+/-- **Concrete Mathlib `ℝ` Exact Ququint Separation (`β_Q(5) = 10 > 9 = β_W(5)` & `β_Q^pure(5) ≤ 12`)**:
+    Over Mathlib's `ℝ` with `realPrimRoot5`:
+    1. Every affine blocking set in `AG(2, 5)` has `Finset.card ≥ 9` (`β_W(5) = 9`);
+    2. Every ququint quantum state `ρ` and subset `B` with `Finset.card ≤ 9` leaves a point
+       `u ∉ B` with `0 ≤ W_ρ(u)` (`β_Q(5) ≥ 10`);
+    3. There exists a rank-2 real mixed quantum state `ρ` with exact 10-point non-line
+       nonnegative Wigner support (`β_Q(5) ≤ 10`, hence exact `β_Q(5) = 10`);
+    4. There exists a pure ququint quantum state with exact 12-point nonnegative Wigner support
+       (`β_Q^pure(5) ≤ 12`). -/
+theorem mathlib_p5_quantum_exact_10_real :
+    (∀ B : Pt 5 → Bool, IsBlockingSet 5 B →
+      9 ≤ (Finset.univ.filter (fun u : Pt 5 => B u = true)).card) ∧
+    (∀ (ρ : Matrix (Fin 5) (Fin 5) (Cx ℝ)),
+      @IsQuantumState ℝ (ordFieldOfMathlib ℝ) 5 ρ →
+      ∀ (B : Pt 5 → Bool), (Finset.univ.filter (fun u : Pt 5 => B u = true)).card ≤ 9 →
+      ∃ u : Pt 5, B u = false ∧ (0 : ℝ) ≤ @wigner ℝ (ordFieldOfMathlib ℝ) 5 realPrimRoot5 ρ u) ∧
+    (∃ (ρ : Matrix (Fin 5) (Fin 5) (Cx ℝ)) (B : Pt 5 → Bool),
+      @IsQuantumState ℝ (ordFieldOfMathlib ℝ) 5 ρ ∧
+      (Finset.univ.filter (fun u : Pt 5 => B u = true)).card = 10 ∧
+      (¬ ∃ ℓ : AffineLine 5, ∀ u : Pt 5, ℓ.mem u → B u = true) ∧
+      (∀ u : Pt 5, B u = true → (0 : ℝ) < @wigner ℝ (ordFieldOfMathlib ℝ) 5 realPrimRoot5 ρ u) ∧
+      (∀ u : Pt 5, B u = false → @wigner ℝ (ordFieldOfMathlib ℝ) 5 realPrimRoot5 ρ u < (0 : ℝ))) ∧
+    (∃ (ρ : Matrix (Fin 5) (Fin 5) (Cx ℝ)) (B : Pt 5 → Bool),
+      @IsQuantumState ℝ (ordFieldOfMathlib ℝ) 5 ρ ∧
+      (Finset.univ.filter (fun u : Pt 5 => B u = true)).card = 12 ∧
+      (∀ u : Pt 5, B u = true → (0 : ℝ) < @wigner ℝ (ordFieldOfMathlib ℝ) 5 realPrimRoot5 ρ u) ∧
+      (∀ u : Pt 5, B u = false → @wigner ℝ (ordFieldOfMathlib ℝ) 5 realPrimRoot5 ρ u < (0 : ℝ))) := by
+  let _ : OrdField ℝ := ordFieldOfMathlib ℝ
+  rcases quantum_jamison_p5_exact_10 realPrimRoot5_isPrimRoot with ⟨hlow, hup10⟩
+  rcases p5_quantum_pure_state_upper_bound_12 realPrimRoot5_isPrimRoot with ⟨ρ12, B12, hρ12, hcard12, hp12, hn12⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro B hB; rw [← cardAG_eq_finset_card]; exact ag25_jamison_lower_bound B hB
+  · intro ρ hρ B hcard
+    have hcard' : cardAG B ≤ 9 := by rw [cardAG_eq_finset_card]; exact hcard
+    rcases hlow ρ hρ B hcard' with ⟨u, hBu, hle⟩
+    refine ⟨u, hBu, ?_⟩
+    rcases hle with hlt | heq
+    · exact le_of_lt hlt
+    · exact le_of_eq heq
+  · rcases hup10 with ⟨ρ10, B10, hρ10, hcard10, hnoL, hp10, hn10⟩
+    exact ⟨ρ10, B10, hρ10, by rw [← cardAG_eq_finset_card]; exact hcard10, hnoL, hp10, hn10⟩
+  · exact ⟨ρ12, B12, hρ12, by rw [← cardAG_eq_finset_card]; exact hcard12, hp12, hn12⟩
+
+end ExactTightBounds
 end WignerBlockingSets
 
 

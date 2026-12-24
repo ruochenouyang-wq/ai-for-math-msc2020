@@ -36,15 +36,15 @@ punctured Fano planes, both non-isomorphic `STS(13)` Steiner triple systems, and
 8. `cyclic_sts13_no_involution_p1_wins` (`M8`)
 9. `noncyclic_sts13_involution_axis_obstruction_p1_wins` (`M9`)
 10. `complete_arc_game_sharp_failure_boundaries_and_klavzar_separation` (`M10`)
+11. `odd_projective_pg27_and_pg29_p2_wins` (`M11`)
 
 ## Prior-Art Credit Notice
-On Steiner triple systems (where every line has size 3), this game coincides with **`Nofil`**
-(Huggan, Huntemann, & Stevens 2022, *J. Combin. Designs* **30**(1), 19–47, arXiv:2103.13501),
-which already established outcomes for all STSs of order ≤ 15 — including `STS(7) = PG(2,2)`,
-`STS(9) = AG(2,3)`, and both `STS(13)` $P_1$-wins. On finite planes with line size $k \ge 4$
-(`AG(2, q)` for $q \ge 4$, `PG(2, 2^h)` for $h \ge 2$, `PG(2, q)` for odd $q \ge 3$), the
-no-three-collinear rule is strictly stronger than `Nofil`, and Theorems `M2`–`M6` establish
-universal all-order geometric theorems and obstructions.
+On Steiner triple systems (line size 3), this game coincides with **`Nofil`** (Huggan, Huntemann,
+& Stevens 2022, *J. Combin. Designs* **30**(1), 19–47, arXiv:2103.13501), which established outcomes
+for all STSs of order ≤ 15 (`STS(7) = PG(2,2)`, `STS(9) = AG(2,3)`, both `STS(13)`). On planes with
+line size $k \ge 4$ (`AG(2, q)` $q \ge 4$, `PG(2, 2^h)` $h \ge 2$, odd `PG(2, q)` $q \ge 3$), the
+no-three-collinear rule is strictly stronger than `Nofil`, and `M2`–`M6`, `M11` prove universal
+all-order theorems, obstructions, and pure-kernel resolutions of `PG(2, 5)`, `PG(2, 7)`, `PG(2, 9)`.
 -/
 
 namespace CompleteArcGame
@@ -1960,8 +1960,7 @@ lemma pg5_conic_sixth_valid :
   have : Fact (Nat.Prime 5) := ⟨by decide⟩
   decide
 
-/-- Pure-algebraic `PGL(3, 5)` 4-frame + Segre-conic rigidity theorem for `PG(2, ZMod 5)`
-(resolving Reviewer Cut #3 directly in Lean 4 without exhaustive search):
+/-- Pure-algebraic `PGL(3, 5)` 4-frame + Segre-conic rigidity theorem for `PG(2, ZMod 5)`:
 EVERY complete arc in `PG(2, ZMod 5)` has exact cardinality `6`. -/
 lemma pg25_every_complete_arc_has_card6 (A : PtSet 31) (hcomp : IsCompleteArc pg25 A) :
     cardSet A = 6 := by
@@ -2239,7 +2238,7 @@ lemma pg25_every_complete_arc_has_card6 (A : PtSet 31) (hcomp : IsCompleteArc pg
    every arc in `PG(2, K)` satisfies `cardSet A ≤ q + 1`;
 3. **`PG(2, ZMod 3)` Complete-Arc Rigidity & `P₂`-Win**: Every complete arc in `PG(2, ZMod 3)`
    has exact cardinality `4` (even), hence `¬ WinsNext pg23 emptySet ∧ grundy pg23 emptySet = 0`;
-4. **`PG(2, ZMod 5)` Complete-Arc Rigidity & `P₂`-Win (Cut #3 Resolved in Lean 4)**: Every
+4. **`PG(2, ZMod 5)` Complete-Arc Rigidity & `P₂`-Win**: Every
    complete arc in `PG(2, ZMod 5)` has exact cardinality `6` (even, proved algebraically via
    `PGL(3, 5)` 4-frame normalization + Segre conic completion), hence
    `¬ WinsNext pg25 emptySet ∧ grundy pg25 emptySet = 0`. -/
@@ -2330,8 +2329,7 @@ def canonicalTri5 : PtSet 25 :=
       (agEncode zmod5Equiv (1, 0)))
     (agEncode zmod5Equiv (0, 1))
 
-/-- Explicit complete 5-arc in `AG(2, ZMod 5)` lying on the smooth parabola
-`(x + 2y)^2 - x - 4y = 0`: `T ∪ {(2, 3), (2, 1)}`. -/
+/-- Explicit complete 5-arc in `AG(2, ZMod 5)`: `T ∪ {(2, 3), (2, 1)}`. -/
 def ag25Complete5Arc : PtSet 25 :=
   insertPt
     (insertPt canonicalTri5 (agEncode zmod5Equiv (2, 3)))
@@ -2414,18 +2412,23 @@ lemma ag25_complete6_spec : IsCompleteArc ag25 ag25Complete6Arc ∧ cardSet ag25
     have hnone : ∀ x : Fin 25, legalMoveB ag25 ag25Complete6Arc x = false := by decide
     rw [hnone p] at hB; cases hB
 
+/-- Exact count of legal 4th moves after `canonicalTri5` in `AG(2, ZMod 5)`: `13`. -/
+lemma ag25_legal4_card :
+    ((List.finRange 25).filter (legalMoveB ag25 canonicalTri5)).length = 13 := by
+  decide
+
 /-- **Main Theorem 6 (`M6`: `ag25_desargues_involution_move4_dichotomy`)**:
 1. **Universal Odd-Order Qvist–Segre Affine Bound**: Over EVERY odd-order Mathlib finite field
    `[Field K] [Fintype K] [DecidableEq K]` (`q % 2 = 1`), every arc in `AG(2, K)` has size `≤ q + 1`;
    in particular, every 6-arc in `AG(2, ZMod 5)` is complete;
 2. **Exact Move-4 Desargues-Involution / Smooth-Parabola Dichotomy in `AG(2, ZMod 5)`**:
    After the canonical triangle `T = {(0, 0), (1, 0), (0, 1)}`, for ALL 13 legal 4th moves
-   `p₄ = (a, b)`:
+   (`ag25_legal4_card`) `p₄ = (a, b)`:
    `¬ WinsNext ag25 (insertPt canonicalTri5 p₄)`
    `↔ (IsParallelogram5 a b ∨ IsEllipticQuad5 a b)`
    `↔ ¬ HasSmoothParabola5 p₄`;
 3. **Mixed-Parity Complete Arcs with Global `P₂`-Win**: `AG(2, ZMod 5)` admits BOTH a complete
-   5-arc (smooth parabola) and a complete 6-arc (hyperbola/ellipse), yet
+   5-arc and a complete 6-arc, yet
    `¬ WinsNext ag25 emptySet ∧ grundy ag25 emptySet = 0` by Theorem 3. -/
 theorem ag25_desargues_involution_move4_dichotomy :
     (∀ {K : Type} [Field K] [Fintype K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q),
@@ -2606,7 +2609,7 @@ lemma isCompleteArc_of_bool {n : ℕ} (S : FinLinSpace n) (X : PtSet n)
     cases hp⟩
 
 /-- **Main Theorem 7 (`M7`: `punctured_fano_sharp_p2_vs_p1_transition`)**:
-Puncturing the Fano plane `PG(2, ZMod 2)` yields the minimal sharp `P`/`N` transition among
+Puncturing the Fano plane `PG(2, ZMod 2)` yields a sharp `P`/`N` transition among
 mixed-parity finite linear spaces:
 1. `PG(2, ZMod 2) \ {O}` (`fanoPunc1`, 6 points) admits complete arcs of BOTH parities (`3` and `4`),
    yet is a **`P`-position** (`¬ WinsNext fanoPunc1 emptySet ∧ grundy fanoPunc1 emptySet = 0`);
@@ -2817,9 +2820,9 @@ def sts13A6 : PtSet 13 :=
   insertPt (insertPt (insertPt (insertPt (insertPt (insertPt emptySet 0) 1) 2) 6) 9) 11
 
 /-- **Main Theorem 8 (`M8`: `cyclic_sts13_no_involution_p1_wins`)**:
-In the **cyclic Steiner triple system `STS(13)`** (`cyclicSTS13`, 13 points, 26 lines):
+In the **cyclic Steiner triple system `STS(13)`** (`cyclicSTS13`, 13 points):
 1. **Zero nontrivial involutive collineations**: EVERY involutive collineation `σ` of `cyclicSTS13`
-   is the identity `∀ x, σ x = x` (so `Aut(cyclicSTS13)` has odd order 39);
+   is the identity `∀ x, σ x = x`;
 2. **Mixed-parity complete arcs**: `cyclicSTS13` admits BOTH a complete 5-arc and a complete 6-arc;
 3. **Independent Lean 4 Move-5 `P₁`-Win Certificate**: `WinsNext cyclicSTS13 emptySet ∧
    0 < grundy cyclicSTS13 emptySet` (independently certifying in Lean 4 the `STS(13)` `Nofil`
@@ -3005,7 +3008,7 @@ def nonCycR5 (p₂ p₄ : Fin 13) : Fin 13 :=
   ⟨v % 13, Nat.mod_lt _ (by omega)⟩
 
 /-- **Main Theorem 9 (`M9`: `noncyclic_sts13_involution_axis_obstruction_p1_wins`)**:
-In the **non-cyclic Steiner triple system `STS(13)`** (`nonCyclicSTS13`, 13 points, 26 lines):
+In the **non-cyclic Steiner triple system `STS(13)`** (`nonCyclicSTS13`, 13 points):
 1. **Nontrivial involutive collineation exists**: `nonCycInv` fixes EXACTLY the line
    `ℓ = {6, 7, 10}` (`nonCycInv x = x ↔ x = 6 ∨ x = 7 ∨ x = 10`, so Hypothesis (ii) of Theorem 2
    HOLDS on `ℓ`);
@@ -3016,7 +3019,8 @@ In the **non-cyclic Steiner triple system `STS(13)`** (`nonCyclicSTS13`, 13 poin
 4. **Independent Lean 4 Move-5 `P₁`-Win Certificate**: `WinsNext nonCyclicSTS13 emptySet ∧
    0 < grundy nonCyclicSTS13 emptySet` (independently certifying in Lean 4 the non-cyclic `STS(13)`
    `Nofil` `P₁`-win outcome originally determined by Huggan–Huntemann–Stevens 2022,
-   `arXiv:2103.13501`, and proving the sharpness of Hypothesis (iii) of Theorem 2). -/
+   `arXiv:2103.13501`, and providing a local fixed-line obstruction witness to Hypothesis (iii) of
+   Theorem 2 on `{6, 7, 10}`). -/
 theorem noncyclic_sts13_involution_axis_obstruction_p1_wins :
     IsInvolutiveCollineation nonCyclicSTS13 nonCycInv ∧
     (∃ x : Fin 13, nonCycInv x ≠ x) ∧
@@ -3046,10 +3050,10 @@ theorem noncyclic_sts13_involution_axis_obstruction_p1_wins :
 -- SECTION 9: SHARP FAILURE BOUNDARIES & KLAVŽAR GEODESIC SEPARATION (M10)
 -- ============================================================================
 
-/-- Complete-graph geodesic general-position linear space `knSpace n` (lines of size 2; models the
-collinearity graph `G(S) = K_n` of Klavžar–Neethu–Ullas Chandran 2022, *Discrete Appl. Math.* 317,
-109–116, and Ullas Chandran–Klavžar–Neethu–Sampaio 2024, *Theor. Comput. Sci.* 988, 114370,
-where every subset is in geodesic general position). -/
+/-- Size-2-line linear space `knSpace n` (combinatorial analogue of `K_n` geodesic general position
+in Klavžar–Neethu–Ullas Chandran 2022, *Discrete Appl. Math.* 317, 109–116, and Ullas
+Chandran–Klavžar–Neethu–Sampaio 2024, *Theor. Comput. Sci.* 988, 114370; formalized as a
+`FinLinSpace n` without a `SimpleGraph` construction). -/
 def knSpace (n : ℕ) : FinLinSpace n where
   col a b c := (a == b) || (a == c) || (b == c)
   col_refl a b := by simp
@@ -3082,16 +3086,17 @@ def fanoPunc2Inv (x : Fin 5) : Fin 5 :=
   | 0 => 2 | 1 => 1 | 2 => 0 | 3 => 3 | _ => 4
 
 /-- **Main Theorem 10 (`M10`: `complete_arc_game_sharp_failure_boundaries_and_klavzar_separation`)**:
-1. **Klavžar Geodesic-Game Separation**: On the collinearity graph `G(S) = K_n` (`knSpace n`),
+1. **Size-2-Line / Klavžar Geodesic-Game Separation**: On the size-2-line space `knSpace n`,
    `WinsNext (knSpace n) emptySet ↔ n % 2 = 1` for EVERY `n : ℕ`. Yet `PG(2, ZMod 2)` (`n = 7`),
    `PG(2, ZMod 3)` (`n = 13`), `AG(2, ZMod 5)` (`n = 25`), AND `PG(2, ZMod 5)` (`n = 31`) ALL have
-   odd `n` yet are `P`-positions (`¬ WinsNext`), formally separating incidence-geometric complete-arc
-   games from graph geodesic general-position games (Klavžar–Neethu–Ullas Chandran 2022;
+   odd `n` yet are `P`-positions (`¬ WinsNext`), separating incidence-geometric complete-arc games
+   from the `knSpace n` parity law (Klavžar–Neethu–Ullas Chandran 2022;
    Ullas Chandran–Klavžar–Neethu–Sampaio 2024);
-2. **Sharpness of Hypothesis (ii) of Theorem 2**: On `fanoPunc2`, `fanoPunc2Inv` is an involutive
-   collineation satisfying Hypotheses (i) (`0 ↔ 2`) and (iii) (vacuously, since `0, 2` are not
-   fixed), violating ONLY Hypothesis (ii) (`fanoPunc2Inv 1 = 1` yet `fanoPunc2.col 0 2 1 = false`),
-   and Player 1 wins (`WinsNext fanoPunc2 emptySet`);
+2. **Local Single-Involution Obstruction for Hypothesis (ii) of Theorem 2**: On `fanoPunc2`,
+   `fanoPunc2Inv` is an involutive collineation satisfying Hypotheses (i) (`0 ↔ 2`) and (iii)
+   (vacuously, since `0, 2` are not fixed) on the opening pair `{0, 2}`, violating ONLY Hypothesis
+   (ii) (`fanoPunc2Inv 1 = 1` yet `fanoPunc2.col 0 2 1 = false`), while Player 1 wins
+   (`WinsNext fanoPunc2 emptySet`);
 3. **Non-Monotonicity under Point Deletion**: Deleting points from `PG(2, ZMod 2)` flips outcomes
    non-monotonically: `PG(2, ZMod 2)` (7 pts, `P₂`) → `fanoPunc1` (6 pts, `P₂`) → `fanoPunc2`
    (5 pts, `P₁`) → `AG(2, ZMod 2)` (4 pts, `P₂`). -/
@@ -3155,5 +3160,2398 @@ theorem complete_arc_game_sharp_failure_boundaries_and_klavzar_separation :
   exact ⟨hkn_iff, ⟨hpg2, hpg3, hag5, hpg5⟩,
     ⟨hf2_inv, ⟨rfl, rfl⟩, hf2_h3, ⟨rfl, hf2_notcol⟩, hp2⟩,
     ⟨hpg2, hp1, hp2, hag2⟩⟩
+
+
+-- ============================================================================
+-- SECTION 11: UNIVERSAL PGL(3, K) 4-FRAME REDUCTION, PG(2, 7) EVEN-PARITY LOCK,
+-- AND PG(2, 9) CONSTRUCTIVE MOVE-6 CONIC-COMPLETION WINNING STRATEGY (M11)
+-- ============================================================================
+
+/-! ### 11A. Universal Collineation Invariance & `PGL(3, K)` 4-Frame Reduction -/
+
+/-- Pullback of a point set along a bijection `φ : Fin n ≃ Fin n`. -/
+def pullbackPtSet {n : ℕ} (φ : Fin n ≃ Fin n) (A : PtSet n) : PtSet n :=
+  fun p => A (φ p)
+
+lemma cardSet_pullbackPtSet {n : ℕ} (φ : Fin n ≃ Fin n) (A : PtSet n) :
+    cardSet (pullbackPtSet φ A) = cardSet A := by
+  rw [cardSet_eq_finset_card, cardSet_eq_finset_card]
+  refine Finset.card_bij (fun p _ => φ p) ?_ ?_ ?_
+  · intro p hp
+    rw [mem_toFinset_iff] at hp ⊢
+    exact hp
+  · intro p₁ _ p₂ _ h
+    exact φ.injective h
+  · intro q hq
+    refine ⟨φ.symm q, ?_, φ.apply_symm_apply q⟩
+    rw [mem_toFinset_iff] at hq ⊢
+    simpa [pullbackPtSet] using hq
+
+lemma insertPt_pullbackPtSet {n : ℕ} (φ : Fin n ≃ Fin n) (A : PtSet n) (p : Fin n) :
+    insertPt (pullbackPtSet φ A) p = pullbackPtSet φ (insertPt A (φ p)) := by
+  funext x
+  simp only [insertPt, pullbackPtSet]
+  by_cases h : x = p
+  · subst h; simp
+  · have hφ : φ x ≠ φ p := fun heq => h (φ.injective heq)
+    simp [h, hφ]
+
+lemma legalMove_pullbackPtSet_iff {n : ℕ} {S : FinLinSpace n} (φ : Fin n ≃ Fin n)
+    (hcol : ∀ a b c : Fin n, S.col (φ a) (φ b) (φ c) = S.col a b c)
+    (A : PtSet n) (p : Fin n) :
+    LegalMove S (pullbackPtSet φ A) p ↔ LegalMove S A (φ p) := by
+  constructor
+  · rintro ⟨hp, hnc⟩
+    refine ⟨hp, fun a b ha hb hab => ?_⟩
+    have ha' : pullbackPtSet φ A (φ.symm a) = true := by simpa [pullbackPtSet] using ha
+    have hb' : pullbackPtSet φ A (φ.symm b) = true := by simpa [pullbackPtSet] using hb
+    have hne : φ.symm a ≠ φ.symm b := fun h => hab (by simpa using congrArg φ h)
+    have h := hnc (φ.symm a) (φ.symm b) ha' hb' hne
+    rw [← hcol (φ.symm a) (φ.symm b) p, φ.apply_symm_apply, φ.apply_symm_apply] at h
+    exact h
+  · rintro ⟨hp, hnc⟩
+    refine ⟨hp, fun a b ha hb hab => ?_⟩
+    have hne : φ a ≠ φ b := fun h => hab (φ.injective h)
+    rw [← hcol a b p]
+    exact hnc (φ a) (φ b) ha hb hne
+
+lemma isArc_pullbackPtSet_iff {n : ℕ} {S : FinLinSpace n} (φ : Fin n ≃ Fin n)
+    (hcol : ∀ a b c : Fin n, S.col (φ a) (φ b) (φ c) = S.col a b c)
+    (A : PtSet n) :
+    IsArc S (pullbackPtSet φ A) ↔ IsArc S A := by
+  constructor
+  · intro hA a b c ha hb hc hab hac hbc
+    have h := hA (φ.symm a) (φ.symm b) (φ.symm c)
+      (by simpa [pullbackPtSet] using ha)
+      (by simpa [pullbackPtSet] using hb)
+      (by simpa [pullbackPtSet] using hc)
+      (fun h => hab (by simpa using congrArg φ h))
+      (fun h => hac (by simpa using congrArg φ h))
+      (fun h => hbc (by simpa using congrArg φ h))
+    rw [← hcol (φ.symm a) (φ.symm b) (φ.symm c),
+      φ.apply_symm_apply, φ.apply_symm_apply, φ.apply_symm_apply] at h
+    exact h
+  · intro hA a b c ha hb hc hab hac hbc
+    rw [← hcol a b c]
+    exact hA (φ a) (φ b) (φ c) ha hb hc
+      (fun h => hab (φ.injective h))
+      (fun h => hac (φ.injective h))
+      (fun h => hbc (φ.injective h))
+
+lemma isCompleteArc_pullbackPtSet_iff {n : ℕ} {S : FinLinSpace n} (φ : Fin n ≃ Fin n)
+    (hcol : ∀ a b c : Fin n, S.col (φ a) (φ b) (φ c) = S.col a b c)
+    (A : PtSet n) :
+    IsCompleteArc S (pullbackPtSet φ A) ↔ IsCompleteArc S A := by
+  refine ⟨fun ⟨harc, hmax⟩ => ⟨(isArc_pullbackPtSet_iff φ hcol A).mp harc, fun q hq => ?_⟩,
+          fun ⟨harc, hmax⟩ => ⟨(isArc_pullbackPtSet_iff φ hcol A).mpr harc, fun p hp => ?_⟩⟩
+  · exact hmax (φ.symm q) ((legalMove_pullbackPtSet_iff φ hcol A (φ.symm q)).mpr (by simpa using hq))
+  · exact hmax (φ p) ((legalMove_pullbackPtSet_iff φ hcol A p).mp hp)
+
+/-- Any collineation automorphism `φ : Fin n ≃ Fin n` preserves `WinsNext` identically. -/
+theorem collineation_winsNext_iff {n : ℕ} {S : FinLinSpace n} (φ : Fin n ≃ Fin n)
+    (hcol : ∀ a b c : Fin n, S.col (φ a) (φ b) (φ c) = S.col a b c)
+    (A : PtSet n) :
+    WinsNext S (pullbackPtSet φ A) ↔ WinsNext S A := by
+  suffices h : ∀ k : ℕ, ∀ B : PtSet n, n - cardSet B = k →
+      (WinsNext S (pullbackPtSet φ B) ↔ WinsNext S B) from h (n - cardSet A) A rfl
+  intro k
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    intro B hk
+    rw [winsNext_iff, winsNext_iff]
+    constructor
+    · rintro ⟨p, hp, hnw⟩
+      refine ⟨φ p, (legalMove_pullbackPtSet_iff φ hcol B p).mp hp, ?_⟩
+      have hcard_lt : n - cardSet (insertPt B (φ p)) < k := by
+        have hlt := cardSet_insert_of_false B (φ p) ((legalMove_pullbackPtSet_iff φ hcol B p).mp hp).1
+        have hle := cardSet_le (insertPt B (φ p))
+        omega
+      rw [insertPt_pullbackPtSet] at hnw
+      exact fun hw => hnw ((ih _ hcard_lt (insertPt B (φ p)) rfl).mpr hw)
+    · rintro ⟨q, hq, hnw⟩
+      refine ⟨φ.symm q, (legalMove_pullbackPtSet_iff φ hcol B (φ.symm q)).mpr (by simpa using hq), ?_⟩
+      have hcard_lt : n - cardSet (insertPt B q) < k := by
+        have hlt := cardSet_insert_of_false B q hq.1
+        have hle := cardSet_le (insertPt B q)
+        omega
+      rw [insertPt_pullbackPtSet, φ.apply_symm_apply]
+      exact fun hw => hnw ((ih _ hcard_lt (insertPt B q) rfl).mp hw)
+
+lemma FinLinSpace.col_symm12_eq {n : ℕ} (S : FinLinSpace n) (a b c : Fin n) :
+    S.col a b c = S.col b a c := by
+  cases h1 : S.col a b c <;> cases h2 : S.col b a c
+  · rfl
+  · exfalso; have := S.col_symm12 b a c h2; rw [h1] at this; cases this
+  · exfalso; have := S.col_symm12 a b c h1; rw [h2] at this; cases this
+  · rfl
+
+lemma FinLinSpace.col_symm23_eq {n : ℕ} (S : FinLinSpace n) (a b c : Fin n) :
+    S.col a b c = S.col a c b := by
+  cases h1 : S.col a b c <;> cases h2 : S.col a c b
+  · rfl
+  · exfalso; have := S.col_symm23 a c b h2; rw [h1] at this; cases this
+  · exfalso; have := S.col_symm23 a b c h1; rw [h2] at this; cases this
+  · rfl
+
+/-- Projective collineation `pgMatAut e M hM : Fin (q*q+q+1) ≃ Fin (q*q+q+1)` induced by
+any invertible `3 × 3` matrix `M ∈ GL(3, K)` over an arbitrary finite field `K`. -/
+noncomputable def pgMatAut {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q)
+    (M : Matrix (Fin 3) (Fin 3) K) (hM : M.det ≠ 0) :
+    Fin (q * q + q + 1) ≃ Fin (q * q + q + 1) where
+  toFun p := pgNorm e (M *ᵥ pgDecode e p)
+  invFun p := pgNorm e (M⁻¹ *ᵥ pgDecode e p)
+  left_inv p := by
+    have hMu : IsUnit M.det := isUnit_iff_ne_zero.mpr hM
+    have hMv_ne : M *ᵥ pgDecode e p ≠ 0 := by
+      intro h0
+      have h1 := congrArg (M⁻¹ *ᵥ ·) h0
+      rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hMu, Matrix.one_mulVec,
+        Matrix.mulVec_zero] at h1
+      exact pgDecode_ne_zero e p h1
+    rcases pgDecode_pgNorm e (M *ᵥ pgDecode e p) hMv_ne with ⟨s, hs, hdec⟩
+    dsimp only
+    rw [hdec, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hMu,
+      Matrix.one_mulVec, pgNorm_smul e hs _ (pgDecode_ne_zero e p), pgNorm_pgDecode]
+  right_inv p := by
+    have hMu : IsUnit M.det := isUnit_iff_ne_zero.mpr hM
+    have hMinv_ne : M⁻¹ *ᵥ pgDecode e p ≠ 0 := by
+      intro h0
+      have h1 := congrArg (M *ᵥ ·) h0
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hMu, Matrix.one_mulVec,
+        Matrix.mulVec_zero] at h1
+      exact pgDecode_ne_zero e p h1
+    rcases pgDecode_pgNorm e (M⁻¹ *ᵥ pgDecode e p) hMinv_ne with ⟨s, hs, hdec⟩
+    dsimp only
+    rw [hdec, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hMu,
+      Matrix.one_mulVec, pgNorm_smul e hs _ (pgDecode_ne_zero e p), pgNorm_pgDecode]
+
+lemma pgMatAut_col {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q)
+    (M : Matrix (Fin 3) (Fin 3) K) (hM : M.det ≠ 0) (a b c : Fin (q * q + q + 1)) :
+    (pgSpace e).col (pgMatAut e M hM a) (pgMatAut e M hM b) (pgMatAut e M hM c) =
+      (pgSpace e).col a b c := by
+  have hMu : IsUnit M.det := isUnit_iff_ne_zero.mpr hM
+  have hne : ∀ x : Fin (q * q + q + 1), M *ᵥ pgDecode e x ≠ 0 := fun x h0 => by
+    have h1 := congrArg (M⁻¹ *ᵥ ·) h0
+    rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hMu, Matrix.one_mulVec,
+      Matrix.mulVec_zero] at h1
+    exact pgDecode_ne_zero e x h1
+  rcases pgDecode_pgNorm e (M *ᵥ pgDecode e a) (hne a) with ⟨sa, hsa, hda⟩
+  rcases pgDecode_pgNorm e (M *ᵥ pgDecode e b) (hne b) with ⟨sb, hsb, hdb⟩
+  rcases pgDecode_pgNorm e (M *ᵥ pgDecode e c) (hne c) with ⟨sc, hsc, hdc⟩
+  simp only [pgSpace, pgMatAut, Equiv.coe_fn_mk, hda, hdb, hdc,
+    det3_smul_left, det3_smul_mid, det3_smul_right, det3_mulVec]
+  by_cases h0 : det3 (pgDecode e a) (pgDecode e b) (pgDecode e c) = 0
+  · simp [h0]
+  · simp [h0, hsa, hsb, hsc, hM]
+
+/-- The 4 homogeneous vectors of the standard projective frame. -/
+def stdFrameVec {K : Type*} [Field K] : Fin 4 → Fin 3 → K
+  | ⟨0, _⟩ => ![1, 0, 0]
+  | ⟨1, _⟩ => ![0, 1, 0]
+  | ⟨2, _⟩ => ![0, 0, 1]
+  | ⟨3, _⟩ => ![1, 1, 1]
+
+/-- The 4 points of the standard projective frame `{[1:0:0], [0:1:0], [0:0:1], [1:1:1]}`. -/
+def stdFramePts {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q) :
+    Fin 4 → Fin (q * q + q + 1)
+  | ⟨0, _⟩ => pgNorm e ![1, 0, 0]
+  | ⟨1, _⟩ => pgNorm e ![0, 1, 0]
+  | ⟨2, _⟩ => pgNorm e ![0, 0, 1]
+  | ⟨3, _⟩ => pgNorm e ![1, 1, 1]
+
+/-- Standard 4-point projective frame as a `PtSet`. -/
+def stdFrame {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q) :
+    PtSet (q * q + q + 1) :=
+  insertPt (insertPt (insertPt (insertPt emptySet (stdFramePts e 0)) (stdFramePts e 1))
+    (stdFramePts e 2)) (stdFramePts e 3)
+
+lemma stdFrame_mem_iff {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q)
+    (p : Fin (q * q + q + 1)) :
+    stdFrame e p = true ↔ ∃ i : Fin 4, stdFramePts e i = p := by
+  simp only [stdFrame, insertPt_mem_iff, emptySet, Bool.false_eq_true, or_false]
+  constructor
+  · rintro (rfl | rfl | rfl | rfl)
+    · exact ⟨3, rfl⟩
+    · exact ⟨2, rfl⟩
+    · exact ⟨1, rfl⟩
+    · exact ⟨0, rfl⟩
+  · rintro ⟨i, rfl⟩
+    fin_cases i <;> simp
+
+lemma stdFramePts_vec_ne_zero {K : Type*} [Field K] :
+    (![1, 0, 0] : Fin 3 → K) ≠ 0 ∧ (![0, 1, 0] : Fin 3 → K) ≠ 0 ∧
+    (![0, 0, 1] : Fin 3 → K) ≠ 0 ∧ (![1, 1, 1] : Fin 3 → K) ≠ 0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro h; have := congrFun h 0; simp at this
+  · intro h; have := congrFun h 1; simp at this
+  · intro h; have := congrFun h 2; simp at this
+  · intro h; have := congrFun h 0; simp at this
+
+lemma stdFrameVec_ne_zero {K : Type*} [Field K] (i : Fin 4) : stdFrameVec (K := K) i ≠ 0 := by
+  rcases stdFramePts_vec_ne_zero (K := K) with ⟨he0, he1, he2, he3⟩
+  fin_cases i <;> assumption
+
+lemma stdFramePts_eq_norm {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q)
+    (i : Fin 4) : stdFramePts e i = pgNorm e (stdFrameVec i) := by
+  fin_cases i <;> rfl
+
+lemma stdFramePts_inj {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q) :
+    ∀ i j : Fin 4, i ≠ j → stdFramePts e i ≠ stdFramePts e j := by
+  have hprop : ∀ u v : Fin 3 → K, u ≠ 0 → v ≠ 0 → pgNorm e u = pgNorm e v →
+      ∃ s : K, s ≠ 0 ∧ u = s • v := by
+    intro u v hu hv hnorm
+    rcases pgDecode_pgNorm e u hu with ⟨su, hsu, hdu⟩
+    rcases pgDecode_pgNorm e v hv with ⟨sv, hsv, hdv⟩
+    rw [hnorm, hdv] at hdu
+    refine ⟨su⁻¹ * sv, mul_ne_zero (inv_ne_zero hsu) hsv, ?_⟩
+    have := congrArg (su⁻¹ • ·) hdu
+    simpa [smul_smul, inv_mul_cancel₀ hsu] using this.symm
+  intro i j hij heq
+  rw [stdFramePts_eq_norm, stdFramePts_eq_norm] at heq
+  rcases hprop _ _ (stdFrameVec_ne_zero i) (stdFrameVec_ne_zero j) heq with ⟨s, hs, h⟩
+  have h0 := congrFun h 0
+  have h1 := congrFun h 1
+  have h2 := congrFun h 2
+  fin_cases i <;> fin_cases j
+  all_goals first
+    | exact absurd rfl hij
+    | (simp only [stdFrameVec, Pi.smul_apply, smul_eq_mul, mul_zero, mul_one,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h0 h1 h2;
+       first
+       | exact one_ne_zero h0
+       | exact one_ne_zero h1
+       | exact one_ne_zero h2
+       | exact hs h0.symm
+       | exact hs h1.symm)
+
+lemma stdFrame_isArc {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q) :
+    IsArc (pgSpace e) (stdFrame e) := by
+  intro a b c ha hb hc hab hac hbc
+  rcases (stdFrame_mem_iff e a).mp ha with ⟨i, rfl⟩
+  rcases (stdFrame_mem_iff e b).mp hb with ⟨j, rfl⟩
+  rcases (stdFrame_mem_iff e c).mp hc with ⟨k, rfl⟩
+  have hij : i ≠ j := fun h => hab (congrArg _ h)
+  have hik : i ≠ k := fun h => hac (congrArg _ h)
+  have hjk : j ≠ k := fun h => hbc (congrArg _ h)
+  rcases pgDecode_pgNorm e (stdFrameVec i) (stdFrameVec_ne_zero i) with ⟨si, hsi, hdi⟩
+  rcases pgDecode_pgNorm e (stdFrameVec j) (stdFrameVec_ne_zero j) with ⟨sj, hsj, hdj⟩
+  rcases pgDecode_pgNorm e (stdFrameVec k) (stdFrameVec_ne_zero k) with ⟨sk, hsk, hdk⟩
+  rw [stdFramePts_eq_norm, stdFramePts_eq_norm, stdFramePts_eq_norm]
+  simp only [pgSpace, decide_eq_false_iff_not, hdi, hdj, hdk,
+    det3_smul_left, det3_smul_mid, det3_smul_right]
+  refine mul_ne_zero hsk (mul_ne_zero hsj (mul_ne_zero hsi ?_))
+  fin_cases i <;> fin_cases j <;> fin_cases k
+  all_goals first
+    | exact absurd rfl hij
+    | exact absurd rfl hik
+    | exact absurd rfl hjk
+    | (simp only [stdFrameVec, det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val];
+       intro h0
+       first
+       | exact one_ne_zero (by linear_combination h0)
+       | exact one_ne_zero (by linear_combination -h0))
+
+lemma stdFrame_card {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q) :
+    cardSet (stdFrame e) = 4 := by
+  rw [cardSet_eq_finset_card]
+  have h4 : toFinset (stdFrame e) =
+      {stdFramePts e 0, stdFramePts e 1, stdFramePts e 2, stdFramePts e 3} := by
+    ext x
+    simp only [mem_toFinset_iff, stdFrame_mem_iff, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨i, rfl⟩; fin_cases i <;> simp
+    · rintro (rfl | rfl | rfl | rfl)
+      · exact ⟨0, rfl⟩
+      · exact ⟨1, rfl⟩
+      · exact ⟨2, rfl⟩
+      · exact ⟨3, rfl⟩
+  have hne := stdFramePts_inj e
+  rw [h4, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+    Finset.card_insert_of_notMem, Finset.card_singleton]
+  · simp [hne 2 3 (by decide)]
+  · simp [hne 1 2 (by decide), hne 1 3 (by decide)]
+  · simp [hne 0 1 (by decide), hne 0 2 (by decide), hne 0 3 (by decide)]
+
+/-- Universal `PGL(3, K)` 4-frame transitivity matrix: given any 4 points forming a 4-arc in
+`PG(2, K)`, there exists `M ∈ GL(3, K)` sending `stdFramePts e i ↦ P i` for all `i : Fin 4`. -/
+lemma pg_four_frame_matrix {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q)
+    (P : Fin 4 → Fin (q * q + q + 1))
+    (hdet : ∀ i j k : Fin 4, i ≠ j → i ≠ k → j ≠ k →
+      det3 (pgDecode e (P i)) (pgDecode e (P j)) (pgDecode e (P k)) ≠ 0) :
+    ∃ (M : Matrix (Fin 3) (Fin 3) K) (hM : M.det ≠ 0),
+      ∀ i : Fin 4, pgMatAut e M hM (stdFramePts e i) = P i := by
+  let v : Fin 4 → Fin 3 → K := fun i => pgDecode e (P i)
+  let B : Matrix (Fin 3) (Fin 3) K := (Matrix.of ![v 0, v 1, v 2])ᵀ
+  have hB_det : B.det ≠ 0 := by
+    rw [Matrix.det_transpose]
+    exact hdet 0 1 2 (by decide) (by decide) (by decide)
+  have hB_unit : IsUnit B.det := isUnit_iff_ne_zero.mpr hB_det
+  let c : Fin 3 → K := B⁻¹ *ᵥ v 3
+  have hBc : B *ᵥ c = v 3 := by
+    dsimp only [c]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv B hB_unit, Matrix.one_mulVec]
+  have hv3_comb : v 3 = c 0 • v 0 + c 1 • v 1 + c 2 • v 2 := by
+    funext r
+    have hr := congrFun hBc r
+    simp only [B, Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.of_apply,
+      Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hr ⊢
+    linear_combination -hr
+  have hc0 : c 0 ≠ 0 := by
+    intro h0
+    apply hdet 1 2 3 (by decide) (by decide) (by decide)
+    change det3 (v 1) (v 2) (v 3) = 0
+    rw [hv3_comb, h0, zero_smul, zero_add]
+    simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]; ring
+  have hc1 : c 1 ≠ 0 := by
+    intro h1
+    apply hdet 0 2 3 (by decide) (by decide) (by decide)
+    change det3 (v 0) (v 2) (v 3) = 0
+    rw [hv3_comb, h1, zero_smul, add_zero]
+    simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]; ring
+  have hc2 : c 2 ≠ 0 := by
+    intro h2
+    apply hdet 0 1 3 (by decide) (by decide) (by decide)
+    change det3 (v 0) (v 1) (v 3) = 0
+    rw [hv3_comb, h2, zero_smul, add_zero]
+    simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]; ring
+  let M : Matrix (Fin 3) (Fin 3) K := (Matrix.of ![c 0 • v 0, c 1 • v 1, c 2 • v 2])ᵀ
+  have hM_det : M.det ≠ 0 := by
+    rw [Matrix.det_transpose]
+    change det3 (c 0 • v 0) (c 1 • v 1) (c 2 • v 2) ≠ 0
+    rw [det3_smul_left, det3_smul_mid, det3_smul_right]
+    exact mul_ne_zero hc0 (mul_ne_zero hc1 (mul_ne_zero hc2
+      (hdet 0 1 2 (by decide) (by decide) (by decide))))
+  refine ⟨M, hM_det, fun i => ?_⟩
+  rcases stdFramePts_vec_ne_zero (K := K) with ⟨he0, he1, he2, he3⟩
+  fin_cases i
+  · rcases pgDecode_pgNorm e ![1, 0, 0] he0 with ⟨s, hs, hdec⟩
+    simp only [pgMatAut, Equiv.coe_fn_mk, stdFramePts, hdec, Matrix.mulVec_smul]
+    have hMe : M *ᵥ ![1, 0, 0] = c 0 • v 0 := by
+      funext r; simp [M, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    rw [hMe, smul_smul, pgNorm_smul e (mul_ne_zero hs hc0) _ (pgDecode_ne_zero e (P 0)), pgNorm_pgDecode]; rfl
+  · rcases pgDecode_pgNorm e ![0, 1, 0] he1 with ⟨s, hs, hdec⟩
+    simp only [pgMatAut, Equiv.coe_fn_mk, stdFramePts, hdec, Matrix.mulVec_smul]
+    have hMe : M *ᵥ ![0, 1, 0] = c 1 • v 1 := by
+      funext r; simp [M, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    rw [hMe, smul_smul, pgNorm_smul e (mul_ne_zero hs hc1) _ (pgDecode_ne_zero e (P 1)), pgNorm_pgDecode]; rfl
+  · rcases pgDecode_pgNorm e ![0, 0, 1] he2 with ⟨s, hs, hdec⟩
+    simp only [pgMatAut, Equiv.coe_fn_mk, stdFramePts, hdec, Matrix.mulVec_smul]
+    have hMe : M *ᵥ ![0, 0, 1] = c 2 • v 2 := by
+      funext r; simp [M, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    rw [hMe, smul_smul, pgNorm_smul e (mul_ne_zero hs hc2) _ (pgDecode_ne_zero e (P 2)), pgNorm_pgDecode]; rfl
+  · rcases pgDecode_pgNorm e ![1, 1, 1] he3 with ⟨s, hs, hdec⟩
+    simp only [pgMatAut, Equiv.coe_fn_mk, stdFramePts, hdec, Matrix.mulVec_smul]
+    have hMe : M *ᵥ ![1, 1, 1] = v 3 := by
+      rw [hv3_comb]; funext r
+      simp only [M, Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.of_apply,
+        Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+        Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+    rw [hMe, pgNorm_smul e hs _ (pgDecode_ne_zero e (P 3)), pgNorm_pgDecode]; rfl
+
+lemma pg_exists_collineation_containing_stdFrame {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) {A : PtSet (q * q + q + 1)} (harc : IsArc (pgSpace e) A)
+    (hcard : 4 ≤ cardSet A) :
+    ∃ φ : Fin (q * q + q + 1) ≃ Fin (q * q + q + 1),
+      (∀ a b c, (pgSpace e).col (φ a) (φ b) (φ c) = (pgSpace e).col a b c) ∧
+      (∀ i : Fin 4, pullbackPtSet φ A (stdFramePts e i) = true) := by
+  rw [cardSet_eq_finset_card] at hcard
+  obtain ⟨s4, hs4_sub, hs4_card⟩ := Finset.exists_subset_card_eq hcard
+  rcases Finset.card_eq_succ.mp hs4_card with ⟨p₀, s3, hp₀, hs3_eq, h3⟩
+  rcases Finset.card_eq_succ.mp h3 with ⟨p₁, s2, hp₁, hs2_eq, h2⟩
+  rcases Finset.card_eq_succ.mp h2 with ⟨p₂, s1, hp₂, hs1_eq, h1⟩
+  rcases Finset.card_eq_one.mp h1 with ⟨p₃, hs0_eq⟩
+  let P : Fin 4 → Fin (q * q + q + 1) := ![p₀, p₁, p₂, p₃]
+  have hP_mem : ∀ i : Fin 4, A (P i) = true := fun i => by
+    rw [← mem_toFinset_iff]
+    apply hs4_sub
+    rw [← hs3_eq, ← hs2_eq, ← hs1_eq, hs0_eq]
+    fin_cases i <;> simp [P]
+  have hP_inj : ∀ i j : Fin 4, P i = P j → i = j := by
+    have h01 : p₀ ≠ p₁ := fun h => hp₀ (by rw [← hs2_eq, h]; simp)
+    have h02 : p₀ ≠ p₂ := fun h => hp₀ (by rw [← hs2_eq, ← hs1_eq, h]; simp)
+    have h03 : p₀ ≠ p₃ := fun h => hp₀ (by rw [← hs2_eq, ← hs1_eq, hs0_eq, h]; simp)
+    have h12 : p₁ ≠ p₂ := fun h => hp₁ (by rw [← hs1_eq, h]; simp)
+    have h13 : p₁ ≠ p₃ := fun h => hp₁ (by rw [← hs1_eq, hs0_eq, h]; simp)
+    have h23 : p₂ ≠ p₃ := fun h => hp₂ (by rw [hs0_eq, h]; simp)
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all [P]
+  have hdet : ∀ i j k : Fin 4, i ≠ j → i ≠ k → j ≠ k →
+      det3 (pgDecode e (P i)) (pgDecode e (P j)) (pgDecode e (P k)) ≠ 0 := by
+    intro i j k hij hik hjk
+    have hc := harc (P i) (P j) (P k) (hP_mem i) (hP_mem j) (hP_mem k)
+      (fun h => hij (hP_inj i j h)) (fun h => hik (hP_inj i k h)) (fun h => hjk (hP_inj j k h))
+    simpa [pgSpace] using hc
+  rcases pg_four_frame_matrix e P hdet with ⟨M, hM, hmap⟩
+  refine ⟨pgMatAut e M hM, pgMatAut_col e M hM, fun i => ?_⟩
+  simp only [pullbackPtSet, hmap i]
+  exact hP_mem i
+
+lemma pg_exists_collineation_eq_stdFrame {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) {A : PtSet (q * q + q + 1)} (harc : IsArc (pgSpace e) A)
+    (hcard : cardSet A = 4) :
+    ∃ φ : Fin (q * q + q + 1) ≃ Fin (q * q + q + 1),
+      (∀ a b c, (pgSpace e).col (φ a) (φ b) (φ c) = (pgSpace e).col a b c) ∧
+      pullbackPtSet φ A = stdFrame e := by
+  rcases pg_exists_collineation_containing_stdFrame e harc (le_of_eq hcard.symm) with ⟨φ, hcol, hsub⟩
+  refine ⟨φ, hcol, ?_⟩
+  have hsub_fin : toFinset (stdFrame e) ⊆ toFinset (pullbackPtSet φ A) := by
+    intro x hx
+    rw [mem_toFinset_iff] at hx ⊢
+    rcases (stdFrame_mem_iff e x).mp hx with ⟨i, rfl⟩
+    exact hsub i
+  have hstd_card : (toFinset (stdFrame e)).card = 4 := by
+    rw [← cardSet_eq_finset_card, stdFrame_card]
+  have hpb_card : (toFinset (pullbackPtSet φ A)).card = 4 := by
+    rw [← cardSet_eq_finset_card, cardSet_pullbackPtSet, hcard]
+  have hfin_eq : toFinset (stdFrame e) = toFinset (pullbackPtSet φ A) :=
+    Finset.eq_of_subset_of_card_le hsub_fin (by omega)
+  funext x
+  cases h1 : pullbackPtSet φ A x <;> cases h2 : stdFrame e x
+  · rfl
+  · exfalso; have hx := (mem_toFinset_iff _ x).mpr h2; rw [hfin_eq, mem_toFinset_iff] at hx; rw [h1] at hx; cases hx
+  · exfalso; have hx := (mem_toFinset_iff _ x).mpr h1; rw [← hfin_eq, mem_toFinset_iff] at hx; rw [h2] at hx; cases hx
+  · rfl
+
+lemma pg_three_arc_has_legalMove {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) {A : PtSet (q * q + q + 1)} (harc : IsArc (pgSpace e) A)
+    (hcard : cardSet A = 3) :
+    ∃ p : Fin (q * q + q + 1), LegalMove (pgSpace e) A p := by
+  rw [cardSet_eq_finset_card] at hcard
+  rcases Finset.card_eq_succ.mp hcard with ⟨p₀, s2, hp₀, hs2_eq, h2⟩
+  rcases Finset.card_eq_succ.mp h2 with ⟨p₁, s1, hp₁, hs1_eq, h1⟩
+  rcases Finset.card_eq_one.mp h1 with ⟨p₂, hs0_eq⟩
+  have hA_eq : toFinset A = {p₀, p₁, p₂} := by rw [← hs2_eq, ← hs1_eq, hs0_eq]
+  have h01 : p₀ ≠ p₁ := fun h => hp₀ (by rw [← hs1_eq, h]; simp)
+  have h02 : p₀ ≠ p₂ := fun h => hp₀ (by rw [← hs1_eq, hs0_eq, h]; simp)
+  have h12 : p₁ ≠ p₂ := fun h => hp₁ (by rw [hs0_eq, h]; simp)
+  have hm0 : A p₀ = true := (mem_toFinset_iff A p₀).mp (by rw [hA_eq]; simp)
+  have hm1 : A p₁ = true := (mem_toFinset_iff A p₁).mp (by rw [hA_eq]; simp)
+  have hm2 : A p₂ = true := (mem_toFinset_iff A p₂).mp (by rw [hA_eq]; simp)
+  let v0 := pgDecode e p₀; let v1 := pgDecode e p₁; let v2 := pgDecode e p₂
+  have hdet012 : det3 v0 v1 v2 ≠ 0 := by
+    have := harc p₀ p₁ p₂ hm0 hm1 hm2 h01 h02 h12
+    simpa [pgSpace, v0, v1, v2] using this
+  let w : Fin 3 → K := v0 + v1 + v2
+  have hw_ne : w ≠ 0 := by
+    intro h0
+    apply hdet012
+    have hv2 : v2 = -(v0 + v1) := eq_neg_of_add_eq_zero_right (by simpa [w] using h0)
+    rw [hv2]
+    simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Pi.neg_apply, Pi.add_apply]; ring
+  let p₃ : Fin (q * q + q + 1) := pgNorm e w
+  rcases pgDecode_pgNorm e w hw_ne with ⟨s, hs, hdec⟩
+  have hd01 : det3 v0 v1 w ≠ 0 := by
+    have : det3 v0 v1 w = det3 v0 v1 v2 := by
+      simp only [w, det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Pi.add_apply]; ring
+    rw [this]; exact hdet012
+  have hd02 : det3 v0 v2 w ≠ 0 := by
+    have : det3 v0 v2 w = -det3 v0 v1 v2 := by
+      simp only [w, det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Pi.add_apply]; ring
+    rw [this]; exact neg_ne_zero.mpr hdet012
+  have hd12 : det3 v1 v2 w ≠ 0 := by
+    have : det3 v1 v2 w = det3 v0 v1 v2 := by
+      simp only [w, det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Pi.add_apply]; ring
+    rw [this]; exact hdet012
+  have hp3_notA : A p₃ = false := by
+    cases hp : A p₃
+    · rfl
+    · exfalso
+      have hmem : p₃ ∈ ({p₀, p₁, p₂} : Finset _) := hA_eq ▸ (mem_toFinset_iff A p₃).mpr hp
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+      rcases hmem with hEq | hEq | hEq
+      · have : det3 v0 v1 (pgDecode e p₃) = 0 := by
+          rw [hEq]; change det3 v0 v1 v0 = 0; rw [det3_symm23, det3_refl, neg_zero]
+        rw [hdec, det3_smul_right] at this
+        exact hd01 ((mul_eq_zero.mp this).resolve_left hs)
+      · have : det3 v0 v1 (pgDecode e p₃) = 0 := by
+          rw [hEq]; change det3 v0 v1 v1 = 0; rw [det3_symm12, det3_symm23, det3_refl]; ring
+        rw [hdec, det3_smul_right] at this
+        exact hd01 ((mul_eq_zero.mp this).resolve_left hs)
+      · have : det3 v0 v2 (pgDecode e p₃) = 0 := by
+          rw [hEq]; change det3 v0 v2 v2 = 0; rw [det3_symm12, det3_symm23, det3_refl]; ring
+        rw [hdec, det3_smul_right] at this
+        exact hd02 ((mul_eq_zero.mp this).resolve_left hs)
+  refine ⟨p₃, hp3_notA, fun a b ha hb hab => ?_⟩
+  have ha' : a ∈ ({p₀, p₁, p₂} : Finset _) := hA_eq ▸ (mem_toFinset_iff A a).mpr ha
+  have hb' : b ∈ ({p₀, p₁, p₂} : Finset _) := hA_eq ▸ (mem_toFinset_iff A b).mpr hb
+  simp only [Finset.mem_insert, Finset.mem_singleton] at ha' hb'
+  simp only [pgSpace, decide_eq_false_iff_not]
+  rw [show pgDecode e p₃ = s • w from hdec, det3_smul_right]
+  rcases ha' with ha_eq | ha_eq | ha_eq <;> rcases hb' with hb_eq | hb_eq | hb_eq
+  · exact absurd (ha_eq.trans hb_eq.symm) hab
+  · rw [ha_eq, hb_eq]; exact mul_ne_zero hs hd01
+  · rw [ha_eq, hb_eq]; exact mul_ne_zero hs hd02
+  · rw [ha_eq, hb_eq, show det3 v1 v0 w = -det3 v0 v1 w from det3_symm12 v0 v1 w]
+    exact mul_ne_zero hs (neg_ne_zero.mpr hd01)
+  · exact absurd (ha_eq.trans hb_eq.symm) hab
+  · rw [ha_eq, hb_eq]; exact mul_ne_zero hs hd12
+  · rw [ha_eq, hb_eq, show det3 v2 v0 w = -det3 v0 v2 w from det3_symm12 v0 v2 w]
+    exact mul_ne_zero hs (neg_ne_zero.mpr hd02)
+  · rw [ha_eq, hb_eq, show det3 v2 v1 w = -det3 v1 v2 w from det3_symm12 v1 v2 w]
+    exact mul_ne_zero hs (neg_ne_zero.mpr hd12)
+  · exact absurd (ha_eq.trans hb_eq.symm) hab
+
+/-- **Universal 4-Frame Reduction Theorem**: Over EVERY finite field `K` (`e : K ≃ Fin q`),
+if the standard 4-frame `stdFrame e` is a `𝒫`-position (`¬ WinsNext (pgSpace e) (stdFrame e)`),
+then `emptySet` is automatically a `𝒫`-position (`¬ WinsNext (pgSpace e) emptySet ∧ grundy = 0`). -/
+theorem pg_p2_wins_of_not_winsNext_stdFrame {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) (hstd : ¬ WinsNext (pgSpace e) (stdFrame e)) :
+    ¬ WinsNext (pgSpace e) emptySet ∧ grundy (pgSpace e) emptySet = 0 := by
+  have h4 : ∀ A : PtSet (q * q + q + 1), IsArc (pgSpace e) A → cardSet A = 4 →
+      ¬ WinsNext (pgSpace e) A := by
+    intro A harc hcard
+    rcases pg_exists_collineation_eq_stdFrame e harc hcard with ⟨φ, hcol, hpb⟩
+    rw [← collineation_winsNext_iff φ hcol A, hpb]
+    exact hstd
+  have h3 : ∀ A : PtSet (q * q + q + 1), IsArc (pgSpace e) A → cardSet A = 3 →
+      WinsNext (pgSpace e) A := by
+    intro A harc hcard
+    rcases pg_three_arc_has_legalMove e harc hcard with ⟨p, hp⟩
+    rw [winsNext_iff]
+    exact ⟨p, hp, h4 _ (isArc_insert _ harc hp) (by rw [cardSet_insert_of_false _ _ hp.1, hcard])⟩
+  have h2 : ∀ A : PtSet (q * q + q + 1), IsArc (pgSpace e) A → cardSet A = 2 →
+      ¬ WinsNext (pgSpace e) A := by
+    intro A harc hcard hw
+    rw [winsNext_iff] at hw
+    rcases hw with ⟨p, hp, hnw⟩
+    exact hnw (h3 _ (isArc_insert _ harc hp) (by rw [cardSet_insert_of_false _ _ hp.1, hcard]))
+  have hq2 : 2 ≤ q := by
+    have h01 : (0 : K) ≠ 1 := zero_ne_one
+    have hne : e 0 ≠ e 1 := fun h => h01 (e.injective h)
+    have hlt0 := (e 0).isLt
+    have hlt1 := (e 1).isLt
+    omega
+  have h1 : ∀ A : PtSet (q * q + q + 1), IsArc (pgSpace e) A → cardSet A = 1 →
+      WinsNext (pgSpace e) A := by
+    intro A harc hcard
+    rw [cardSet_eq_finset_card] at hcard
+    rcases Finset.card_eq_one.mp hcard with ⟨p₀, hp₀⟩
+    have hp₀_mem : ∀ x, A x = true ↔ x = p₀ := fun x => by
+      rw [← mem_toFinset_iff, hp₀, Finset.mem_singleton]
+    let p₁ : Fin (q * q + q + 1) := if p₀.val = 0 then ⟨1, by nlinarith⟩ else ⟨0, by nlinarith⟩
+    have hp1_ne : p₁ ≠ p₀ := by
+      dsimp only [p₁]; split_ifs with h0
+      · intro h; have := congrArg Fin.val h; simp at this; omega
+      · intro h; exact h0 (congrArg Fin.val h).symm
+    have hp1_legal : LegalMove (pgSpace e) A p₁ := by
+      refine ⟨by cases h : A p₁; rfl; exact absurd ((hp₀_mem p₁).mp h) hp1_ne, ?_⟩
+      intro a b ha hb hab
+      exact absurd (((hp₀_mem a).mp ha).trans ((hp₀_mem b).mp hb).symm) hab
+    rw [winsNext_iff]
+    exact ⟨p₁, hp1_legal, h2 _ (isArc_insert _ harc hp1_legal) (by
+      rw [cardSet_insert_of_false _ _ hp1_legal.1, cardSet_eq_finset_card, hp₀, Finset.card_singleton])⟩
+  have h0 : ¬ WinsNext (pgSpace e) emptySet := by
+    intro hw
+    rw [winsNext_iff] at hw
+    rcases hw with ⟨p, hp, hnw⟩
+    exact hnw (h1 _ (isArc_insert _ (isArc_empty _) hp) (by
+      rw [cardSet_insert_of_false _ _ hp.1, cardSet_empty]))
+  exact ⟨h0, (grundy_eq_zero_iff_not_winsNext (pgSpace e) emptySet).mpr h0⟩
+
+/-- Exact determinant formulas for `![1, a, b]` against the 4 standard frame vectors and triples. -/
+lemma det3_one_a_b_frame {K : Type*} [Field K] (a₁ b₁ a₂ b₂ a₃ b₃ : K) :
+    det3 ![1, 0, 0] ![1, a₁, b₁] ![1, a₂, b₂] = a₁ * b₂ - b₁ * a₂ ∧
+    det3 ![0, 1, 0] ![1, a₁, b₁] ![1, a₂, b₂] = b₁ - b₂ ∧
+    det3 ![0, 0, 1] ![1, a₁, b₁] ![1, a₂, b₂] = a₂ - a₁ ∧
+    det3 ![1, 1, 1] ![1, a₁, b₁] ![1, a₂, b₂] = (a₁ - 1) * (b₂ - 1) - (b₁ - 1) * (a₂ - 1) ∧
+    det3 ![1, a₁, b₁] ![1, a₂, b₂] ![1, a₃, b₃] = (a₂ - a₁) * (b₃ - b₁) - (b₂ - b₁) * (a₃ - a₁) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;> ring
+
+lemma pgDecode_pgNorm_one_a_b {K : Type*} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q)
+    (a b : K) : pgDecode e (pgNorm e ![1, a, b]) = ![1, a, b] := by
+  have hne : (![1, a, b] : Fin 3 → K) ≠ 0 := by intro h; have := congrFun h 0; simp at this
+  rcases pgDecode_pgNorm e ![1, a, b] hne with ⟨s, hs, hdec⟩
+  have h0 : pgDecode e (pgNorm e ![1, a, b]) 0 = 1 := by
+    have hp : (pgNorm e ![1, a, b]).val < q * q := by
+      simp only [pgNorm, Matrix.cons_val_zero, ne_eq, one_ne_zero, not_false_eq_true, ↓reduceIte]
+      exact (finProdFinEquiv (e (a * 1⁻¹), e (b * 1⁻¹))).isLt
+    simp only [pgDecode, hp, ↓reduceDIte, Matrix.cons_val_zero]
+  have hs1 : s = 1 := by
+    have := congrFun hdec 0
+    simp only [h0, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, mul_one] at this
+    exact this.symm
+  rw [hdec, hs1, one_smul]
+
+/-- Every legal move from `stdFrame e` has canonical form `pgNorm e ![1, a, b]` with
+`a, b ∈ K \ {0, 1}` and `a ≠ b`. -/
+lemma pg_legal_stdFrame_eq_one_a_b {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) {p : Fin (q * q + q + 1)} (hl : LegalMove (pgSpace e) (stdFrame e) p) :
+    ∃ a b : K, a ≠ 0 ∧ b ≠ 0 ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧
+      pgDecode e p = ![1, a, b] ∧ p = pgNorm e ![1, a, b] := by
+  rcases stdFramePts_vec_ne_zero (K := K) with ⟨he0, he1, he2, he3⟩
+  have hmem : ∀ i : Fin 4, stdFrame e (stdFramePts e i) = true := fun i =>
+    (stdFrame_mem_iff e _).mpr ⟨i, rfl⟩
+  have hdet_pair : ∀ i j : Fin 4, i < j →
+      det3 (pgDecode e (stdFramePts e i)) (pgDecode e (stdFramePts e j)) (pgDecode e p) ≠ 0 := by
+    intro i j hij
+    have hnc := hl.2 (stdFramePts e i) (stdFramePts e j) (hmem i) (hmem j)
+      (stdFramePts_inj e i j (ne_of_lt hij))
+    simpa [pgSpace] using hnc
+  rcases pgDecode_pgNorm e ![1, 0, 0] he0 with ⟨s0, hs0, hd0⟩
+  rcases pgDecode_pgNorm e ![0, 1, 0] he1 with ⟨s1, hs1, hd1⟩
+  rcases pgDecode_pgNorm e ![0, 0, 1] he2 with ⟨s2, hs2, hd2⟩
+  rcases pgDecode_pgNorm e ![1, 1, 1] he3 with ⟨s3, hs3, hd3⟩
+  let v := pgDecode e p
+  have hv0 : v 0 ≠ 0 := by
+    have h := hdet_pair 1 2 (by decide)
+    simp only [stdFramePts, hd1, hd2, det3_smul_left, det3_smul_mid] at h
+    intro h0; apply h
+    have : det3 ![0, 1, 0] ![0, 0, 1] v = 0 := by
+      simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, h0]; ring
+    simp [v, this]
+  have hp_lt : p.val < q * q := by
+    by_contra hge
+    have : pgDecode e p 0 = 0 := by
+      simp only [pgDecode, hge, ↓reduceDIte]
+      split_ifs <;> rfl
+    exact hv0 this
+  have hv0_eq : v 0 = 1 := by simp only [v, pgDecode, hp_lt, ↓reduceDIte, Matrix.cons_val_zero]
+  let a : K := v 1
+  let b : K := v 2
+  have hv_eq : pgDecode e p = ![1, a, b] := by
+    funext i; fin_cases i
+    · exact hv0_eq
+    · rfl
+    · rfl
+  have ha0 : a ≠ 0 := by
+    have h := hdet_pair 0 2 (by decide)
+    simp only [stdFramePts, hd0, hd2, hv_eq, det3_smul_left, det3_smul_mid] at h
+    intro h0; apply h
+    have : det3 ![1, 0, 0] ![0, 0, 1] ![1, a, b] = 0 := by
+      simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, h0]; ring
+    simp [this]
+  have hb0 : b ≠ 0 := by
+    have h := hdet_pair 0 1 (by decide)
+    simp only [stdFramePts, hd0, hd1, hv_eq, det3_smul_left, det3_smul_mid] at h
+    intro h0; apply h
+    have : det3 ![1, 0, 0] ![0, 1, 0] ![1, a, b] = 0 := by
+      simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, h0]; ring
+    simp [this]
+  have ha1 : a ≠ 1 := by
+    have h := hdet_pair 2 3 (by decide)
+    simp only [stdFramePts, hd2, hd3, hv_eq, det3_smul_left, det3_smul_mid] at h
+    intro h1; apply h
+    have : det3 ![0, 0, 1] ![1, 1, 1] ![1, a, b] = 0 := by
+      simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, h1]; ring
+    simp [this]
+  have hb1 : b ≠ 1 := by
+    have h := hdet_pair 1 3 (by decide)
+    simp only [stdFramePts, hd1, hd3, hv_eq, det3_smul_left, det3_smul_mid] at h
+    intro h1; apply h
+    have : det3 ![0, 1, 0] ![1, 1, 1] ![1, a, b] = 0 := by
+      simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, h1]; ring
+    simp [this]
+  have hab : a ≠ b := by
+    have h := hdet_pair 0 3 (by decide)
+    simp only [stdFramePts, hd0, hd3, hv_eq, det3_smul_left, det3_smul_mid] at h
+    intro heq; apply h
+    have : det3 ![1, 0, 0] ![1, 1, 1] ![1, a, b] = 0 := by
+      simp only [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, heq]; ring
+    simp [this]
+  refine ⟨a, b, ha0, hb0, ha1, hb1, hab, hv_eq, ?_⟩
+  rw [← hv_eq, pgNorm_pgDecode]
+
+/-- Algebraic condition for `pgNorm e ![1, a, b]` to be legal with `stdFrame e`. -/
+lemma pg_one_a_b_legal_stdFrame {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) {a b : K} (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha1 : a ≠ 1) (hb1 : b ≠ 1)
+    (hab : a ≠ b) :
+    LegalMove (pgSpace e) (stdFrame e) (pgNorm e ![1, a, b]) := by
+  rcases stdFramePts_vec_ne_zero (K := K) with ⟨he0, he1, he2, he3⟩
+  rcases pgDecode_pgNorm e ![1, 0, 0] he0 with ⟨s0, hs0, hd0⟩
+  rcases pgDecode_pgNorm e ![0, 1, 0] he1 with ⟨s1, hs1, hd1⟩
+  rcases pgDecode_pgNorm e ![0, 0, 1] he2 with ⟨s2, hs2, hd2⟩
+  rcases pgDecode_pgNorm e ![1, 1, 1] he3 with ⟨s3, hs3, hd3⟩
+  have hdec := pgDecode_pgNorm_one_a_b e a b
+  have hnot_mem : stdFrame e (pgNorm e ![1, a, b]) = false := by
+    cases h : stdFrame e (pgNorm e ![1, a, b])
+    · rfl
+    · exfalso
+      rcases (stdFrame_mem_iff e _).mp h with ⟨i, hi⟩
+      have hdi := congrArg (pgDecode e) hi
+      rw [hdec] at hdi
+      fin_cases i
+      · change pgDecode e (pgNorm e ![1, 0, 0]) = ![1, a, b] at hdi; rw [hd0] at hdi
+        have h1 := congrFun hdi 1; simp at h1; exact ha0 h1.symm
+      · change pgDecode e (pgNorm e ![0, 1, 0]) = ![1, a, b] at hdi; rw [hd1] at hdi
+        have h0 := congrFun hdi 0; simp at h0
+      · change pgDecode e (pgNorm e ![0, 0, 1]) = ![1, a, b] at hdi; rw [hd2] at hdi
+        have h0 := congrFun hdi 0; simp at h0
+      · change pgDecode e (pgNorm e ![1, 1, 1]) = ![1, a, b] at hdi; rw [hd3] at hdi
+        have h0 := congrFun hdi 0; have h1 := congrFun hdi 1; simp at h0 h1
+        exact ha1 (by rw [← h1, h0])
+  refine ⟨hnot_mem, fun x y hx hy hxy => ?_⟩
+  rcases (stdFrame_mem_iff e x).mp hx with ⟨i, rfl⟩
+  rcases (stdFrame_mem_iff e y).mp hy with ⟨j, rfl⟩
+  have hij : i ≠ j := fun h => hxy (congrArg _ h)
+  simp only [pgSpace, decide_eq_false_iff_not, hdec]
+  have hsub : ∀ i' j' : Fin 4, i' < j' →
+      det3 (pgDecode e (stdFramePts e i')) (pgDecode e (stdFramePts e j')) ![1, a, b] ≠ 0 := by
+    intro i' j' hlt
+    fin_cases i' <;> fin_cases j'
+    all_goals first
+      | (exfalso; revert hlt; decide)
+      | (change det3 (pgDecode e (pgNorm e ![1, 0, 0])) (pgDecode e (pgNorm e ![0, 1, 0])) ![1, a, b] ≠ 0;
+         rw [hd0, hd1, det3_smul_left, det3_smul_mid];
+         have : det3 ![1, 0, 0] ![0, 1, 0] ![1, a, b] = b := by
+           simp [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three];
+         rw [this]; exact mul_ne_zero hs0 (mul_ne_zero hs1 hb0))
+      | (change det3 (pgDecode e (pgNorm e ![1, 0, 0])) (pgDecode e (pgNorm e ![0, 0, 1])) ![1, a, b] ≠ 0;
+         rw [hd0, hd2, det3_smul_left, det3_smul_mid];
+         have : det3 ![1, 0, 0] ![0, 0, 1] ![1, a, b] = -a := by
+           simp [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three];
+         rw [this]; exact mul_ne_zero hs0 (mul_ne_zero hs2 (neg_ne_zero.mpr ha0)))
+      | (change det3 (pgDecode e (pgNorm e ![1, 0, 0])) (pgDecode e (pgNorm e ![1, 1, 1])) ![1, a, b] ≠ 0;
+         rw [hd0, hd3, det3_smul_left, det3_smul_mid];
+         have : det3 ![1, 0, 0] ![1, 1, 1] ![1, a, b] = b - a := by
+           simp [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three]; ring;
+         rw [this]; exact mul_ne_zero hs0 (mul_ne_zero hs3 (sub_ne_zero.mpr hab.symm)))
+      | (change det3 (pgDecode e (pgNorm e ![0, 1, 0])) (pgDecode e (pgNorm e ![0, 0, 1])) ![1, a, b] ≠ 0;
+         rw [hd1, hd2, det3_smul_left, det3_smul_mid];
+         have : det3 ![0, 1, 0] ![0, 0, 1] ![1, a, b] = 1 := by
+           simp [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three];
+         rw [this]; exact mul_ne_zero hs1 (mul_ne_zero hs2 one_ne_zero))
+      | (change det3 (pgDecode e (pgNorm e ![0, 1, 0])) (pgDecode e (pgNorm e ![1, 1, 1])) ![1, a, b] ≠ 0;
+         rw [hd1, hd3, det3_smul_left, det3_smul_mid];
+         have : det3 ![0, 1, 0] ![1, 1, 1] ![1, a, b] = 1 - b := by
+           simp [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three]; ring;
+         rw [this]; exact mul_ne_zero hs1 (mul_ne_zero hs3 (sub_ne_zero.mpr hb1.symm)))
+      | (change det3 (pgDecode e (pgNorm e ![0, 0, 1])) (pgDecode e (pgNorm e ![1, 1, 1])) ![1, a, b] ≠ 0;
+         rw [hd2, hd3, det3_smul_left, det3_smul_mid];
+         have : det3 ![0, 0, 1] ![1, 1, 1] ![1, a, b] = a - 1 := by
+           simp [det3_eq_dotProduct_cross3, cross3, dotProduct, Fin.sum_univ_three]; ring;
+         rw [this]; exact mul_ne_zero hs2 (mul_ne_zero hs3 (sub_ne_zero.mpr ha1)))
+  rcases lt_or_gt_of_ne hij with hlt | hgt
+  · exact hsub i j hlt
+  · rw [det3_symm12]; exact neg_ne_zero.mpr (hsub j i hgt)
+
+/-- Algebraic pairwise compatibility criterion with `stdFrame e` for two points `![1, a₁, b₁]`
+and `![1, a₂, b₂]`: they are non-collinear with all 4 frame points iff `a₁ ≠ a₂ ∧ b₁ ≠ b₂ ∧
+a₁*b₂ ≠ b₁*a₂ ∧ (a₁ - 1)*(b₂ - 1) ≠ (b₁ - 1)*(a₂ - 1)`. -/
+lemma pg_frame_compat_iff {K : Type*} [Field K] [DecidableEq K] {q : ℕ}
+    (e : K ≃ Fin q) (a₁ b₁ a₂ b₂ : K) :
+    (∀ i : Fin 4, (pgSpace e).col (stdFramePts e i) (pgNorm e ![1, a₁, b₁]) (pgNorm e ![1, a₂, b₂]) = false) ↔
+      (a₁ ≠ a₂ ∧ b₁ ≠ b₂ ∧ a₁ * b₂ - b₁ * a₂ ≠ 0 ∧ (a₁ - 1) * (b₂ - 1) - (b₁ - 1) * (a₂ - 1) ≠ 0) := by
+  rcases stdFramePts_vec_ne_zero (K := K) with ⟨he0, he1, he2, he3⟩
+  rcases pgDecode_pgNorm e ![1, 0, 0] he0 with ⟨s0, hs0, hd0⟩
+  rcases pgDecode_pgNorm e ![0, 1, 0] he1 with ⟨s1, hs1, hd1⟩
+  rcases pgDecode_pgNorm e ![0, 0, 1] he2 with ⟨s2, hs2, hd2⟩
+  rcases pgDecode_pgNorm e ![1, 1, 1] he3 with ⟨s3, hs3, hd3⟩
+  have hdec1 := pgDecode_pgNorm_one_a_b e a₁ b₁
+  have hdec2 := pgDecode_pgNorm_one_a_b e a₂ b₂
+  rcases det3_one_a_b_frame a₁ b₁ a₂ b₂ a₁ b₁ with ⟨h0, h1, h2, h3, _⟩
+  constructor
+  · intro hall
+    have hc0 := hall 0; have hc1 := hall 1; have hc2 := hall 2; have hc3 := hall 3
+    simp only [pgSpace, decide_eq_false_iff_not, stdFramePts, hd0, hd1, hd2, hd3, hdec1, hdec2,
+      det3_smul_left, h0, h1, h2, h3] at hc0 hc1 hc2 hc3
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro heq; apply hc2; simp [heq]
+    · intro heq; apply hc1; simp [heq]
+    · intro heq; apply hc0; simp [heq]
+    · intro heq; apply hc3; simp [heq]
+  · rintro ⟨ha, hb, hab, h11⟩ i
+    simp only [pgSpace, decide_eq_false_iff_not, hdec1, hdec2]
+    fin_cases i
+    · change det3 (pgDecode e (pgNorm e ![1, 0, 0])) ![1, a₁, b₁] ![1, a₂, b₂] ≠ 0
+      rw [hd0, det3_smul_left, h0]; exact mul_ne_zero hs0 hab
+    · change det3 (pgDecode e (pgNorm e ![0, 1, 0])) ![1, a₁, b₁] ![1, a₂, b₂] ≠ 0
+      rw [hd1, det3_smul_left, h1]; exact mul_ne_zero hs1 (sub_ne_zero.mpr hb)
+    · change det3 (pgDecode e (pgNorm e ![0, 0, 1])) ![1, a₁, b₁] ![1, a₂, b₂] ≠ 0
+      rw [hd2, det3_smul_left, h2]; exact mul_ne_zero hs2 (sub_ne_zero.mpr ha.symm)
+    · change det3 (pgDecode e (pgNorm e ![1, 1, 1])) ![1, a₁, b₁] ![1, a₂, b₂] ≠ 0
+      rw [hd3, det3_smul_left, h3]; exact mul_ne_zero hs3 h11
+
+/-! ### 11B. `PG(2, 7)` (`ZMod 7`, 57 Points): Even-Parity Lock & `P₂` Win -/
+
+instance factPrime7 : Fact (Nat.Prime 7) := ⟨by decide⟩
+
+/-- Explicit equivalence `ZMod 7 ≃ Fin 7`. -/
+abbrev zmod7Equiv : ZMod 7 ≃ Fin 7 := zmodSuccEquivFin 6
+
+/-- The 57-point projective plane `PG(2, ZMod 7)`. -/
+def pg27 : FinLinSpace 57 := pgSpace zmod7Equiv
+
+/-- The 20 pairs `(a, b) ∈ {2..6}²` (`a ≠ b`) parameterizing points legal with `stdFrame zmod7Equiv`. -/
+def pg7RemNat (i : Fin 20) : Nat × Nat :=
+  let a := i.val / 4 + 2
+  let r := i.val % 4
+  let b := if r + 2 < a then r + 2 else r + 3
+  (a, b)
+
+/-- Canonical point in `PG(2, 7)` for each of the 20 remaining indices `i : Fin 20`. -/
+def pg7RemPt (i : Fin 20) : Fin 57 :=
+  pgNorm zmod7Equiv ![1, ((pg7RemNat i).1 : ZMod 7), ((pg7RemNat i).2 : ZMod 7)]
+
+/-- Fast pure-`Nat` frame-compatibility check on `Fin 20` in `PG(2, 7)`. -/
+def pg7CompatB (i j : Fin 20) : Bool :=
+  let (a1, b1) := pg7RemNat i
+  let (a2, b2) := pg7RemNat j
+  a1 != a2 && b1 != b2 &&
+  (a1 * b2 + 7 - (b1 * a2) % 7) % 7 != 0 &&
+  ((a1 - 1) * (b2 - 1) + 7 - ((b1 - 1) * (a2 - 1)) % 7) % 7 != 0
+
+/-- Fast pure-`Nat` triple non-collinearity check on `Fin 20` in `PG(2, 7)`. -/
+def pg7NoncolB (i j k : Fin 20) : Bool :=
+  let (a1, b1) := pg7RemNat i
+  let (a2, b2) := pg7RemNat j
+  let (a3, b3) := pg7RemNat k
+  let da2 := (a2 + 7 - a1) % 7
+  let db3 := (b3 + 7 - b1) % 7
+  let db2 := (b2 + 7 - b1) % 7
+  let da3 := (a3 + 7 - a1) % 7
+  (da2 * db3 + 7 - (db2 * da3) % 7) % 7 != 0
+
+def pg7Reply5 (i : Fin 20) : Fin 20 :=
+  match i.val with
+  | 0 => 4
+  | 1 => 4
+  | 2 => 7
+  | 3 => 6
+  | 4 => 0
+  | 5 => 0
+  | 6 => 1
+  | 7 => 0
+  | 8 => 0
+  | 9 => 3
+  | 10 => 0
+  | 11 => 1
+  | 12 => 1
+  | 13 => 3
+  | 14 => 2
+  | 15 => 0
+  | 16 => 2
+  | 17 => 1
+  | 18 => 2
+  | 19 => 0
+  | _ => 0
+
+def pg7Reply7 (i j k : ℕ) : Fin 20 :=
+  match i, j, k with
+  | 0, 4, 15 => 19
+  | 0, 4, 19 => 15
+  | 0, 15, 19 => 4
+  | 1, 11, 12 => 17
+  | 1, 11, 17 => 12
+  | 1, 12, 17 => 11
+  | 2, 7, 8 => 18
+  | 2, 7, 18 => 8
+  | 2, 8, 18 => 7
+  | 3, 6, 9 => 14
+  | 3, 6, 14 => 9
+  | 3, 9, 14 => 6
+  | 4, 15, 19 => 0
+  | 5, 10, 13 => 16
+  | 5, 10, 16 => 13
+  | 5, 13, 16 => 10
+  | 6, 9, 14 => 3
+  | 7, 8, 18 => 2
+  | 10, 13, 16 => 5
+  | 11, 12, 17 => 1
+  | _, _, _ => 0
+
+
+lemma pg7_remNat_bounds : ∀ i : Fin 20,
+    2 ≤ (pg7RemNat i).1 ∧ (pg7RemNat i).1 < 7 ∧
+    2 ≤ (pg7RemNat i).2 ∧ (pg7RemNat i).2 < 7 ∧
+    (pg7RemNat i).1 ≠ (pg7RemNat i).2 := by decide
+
+lemma pg7_remNat_surj : ∀ a b : ZMod 7,
+    a ≠ 0 → b ≠ 0 → a ≠ 1 → b ≠ 1 → a ≠ b →
+    ∃ i : Fin 20, ((pg7RemNat i).1 : ZMod 7) = a ∧ ((pg7RemNat i).2 : ZMod 7) = b := by decide
+
+lemma pg7_remNat_inj : ∀ i j : Fin 20,
+    ((pg7RemNat i).1 : ZMod 7) = ((pg7RemNat j).1 : ZMod 7) →
+    ((pg7RemNat i).2 : ZMod 7) = ((pg7RemNat j).2 : ZMod 7) → i = j := by decide
+
+lemma pg7_remPt_inj {i j : Fin 20} (h : pg7RemPt i = pg7RemPt j) : i = j := by
+  have hd := congrArg (pgDecode zmod7Equiv) h
+  simp only [pg7RemPt, pgDecode_pgNorm_one_a_b] at hd
+  exact pg7_remNat_inj i j (congrFun hd 1) (congrFun hd 2)
+
+lemma pg7_remPt_legal_stdFrame (i : Fin 20) : LegalMove pg27 (stdFrame zmod7Equiv) (pg7RemPt i) := by
+  have hb := pg7_remNat_bounds i
+  have h1 : ((pg7RemNat i).1 : ZMod 7) ≠ 0 ∧ ((pg7RemNat i).2 : ZMod 7) ≠ 0 ∧
+      ((pg7RemNat i).1 : ZMod 7) ≠ 1 ∧ ((pg7RemNat i).2 : ZMod 7) ≠ 1 ∧
+      ((pg7RemNat i).1 : ZMod 7) ≠ ((pg7RemNat i).2 : ZMod 7) := by
+    revert i; decide
+  exact pg_one_a_b_legal_stdFrame zmod7Equiv h1.1 h1.2.1 h1.2.2.1 h1.2.2.2.1 h1.2.2.2.2
+
+lemma pg7CompatB_iff (i j : Fin 20) :
+    pg7CompatB i j = true ↔
+      (∀ f : Fin 4, pg27.col (stdFramePts zmod7Equiv f) (pg7RemPt i) (pg7RemPt j) = false) := by
+  rw [pg7RemPt, pg7RemPt, pg27, pg_frame_compat_iff zmod7Equiv]
+  revert i j; decide
+
+lemma pg7NoncolB_iff (i j k : Fin 20) :
+    pg7NoncolB i j k = true ↔ pg27.col (pg7RemPt i) (pg7RemPt j) (pg7RemPt k) = false := by
+  simp only [pg27, pgSpace, decide_eq_false_iff_not, pg7RemPt, pgDecode_pgNorm_one_a_b,
+    (det3_one_a_b_frame _ _ _ _ _ _).2.2.2.2]
+  have hmod : ∀ x y : Fin 7, (((x.val + 7 - y.val) % 7 : Nat) : ZMod 7) =
+      (x.val : ZMod 7) - (y.val : ZMod 7) := by decide
+  have hmul_sub : ∀ p q r s : Fin 7,
+      (((p.val * q.val + 7 - (r.val * s.val) % 7) % 7 != 0) = true ↔
+        ((p.val : ZMod 7) * (q.val : ZMod 7) - (r.val : ZMod 7) * (s.val : ZMod 7) ≠ 0)) := by decide
+  rcases pg7_remNat_bounds i with ⟨_, ha1, _, hb1, _⟩
+  rcases pg7_remNat_bounds j with ⟨_, ha2, _, hb2, _⟩
+  rcases pg7_remNat_bounds k with ⟨_, ha3, _, hb3, _⟩
+  unfold pg7NoncolB
+  set a1 := (pg7RemNat i).1; set b1 := (pg7RemNat i).2
+  set a2 := (pg7RemNat j).1; set b2 := (pg7RemNat j).2
+  set a3 := (pg7RemNat k).1; set b3 := (pg7RemNat k).2
+  have hda2 := hmod ⟨a2, ha2⟩ ⟨a1, ha1⟩
+  have hdb3 := hmod ⟨b3, hb3⟩ ⟨b1, hb1⟩
+  have hdb2 := hmod ⟨b2, hb2⟩ ⟨b1, hb1⟩
+  have hda3 := hmod ⟨a3, ha3⟩ ⟨a1, ha1⟩
+  have hms := hmul_sub ⟨(a2 + 7 - a1) % 7, Nat.mod_lt _ (by omega)⟩
+    ⟨(b3 + 7 - b1) % 7, Nat.mod_lt _ (by omega)⟩
+    ⟨(b2 + 7 - b1) % 7, Nat.mod_lt _ (by omega)⟩
+    ⟨(a3 + 7 - a1) % 7, Nat.mod_lt _ (by omega)⟩
+  dsimp only at hda2 hdb3 hdb2 hda3 hms
+  rw [hms, hda2, hdb3, hdb2, hda3]
+
+lemma pg7_ext5_cert : ∀ i : Fin 20, pg7CompatB i (pg7Reply5 i) = true := by decide
+
+lemma pg7_ext7_cert : ∀ i j : Fin 20, i.val < j.val → pg7CompatB i j = true →
+    ∀ k : Fin 20, j.val < k.val → pg7CompatB i k = true → pg7CompatB j k = true →
+    pg7NoncolB i j k = true →
+    let l := pg7Reply7 i.val j.val k.val
+    pg7CompatB i l = true ∧ pg7CompatB j l = true ∧ pg7CompatB k l = true ∧
+    pg7NoncolB i j l = true ∧ pg7NoncolB i k l = true ∧ pg7NoncolB j k l = true := by decide
+
+/-- Pure-kernel classification of complete-arc sizes in `PG(2, 7)`:
+every complete arc in `PG(2, ZMod 7)` has even size (`6` or `8`). -/
+theorem pg27_every_complete_arc_is_even (A : PtSet 57) (hcomp : IsCompleteArc pg27 A) :
+    cardSet A = 6 ∨ cardSet A = 8 := by
+  have hle : cardSet A ≤ 8 :=
+    odd_projective_arc_card_le zmod7Equiv (by decide) hcomp.1
+  have hge : 57 ≤ cardSet A + Nat.choose (cardSet A) 2 * 6 :=
+    pg_complete_arc_secant_bound zmod7Equiv hcomp
+  have hcases : cardSet A = 5 ∨ cardSet A = 6 ∨ cardSet A = 7 ∨ cardSet A = 8 := by
+    interval_cases h : cardSet A
+    all_goals simp_all [Nat.choose]
+  rcases hcases with h5 | h6 | h7 | h8
+  · -- Rule out complete 5-arc via 4-frame normalization + `pg7_ext5_cert`!
+    exfalso
+    rcases pg_exists_collineation_containing_stdFrame zmod7Equiv hcomp.1 (by omega) with ⟨φ, hcol, hsub⟩
+    let B := pullbackPtSet φ A
+    have hB_comp : IsCompleteArc pg27 B := (isCompleteArc_pullbackPtSet_iff φ hcol A).mpr hcomp
+    have hB_card : cardSet B = 5 := by rw [cardSet_pullbackPtSet, h5]
+    have hF_sub : toFinset (stdFrame zmod7Equiv) ⊆ toFinset B := fun x hx => by
+      rw [mem_toFinset_iff] at hx ⊢
+      rcases (stdFrame_mem_iff zmod7Equiv x).mp hx with ⟨i, rfl⟩; exact hsub i
+    have hF_card : (toFinset (stdFrame zmod7Equiv)).card = 4 := by
+      rw [← cardSet_eq_finset_card, stdFrame_card]
+    have hdiff_card : (toFinset B \ toFinset (stdFrame zmod7Equiv)).card = 1 := by
+      rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hF_sub, ← cardSet_eq_finset_card, hB_card, hF_card]
+    rcases Finset.card_eq_one.mp hdiff_card with ⟨p, hp_eq⟩
+    have hp_B : B p = true := (mem_toFinset_iff B p).mp (Finset.sdiff_subset (hp_eq ▸ Finset.mem_singleton_self p))
+    have hp_notF : stdFrame zmod7Equiv p = false := by
+      have hnm : p ∉ toFinset (stdFrame zmod7Equiv) :=
+        (Finset.mem_sdiff.mp (hp_eq ▸ Finset.mem_singleton_self p)).2
+      cases h : stdFrame zmod7Equiv p
+      · rfl
+      · exact absurd ((mem_toFinset_iff _ p).mpr h) hnm
+    have hp_leg : LegalMove pg27 (stdFrame zmod7Equiv) p := by
+      refine ⟨hp_notF, fun x y hx hy hxy => ?_⟩
+      have hxB := hF_sub ((mem_toFinset_iff _ x).mpr hx)
+      have hyB := hF_sub ((mem_toFinset_iff _ y).mpr hy)
+      have hxp : x ≠ p := fun h => by subst h; rw [hp_notF] at hx; cases hx
+      have hyp : y ≠ p := fun h => by subst h; rw [hp_notF] at hy; cases hy
+      exact hB_comp.1 x y p ((mem_toFinset_iff B x).mp hxB) ((mem_toFinset_iff B y).mp hyB) hp_B hxy hxp hyp
+    rcases pg_legal_stdFrame_eq_one_a_b zmod7Equiv hp_leg with ⟨a, b, ha0, hb0, ha1, hb1, hab, _, hp_norm⟩
+    rcases pg7_remNat_surj a b ha0 hb0 ha1 hb1 hab with ⟨i, ha_eq, hb_eq⟩
+    have hp_i : p = pg7RemPt i := by rw [hp_norm, pg7RemPt, ha_eq, hb_eq]
+    let j := pg7Reply5 i
+    have hcomp_ij := (pg7CompatB_iff i j).mp (pg7_ext5_cert i)
+    have hj_legF := pg7_remPt_legal_stdFrame j
+    have hij : i ≠ j := by
+      have hne : ∀ u v : Fin 20, pg7CompatB u v = true → u ≠ v := by decide
+      exact hne i j (pg7_ext5_cert i)
+    have hj_notB : B (pg7RemPt j) = false := by
+      cases h : B (pg7RemPt j)
+      · rfl
+      · exfalso
+        have hmem : pg7RemPt j ∈ toFinset B \ toFinset (stdFrame zmod7Equiv) :=
+          Finset.mem_sdiff.mpr ⟨(mem_toFinset_iff B _).mpr h, fun hf => by
+            have := (mem_toFinset_iff _ _).mp hf; rw [hj_legF.1] at this; cases this⟩
+        rw [hp_eq, Finset.mem_singleton, hp_i] at hmem
+        exact hij (pg7_remPt_inj hmem).symm
+    apply hB_comp.2 (pg7RemPt j)
+    refine ⟨hj_notB, fun x y hx hy hxy => ?_⟩
+    have hx_split : stdFrame zmod7Equiv x = true ∨ x = pg7RemPt i := by
+      by_cases hf : stdFrame zmod7Equiv x = true
+      · exact Or.inl hf
+      · right
+        have hmem : x ∈ toFinset B \ toFinset (stdFrame zmod7Equiv) :=
+          Finset.mem_sdiff.mpr ⟨(mem_toFinset_iff B x).mpr hx, fun h' => hf ((mem_toFinset_iff _ x).mp h')⟩
+        rw [hp_eq, Finset.mem_singleton, hp_i] at hmem; exact hmem
+    have hy_split : stdFrame zmod7Equiv y = true ∨ y = pg7RemPt i := by
+      by_cases hf : stdFrame zmod7Equiv y = true
+      · exact Or.inl hf
+      · right
+        have hmem : y ∈ toFinset B \ toFinset (stdFrame zmod7Equiv) :=
+          Finset.mem_sdiff.mpr ⟨(mem_toFinset_iff B y).mpr hy, fun h' => hf ((mem_toFinset_iff _ y).mp h')⟩
+        rw [hp_eq, Finset.mem_singleton, hp_i] at hmem; exact hmem
+    rcases hx_split with hxF | rfl <;> rcases hy_split with hyF | rfl
+    · exact hj_legF.2 x y hxF hyF hxy
+    · rcases (stdFrame_mem_iff zmod7Equiv x).mp hxF with ⟨f, rfl⟩
+      exact hcomp_ij f
+    · rcases (stdFrame_mem_iff zmod7Equiv y).mp hyF with ⟨f, rfl⟩
+      rw [pg27.col_symm12_eq]; exact hcomp_ij f
+    · exact absurd rfl hxy
+  · exact Or.inl h6
+  · -- Rule out complete 7-arc via 4-frame normalization + `pg7_ext7_cert`!
+    exfalso
+    rcases pg_exists_collineation_containing_stdFrame zmod7Equiv hcomp.1 (by omega) with ⟨φ, hcol, hsub⟩
+    let B := pullbackPtSet φ A
+    have hB_comp : IsCompleteArc pg27 B := (isCompleteArc_pullbackPtSet_iff φ hcol A).mpr hcomp
+    have hB_card : cardSet B = 7 := by rw [cardSet_pullbackPtSet, h7]
+    have hF_sub : toFinset (stdFrame zmod7Equiv) ⊆ toFinset B := fun x hx => by
+      rw [mem_toFinset_iff] at hx ⊢
+      rcases (stdFrame_mem_iff zmod7Equiv x).mp hx with ⟨i, rfl⟩; exact hsub i
+    have hF_card : (toFinset (stdFrame zmod7Equiv)).card = 4 := by
+      rw [← cardSet_eq_finset_card, stdFrame_card]
+    have hdiff_card : (toFinset B \ toFinset (stdFrame zmod7Equiv)).card = 3 := by
+      rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hF_sub, ← cardSet_eq_finset_card, hB_card, hF_card]
+    rcases Finset.card_eq_succ.mp hdiff_card with ⟨q₀, s2, hq₀, hs2, h2⟩
+    rcases Finset.card_eq_succ.mp h2 with ⟨q₁, s1, hq₁, hs1, h1⟩
+    rcases Finset.card_eq_one.mp h1 with ⟨q₂, hs0⟩
+    have hdiff_eq : toFinset B \ toFinset (stdFrame zmod7Equiv) = {q₀, q₁, q₂} := by
+      rw [← hs2, ← hs1, hs0]
+    have htoIdx : ∀ q ∈ toFinset B \ toFinset (stdFrame zmod7Equiv), ∃ i : Fin 20, q = pg7RemPt i := by
+      intro q hq
+      have hqB : B q = true := (mem_toFinset_iff B q).mp (Finset.mem_sdiff.mp hq).1
+      have hq_notF : stdFrame zmod7Equiv q = false := by
+        cases h : stdFrame zmod7Equiv q
+        · rfl
+        · exact absurd ((mem_toFinset_iff _ q).mpr h) (Finset.mem_sdiff.mp hq).2
+      have hq_leg : LegalMove pg27 (stdFrame zmod7Equiv) q := by
+        refine ⟨hq_notF, fun x y hx hy hxy => ?_⟩
+        have hxB := hF_sub ((mem_toFinset_iff _ x).mpr hx)
+        have hyB := hF_sub ((mem_toFinset_iff _ y).mpr hy)
+        have hxq : x ≠ q := fun h => by subst h; rw [hq_notF] at hx; cases hx
+        have hyq : y ≠ q := fun h => by subst h; rw [hq_notF] at hy; cases hy
+        exact hB_comp.1 x y q ((mem_toFinset_iff B x).mp hxB) ((mem_toFinset_iff B y).mp hyB) hqB hxy hxq hyq
+      rcases pg_legal_stdFrame_eq_one_a_b zmod7Equiv hq_leg with ⟨a, b, ha0, hb0, ha1, hb1, hab, _, hq_norm⟩
+      rcases pg7_remNat_surj a b ha0 hb0 ha1 hb1 hab with ⟨i, ha_eq, hb_eq⟩
+      exact ⟨i, by rw [hq_norm, pg7RemPt, ha_eq, hb_eq]⟩
+    rcases htoIdx q₀ (hdiff_eq ▸ by simp) with ⟨i₀, rfl⟩
+    rcases htoIdx q₁ (hdiff_eq ▸ by simp) with ⟨i₁, rfl⟩
+    rcases htoIdx q₂ (hdiff_eq ▸ by simp) with ⟨i₂, rfl⟩
+    -- Sort `{i₀, i₁, i₂}` into `i < j < k`!
+    have h01 : i₀ ≠ i₁ := fun h => hq₀ (by rw [← hs1, h]; simp)
+    have h02 : i₀ ≠ i₂ := fun h => hq₀ (by rw [← hs1, hs0, h]; simp)
+    have h12 : i₁ ≠ i₂ := fun h => hq₁ (by rw [hs0, h]; simp)
+    have hsort : ∃ i j k : Fin 20, i.val < j.val ∧ j.val < k.val ∧
+        ({pg7RemPt i₀, pg7RemPt i₁, pg7RemPt i₂} : Finset _) = {pg7RemPt i, pg7RemPt j, pg7RemPt k} := by
+      have hne01 : i₀.val ≠ i₁.val := fun h => h01 (Fin.ext h)
+      have hne02 : i₀.val ≠ i₂.val := fun h => h02 (Fin.ext h)
+      have hne12 : i₁.val ≠ i₂.val := fun h => h12 (Fin.ext h)
+      rcases lt_or_gt_of_ne hne01 with hlt01 | hgt01
+      · rcases lt_or_gt_of_ne hne12 with hlt12 | hgt12
+        · exact ⟨i₀, i₁, i₂, hlt01, hlt12, rfl⟩
+        · rcases lt_or_gt_of_ne hne02 with hlt02 | hgt02
+          · exact ⟨i₀, i₂, i₁, hlt02, hgt12, by ext x; simp; tauto⟩
+          · exact ⟨i₂, i₀, i₁, hgt02, hlt01, by ext x; simp; tauto⟩
+      · rcases lt_or_gt_of_ne hne02 with hlt02 | hgt02
+        · exact ⟨i₁, i₀, i₂, hgt01, hlt02, by ext x; simp; tauto⟩
+        · rcases lt_or_gt_of_ne hne12 with hlt12 | hgt12
+          · exact ⟨i₁, i₂, i₀, hlt12, hgt02, by ext x; simp; tauto⟩
+          · exact ⟨i₂, i₁, i₀, hgt12, hgt01, by ext x; simp; tauto⟩
+    rcases hsort with ⟨i, j, k, hij_lt, hjk_lt, hset_eq⟩
+    rw [hset_eq] at hdiff_eq
+    have hi_B : B (pg7RemPt i) = true := (mem_toFinset_iff B _).mp (Finset.sdiff_subset (by rw [hdiff_eq]; simp))
+    have hj_B : B (pg7RemPt j) = true := (mem_toFinset_iff B _).mp (Finset.sdiff_subset (by rw [hdiff_eq]; simp))
+    have hk_B : B (pg7RemPt k) = true := (mem_toFinset_iff B _).mp (Finset.sdiff_subset (by rw [hdiff_eq]; simp))
+    have hcomp_of_B : ∀ u v : Fin 20, B (pg7RemPt u) = true → B (pg7RemPt v) = true → u ≠ v →
+        pg7CompatB u v = true := fun u v hu hv huv => (pg7CompatB_iff u v).mpr fun f => by
+      have hfB := hsub f
+      have hfu : stdFramePts zmod7Equiv f ≠ pg7RemPt u := fun heq => by
+        have hleg := pg7_remPt_legal_stdFrame u
+        have hfmem := (stdFrame_mem_iff zmod7Equiv _).mpr ⟨f, rfl⟩
+        rw [heq, hleg.1] at hfmem; cases hfmem
+      have hfv : stdFramePts zmod7Equiv f ≠ pg7RemPt v := fun heq => by
+        have hleg := pg7_remPt_legal_stdFrame v
+        have hfmem := (stdFrame_mem_iff zmod7Equiv _).mpr ⟨f, rfl⟩
+        rw [heq, hleg.1] at hfmem; cases hfmem
+      exact hB_comp.1 _ _ _ hfB hu hv hfu hfv (fun h => huv (pg7_remPt_inj h))
+    have hcij : pg7CompatB i j = true := hcomp_of_B i j hi_B hj_B (fun h => by omega)
+    have hcik : pg7CompatB i k = true := hcomp_of_B i k hi_B hk_B (fun h => by omega)
+    have hcjk : pg7CompatB j k = true := hcomp_of_B j k hj_B hk_B (fun h => by omega)
+    have hnc_ijk : pg7NoncolB i j k = true := (pg7NoncolB_iff i j k).mpr
+      (hB_comp.1 _ _ _ hi_B hj_B hk_B (fun h => by have := pg7_remPt_inj h; omega)
+        (fun h => by have := pg7_remPt_inj h; omega) (fun h => by have := pg7_remPt_inj h; omega))
+    rcases pg7_ext7_cert i j hij_lt hcij k hjk_lt hcik hcjk hnc_ijk with
+      ⟨hcil, hcjl, hckl, hnijl, hnikl, hnjkl⟩
+    let l := pg7Reply7 i.val j.val k.val
+    have hl_legF := pg7_remPt_legal_stdFrame l
+    have hcompat_ne : ∀ u v : Fin 20, pg7CompatB u v = true → u ≠ v := by decide
+    have hil : i ≠ l := hcompat_ne i l hcil
+    have hjl : j ≠ l := hcompat_ne j l hcjl
+    have hkl : k ≠ l := hcompat_ne k l hckl
+    have hl_notB : B (pg7RemPt l) = false := by
+      cases h : B (pg7RemPt l)
+      · rfl
+      · exfalso
+        have hmem : pg7RemPt l ∈ toFinset B \ toFinset (stdFrame zmod7Equiv) :=
+          Finset.mem_sdiff.mpr ⟨(mem_toFinset_iff B _).mpr h, fun hf => by
+            have := (mem_toFinset_iff _ _).mp hf; rw [hl_legF.1] at this; cases this⟩
+        rw [hdiff_eq] at hmem
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+        rcases hmem with hEq | hEq | hEq
+        · exact hil (pg7_remPt_inj hEq).symm
+        · exact hjl (pg7_remPt_inj hEq).symm
+        · exact hkl (pg7_remPt_inj hEq).symm
+    apply hB_comp.2 (pg7RemPt l)
+    refine ⟨hl_notB, fun x y hx hy hxy => ?_⟩
+    have hsplit : ∀ z : Fin 57, B z = true →
+        stdFrame zmod7Equiv z = true ∨ z = pg7RemPt i ∨ z = pg7RemPt j ∨ z = pg7RemPt k := by
+      intro z hz
+      by_cases hf : stdFrame zmod7Equiv z = true
+      · exact Or.inl hf
+      · right
+        have hmem : z ∈ toFinset B \ toFinset (stdFrame zmod7Equiv) :=
+          Finset.mem_sdiff.mpr ⟨(mem_toFinset_iff B z).mpr hz, fun h' => hf ((mem_toFinset_iff _ z).mp h')⟩
+        rw [hdiff_eq] at hmem
+        simpa [Finset.mem_insert, Finset.mem_singleton] using hmem
+    have hcol_il := (pg7CompatB_iff i l).mp hcil
+    have hcol_jl := (pg7CompatB_iff j l).mp hcjl
+    have hcol_kl := (pg7CompatB_iff k l).mp hckl
+    have hnc_ijl := (pg7NoncolB_iff i j l).mp hnijl
+    have hnc_ikl := (pg7NoncolB_iff i k l).mp hnikl
+    have hnc_jkl := (pg7NoncolB_iff j k l).mp hnjkl
+    rcases hsplit x hx with hxF | rfl | rfl | rfl <;> rcases hsplit y hy with hyF | rfl | rfl | rfl
+    · exact hl_legF.2 x y hxF hyF hxy
+    · rcases (stdFrame_mem_iff zmod7Equiv x).mp hxF with ⟨f, rfl⟩; exact hcol_il f
+    · rcases (stdFrame_mem_iff zmod7Equiv x).mp hxF with ⟨f, rfl⟩; exact hcol_jl f
+    · rcases (stdFrame_mem_iff zmod7Equiv x).mp hxF with ⟨f, rfl⟩; exact hcol_kl f
+    · rcases (stdFrame_mem_iff zmod7Equiv y).mp hyF with ⟨f, rfl⟩; rw [pg27.col_symm12_eq]; exact hcol_il f
+    · exact absurd rfl hxy
+    · exact hnc_ijl
+    · exact hnc_ikl
+    · rcases (stdFrame_mem_iff zmod7Equiv y).mp hyF with ⟨f, rfl⟩; rw [pg27.col_symm12_eq]; exact hcol_jl f
+    · rw [pg27.col_symm12_eq]; exact hnc_ijl
+    · exact absurd rfl hxy
+    · exact hnc_jkl
+    · rcases (stdFrame_mem_iff zmod7Equiv y).mp hyF with ⟨f, rfl⟩; rw [pg27.col_symm12_eq]; exact hcol_kl f
+    · rw [pg27.col_symm12_eq]; exact hnc_ikl
+    · rw [pg27.col_symm12_eq]; exact hnc_jkl
+    · exact absurd rfl hxy
+  · exact Or.inr h8
+
+/-- `P₂` wins the complete-arc game on `PG(2, 7)` via `M1` even-parity lock. -/
+theorem pg27_p2_wins : ¬ WinsNext pg27 emptySet ∧ grundy pg27 emptySet = 0 :=
+  (arc_game_well_founded_sprague_grundy_and_parity_lock pg27).2.2.1 (fun A hA => by
+    rcases pg27_every_complete_arc_is_even A hA with h6 | h8 <;> omega)
+
+/-! ### 11C. `PG(2, 9)` (`F9 = F₃[u]/(u² + 1)`, 91 Points): Constructive Move-6 Conic-Completion Strategy -/
+
+/-- Explicit finite field `𝔽₉ = 𝔽₃[u] / (u² + 1)` represented as `re + im · u` over `ZMod 3`. -/
+@[ext]
+structure F9 where
+  re : ZMod 3
+  im : ZMod 3
+  deriving DecidableEq
+
+instance : Zero F9 := ⟨⟨0, 0⟩⟩
+instance : One F9 := ⟨⟨1, 0⟩⟩
+instance : Add F9 := ⟨fun x y => ⟨x.re + y.re, x.im + y.im⟩⟩
+instance : Neg F9 := ⟨fun x => ⟨-x.re, -x.im⟩⟩
+instance : Sub F9 := ⟨fun x y => ⟨x.re - y.re, x.im - y.im⟩⟩
+instance : Mul F9 := ⟨fun x y => ⟨x.re * y.re - x.im * y.im, x.re * y.im + x.im * y.re⟩⟩
+instance : Inv F9 := ⟨fun x =>
+  let d := x.re * x.re + x.im * x.im
+  ⟨x.re * d, -x.im * d⟩⟩
+instance : NatCast F9 := ⟨fun n => ⟨(n : ZMod 3), 0⟩⟩
+instance : IntCast F9 := ⟨fun z => ⟨(z : ZMod 3), 0⟩⟩
+
+@[simp] lemma F9.zero_re : (0 : F9).re = 0 := rfl
+@[simp] lemma F9.zero_im : (0 : F9).im = 0 := rfl
+@[simp] lemma F9.one_re : (1 : F9).re = 1 := rfl
+@[simp] lemma F9.one_im : (1 : F9).im = 0 := rfl
+@[simp] lemma F9.add_re (x y : F9) : (x + y).re = x.re + y.re := rfl
+@[simp] lemma F9.add_im (x y : F9) : (x + y).im = x.im + y.im := rfl
+@[simp] lemma F9.neg_re (x : F9) : (-x).re = -x.re := rfl
+@[simp] lemma F9.neg_im (x : F9) : (-x).im = -x.im := rfl
+@[simp] lemma F9.sub_re (x y : F9) : (x - y).re = x.re - y.re := rfl
+@[simp] lemma F9.sub_im (x y : F9) : (x - y).im = x.im - y.im := rfl
+@[simp] lemma F9.mul_re (x y : F9) : (x * y).re = x.re * y.re - x.im * y.im := rfl
+@[simp] lemma F9.mul_im (x y : F9) : (x * y).im = x.re * y.im + x.im * y.re := rfl
+@[simp] lemma F9.natCast_re (n : ℕ) : (n : F9).re = (n : ZMod 3) := rfl
+@[simp] lemma F9.natCast_im (n : ℕ) : (n : F9).im = 0 := rfl
+@[simp] lemma F9.intCast_re (z : ℤ) : (z : F9).re = (z : ZMod 3) := rfl
+@[simp] lemma F9.intCast_im (z : ℤ) : (z : F9).im = 0 := rfl
+
+/-- Explicit bijection `F9 ≃ Fin 9` sending `⟨re, im⟩ ↦ re + 3 * im` (so `0 ↦ 0, 1 ↦ 1`). -/
+def f9Equiv : F9 ≃ Fin 9 where
+  toFun x := ⟨x.re.val + 3 * x.im.val, by have := x.re.val_lt; have := x.im.val_lt; omega⟩
+  invFun i := ⟨(i.val % 3 : Nat), (i.val / 3 : Nat)⟩
+  left_inv := by
+    rintro ⟨r, m⟩
+    fin_cases r <;> fin_cases m <;> rfl
+  right_inv := by
+    intro i; fin_cases i <;> rfl
+
+instance : Fintype F9 := Fintype.ofEquiv (Fin 9) f9Equiv.symm
+
+instance : CommRing F9 where
+  add := (· + ·)
+  add_assoc a b c := by ext <;> simp <;> ring
+  zero := 0
+  zero_add a := by ext <;> simp
+  add_zero a := by ext <;> simp
+  nsmul := nsmulRec
+  neg := (-·)
+  zsmul := zsmulRec
+  neg_add_cancel a := by ext <;> simp
+  add_comm a b := by ext <;> simp <;> ring
+  mul := (· * ·)
+  mul_assoc a b c := by ext <;> simp <;> ring
+  one := 1
+  one_mul a := by ext <;> simp
+  mul_one a := by ext <;> simp
+  left_distrib a b c := by ext <;> simp <;> ring
+  right_distrib a b c := by ext <;> simp <;> ring
+  zero_mul a := by ext <;> simp
+  mul_zero a := by ext <;> simp
+  mul_comm a b := by ext <;> simp <;> ring
+  sub_eq_add_neg a b := by ext <;> simp [sub_eq_add_neg]
+  natCast n := ⟨(n : ZMod 3), 0⟩
+  natCast_zero := by ext <;> simp
+  natCast_succ n := by ext <;> simp
+  intCast z := ⟨(z : ZMod 3), 0⟩
+  intCast_ofNat n := by ext <;> simp
+  intCast_negSucc n := by ext <;> simp
+
+@[simp] lemma F9.inv_re (x : F9) : (x⁻¹).re = x.re * (x.re * x.re + x.im * x.im) := rfl
+@[simp] lemma F9.inv_im (x : F9) : (x⁻¹).im = -x.im * (x.re * x.re + x.im * x.im) := rfl
+
+lemma f9_mul_inv_cancel : ∀ x : F9, x ≠ 0 → x * x⁻¹ = 1 := by
+  rintro ⟨r, m⟩ hne
+  fin_cases r <;> fin_cases m
+  · exact absurd rfl hne
+  all_goals (ext <;> simp <;> decide)
+
+instance : Field F9 where
+  exists_pair_ne := ⟨0, 1, by decide⟩
+  inv := (·⁻¹)
+  mul_inv_cancel := f9_mul_inv_cancel
+  inv_zero := by ext <;> simp
+  nnqsmul := _
+  nnqsmul_def := fun _ _ => rfl
+  qsmul := _
+  qsmul_def := fun _ _ => rfl
+
+/-- The 91-point projective plane `PG(2, 𝔽₉)` (bridged to Mathlib `Projectivization F9 (Fin 3 → F9)`
+via `pgEquivProjectivization f9Equiv`). -/
+def pg29 : FinLinSpace 91 := pgSpace f9Equiv
+
+/-- Fast pure-`Nat` arithmetic in `Fin 9` matching `F9` via `f9Equiv`. -/
+def f9SubNat (x y : Fin 9) : Fin 9 :=
+  let r := (x.val % 3 + 3 - y.val % 3) % 3
+  let m := (x.val / 3 + 3 - y.val / 3) % 3
+  ⟨r + 3 * m, by omega⟩
+
+def f9MulNat (x y : Fin 9) : Fin 9 :=
+  let r1 := x.val % 3; let m1 := x.val / 3
+  let r2 := y.val % 3; let m2 := y.val / 3
+  let r := (r1 * r2 + 3 - (m1 * m2) % 3) % 3
+  let m := (r1 * m2 + m1 * r2) % 3
+  ⟨r + 3 * m, by omega⟩
+
+lemma f9SubNat_eq : ∀ x y : Fin 9,
+    f9SubNat x y = f9Equiv (f9Equiv.symm x - f9Equiv.symm y) := by decide
+
+lemma f9MulNat_eq : ∀ x y : Fin 9,
+    f9MulNat x y = f9Equiv (f9Equiv.symm x * f9Equiv.symm y) := by decide
+
+lemma f9Equiv_zero : f9Equiv 0 = ⟨0, by omega⟩ := rfl
+lemma f9Equiv_one : f9Equiv 1 = ⟨1, by omega⟩ := rfl
+
+/-- The 42 pairs `(a, b) ∈ (𝔽₉ \ {0, 1})²` (`a ≠ b`) parameterizing legal moves from `stdFrame f9Equiv`. -/
+def pg9RemNat (i : Fin 42) : Fin 9 × Fin 9 :=
+  let a := i.val / 6 + 2
+  let r := i.val % 6
+  let b := if r + 2 < a then r + 2 else r + 3
+  (⟨a, by omega⟩, ⟨b, by dsimp [a, b, r]; split_ifs <;> omega⟩)
+
+/-- Canonical point in `PG(2, 9)` for each of the 42 remaining indices `i : Fin 42`. -/
+def pg9RemPt (i : Fin 42) : Fin 91 :=
+  pgNorm f9Equiv ![1, f9Equiv.symm (pg9RemNat i).1, f9Equiv.symm (pg9RemNat i).2]
+
+/-- Fast pure-`Nat` frame-compatibility check on `Fin 42` in `PG(2, 9)`. -/
+def pg9CompatB (i j : Fin 42) : Bool :=
+  let (a1, b1) := pg9RemNat i
+  let (a2, b2) := pg9RemNat j
+  a1 != a2 && b1 != b2 &&
+  f9SubNat (f9MulNat a1 b2) (f9MulNat b1 a2) != ⟨0, by omega⟩ &&
+  f9SubNat (f9MulNat (f9SubNat a1 ⟨1, by omega⟩) (f9SubNat b2 ⟨1, by omega⟩))
+           (f9MulNat (f9SubNat b1 ⟨1, by omega⟩) (f9SubNat a2 ⟨1, by omega⟩)) != ⟨0, by omega⟩
+
+/-- Fast pure-`Nat` triple non-collinearity check on `Fin 42` in `PG(2, 9)`. -/
+def pg9NoncolB (i j k : Fin 42) : Bool :=
+  let (a1, b1) := pg9RemNat i
+  let (a2, b2) := pg9RemNat j
+  let (a3, b3) := pg9RemNat k
+  f9SubNat (f9MulNat (f9SubNat a2 a1) (f9SubNat b3 b1))
+           (f9MulNat (f9SubNat b2 b1) (f9SubNat a3 a1)) != ⟨0, by omega⟩
+
+def sort2 (a b : Fin 42) : Fin 42 × Fin 42 :=
+  if a.val ≤ b.val then (a, b) else (b, a)
+
+def ins3 (a b c : Fin 42) : Fin 42 × Fin 42 × Fin 42 :=
+  if c.val ≤ a.val then (c, a, b)
+  else if c.val ≤ b.val then (a, c, b)
+  else (a, b, c)
+
+def ins4 (a b c d : Fin 42) : Fin 42 × Fin 42 × Fin 42 × Fin 42 :=
+  if d.val ≤ a.val then (d, a, b, c)
+  else if d.val ≤ b.val then (a, d, b, c)
+  else if d.val ≤ c.val then (a, b, d, c)
+  else (a, b, c, d)
+
+def ins5 (a b c d e : Fin 42) : Fin 42 × Fin 42 × Fin 42 × Fin 42 × Fin 42 :=
+  if e.val ≤ a.val then (e, a, b, c, d)
+  else if e.val ≤ b.val then (a, e, b, c, d)
+  else if e.val ≤ c.val then (a, b, e, c, d)
+  else if e.val ≤ d.val then (a, b, c, e, d)
+  else (a, b, c, d, e)
+
+def pg9CanAdd2 (p q x : Fin 42) : Bool :=
+  pg9CompatB p x && pg9CompatB q x && pg9NoncolB p q x
+
+def pg9CanAdd3 (a b c x : Fin 42) : Bool :=
+  pg9CompatB a x && pg9CompatB b x && pg9CompatB c x &&
+  pg9NoncolB a b x && pg9NoncolB a c x && pg9NoncolB b c x
+
+def pg9CanAdd4 (a b c d x : Fin 42) : Bool :=
+  pg9CompatB a x && pg9CompatB b x && pg9CompatB c x && pg9CompatB d x &&
+  pg9NoncolB a b x && pg9NoncolB a c x && pg9NoncolB a d x &&
+  pg9NoncolB b c x && pg9NoncolB b d x && pg9NoncolB c d x
+
+def pg9CanAdd5 (a b c d e x : Fin 42) : Bool :=
+  pg9CompatB a x && pg9CompatB b x && pg9CompatB c x && pg9CompatB d x && pg9CompatB e x &&
+  pg9NoncolB a b x && pg9NoncolB a c x && pg9NoncolB a d x && pg9NoncolB a e x &&
+  pg9NoncolB b c x && pg9NoncolB b d x && pg9NoncolB b e x &&
+  pg9NoncolB c d x && pg9NoncolB c e x && pg9NoncolB d e x
+
+def pg9Conic6 (idx : Fin 35) : Fin 42 × Fin 42 :=
+  match idx.val with
+  | 0 => (0, 11)
+  | 1 => (0, 14)
+  | 2 => (0, 22)
+  | 3 => (0, 30)
+  | 4 => (0, 40)
+  | 5 => (1, 8)
+  | 6 => (1, 17)
+  | 7 => (1, 21)
+  | 8 => (1, 24)
+  | 9 => (1, 41)
+  | 10 => (2, 10)
+  | 11 => (2, 15)
+  | 12 => (2, 25)
+  | 13 => (2, 32)
+  | 14 => (2, 36)
+  | 15 => (3, 12)
+  | 16 => (3, 19)
+  | 17 => (3, 27)
+  | 18 => (3, 35)
+  | 19 => (3, 38)
+  | 20 => (4, 6)
+  | 21 => (4, 20)
+  | 22 => (4, 29)
+  | 23 => (4, 33)
+  | 24 => (4, 37)
+  | 25 => (5, 9)
+  | 26 => (5, 16)
+  | 27 => (5, 18)
+  | 28 => (5, 26)
+  | 29 => (5, 31)
+  | 30 => (7, 13)
+  | 31 => (7, 23)
+  | 32 => (7, 28)
+  | 33 => (7, 34)
+  | 34 => (7, 39)
+  | _ => (0, 0)
+
+def pg9Reply6 (m5 : Fin 42) : Fin 42 × Fin 35 :=
+  match m5.val with
+  | 0 => (11, 0)
+  | 1 => (8, 5)
+  | 2 => (10, 10)
+  | 3 => (12, 15)
+  | 4 => (6, 20)
+  | 5 => (9, 25)
+  | 6 => (4, 20)
+  | 7 => (13, 30)
+  | 8 => (1, 5)
+  | 9 => (5, 25)
+  | 10 => (2, 10)
+  | 11 => (0, 0)
+  | 12 => (3, 15)
+  | 13 => (7, 30)
+  | 14 => (0, 1)
+  | 15 => (2, 11)
+  | 16 => (5, 26)
+  | 17 => (1, 6)
+  | 18 => (5, 27)
+  | 19 => (3, 16)
+  | 20 => (4, 21)
+  | 21 => (1, 7)
+  | 22 => (0, 2)
+  | 23 => (7, 31)
+  | 24 => (1, 8)
+  | 25 => (2, 12)
+  | 26 => (5, 28)
+  | 27 => (3, 17)
+  | 28 => (7, 32)
+  | 29 => (4, 22)
+  | 30 => (0, 3)
+  | 31 => (5, 29)
+  | 32 => (2, 13)
+  | 33 => (4, 23)
+  | 34 => (7, 33)
+  | 35 => (3, 18)
+  | 36 => (2, 14)
+  | 37 => (4, 24)
+  | 38 => (3, 19)
+  | 39 => (7, 34)
+  | 40 => (0, 4)
+  | 41 => (1, 9)
+  | _ => (0, 0)
+
+def pg9Chosen8 (idx : Fin 98) : Fin 42 × Fin 42 × Fin 42 × Fin 42 :=
+  match idx.val with
+  | 0 => (0, 11, 14, 22)
+  | 1 => (0, 11, 14, 30)
+  | 2 => (0, 11, 14, 40)
+  | 3 => (0, 11, 22, 30)
+  | 4 => (0, 11, 22, 40)
+  | 5 => (0, 11, 30, 40)
+  | 6 => (0, 12, 22, 27)
+  | 7 => (0, 14, 21, 28)
+  | 8 => (0, 14, 29, 36)
+  | 9 => (0, 17, 26, 40)
+  | 10 => (0, 22, 29, 34)
+  | 11 => (0, 23, 26, 30)
+  | 12 => (0, 27, 30, 38)
+  | 13 => (0, 28, 32, 40)
+  | 14 => (1, 6, 21, 33)
+  | 15 => (1, 8, 17, 21)
+  | 16 => (1, 8, 17, 24)
+  | 17 => (1, 8, 17, 41)
+  | 18 => (1, 8, 21, 24)
+  | 19 => (1, 8, 21, 41)
+  | 20 => (1, 8, 22, 34)
+  | 21 => (1, 8, 24, 41)
+  | 22 => (1, 8, 35, 36)
+  | 23 => (1, 11, 31, 41)
+  | 24 => (1, 21, 28, 35)
+  | 25 => (1, 23, 24, 31)
+  | 26 => (1, 24, 33, 37)
+  | 27 => (1, 25, 34, 41)
+  | 28 => (2, 9, 18, 32)
+  | 29 => (2, 10, 15, 25)
+  | 30 => (2, 10, 15, 32)
+  | 31 => (2, 10, 15, 36)
+  | 32 => (2, 10, 17, 19)
+  | 33 => (2, 10, 23, 30)
+  | 34 => (2, 10, 25, 32)
+  | 35 => (2, 10, 25, 36)
+  | 36 => (2, 10, 32, 36)
+  | 37 => (2, 11, 15, 20)
+  | 38 => (2, 15, 23, 24)
+  | 39 => (2, 16, 18, 25)
+  | 40 => (2, 19, 28, 32)
+  | 41 => (2, 20, 25, 34)
+  | 42 => (3, 7, 13, 24)
+  | 43 => (3, 7, 16, 19)
+  | 44 => (3, 7, 25, 39)
+  | 45 => (3, 7, 35, 37)
+  | 46 => (3, 8, 13, 38)
+  | 47 => (3, 8, 18, 35)
+  | 48 => (3, 10, 12, 39)
+  | 49 => (3, 10, 19, 33)
+  | 50 => (3, 11, 12, 22)
+  | 51 => (3, 11, 30, 38)
+  | 52 => (3, 12, 19, 27)
+  | 53 => (3, 12, 19, 35)
+  | 54 => (3, 12, 19, 38)
+  | 55 => (3, 12, 27, 35)
+  | 56 => (3, 12, 27, 38)
+  | 57 => (3, 12, 35, 38)
+  | 58 => (4, 6, 15, 39)
+  | 59 => (4, 6, 17, 21)
+  | 60 => (4, 6, 20, 29)
+  | 61 => (4, 6, 20, 33)
+  | 62 => (4, 6, 20, 37)
+  | 63 => (4, 6, 29, 33)
+  | 64 => (4, 6, 29, 37)
+  | 65 => (4, 6, 33, 37)
+  | 66 => (4, 7, 13, 30)
+  | 67 => (4, 7, 14, 37)
+  | 68 => (4, 9, 13, 20)
+  | 69 => (4, 13, 29, 38)
+  | 70 => (4, 14, 18, 29)
+  | 71 => (4, 15, 20, 27)
+  | 72 => (4, 17, 24, 37)
+  | 73 => (5, 6, 31, 39)
+  | 74 => (5, 7, 16, 40)
+  | 75 => (5, 7, 22, 39)
+  | 76 => (5, 9, 13, 41)
+  | 77 => (5, 9, 16, 18)
+  | 78 => (5, 9, 16, 26)
+  | 79 => (5, 9, 16, 31)
+  | 80 => (5, 9, 18, 26)
+  | 81 => (5, 9, 18, 31)
+  | 82 => (5, 9, 26, 31)
+  | 83 => (5, 9, 32, 36)
+  | 84 => (5, 12, 26, 39)
+  | 85 => (5, 16, 25, 36)
+  | 86 => (5, 26, 33, 40)
+  | 87 => (5, 27, 31, 41)
+  | 88 => (7, 13, 23, 28)
+  | 89 => (7, 13, 23, 34)
+  | 90 => (7, 13, 23, 39)
+  | 91 => (7, 13, 28, 34)
+  | 92 => (7, 13, 28, 39)
+  | 93 => (7, 13, 34, 39)
+  | 94 => (7, 16, 23, 30)
+  | 95 => (7, 17, 27, 34)
+  | 96 => (7, 22, 34, 37)
+  | 97 => (7, 23, 27, 36)
+  | _ => (0, 0, 0, 0)
+
+def pg9Reply8 (a b c : ℕ) : Fin 42 × Fin 98 :=
+  match a with
+  | 0 => match b, c with
+    | 11, 14 => (22, 0)
+    | 11, 22 => (14, 0)
+    | 11, 30 => (14, 1)
+    | 11, 40 => (14, 2)
+    | 12, 22 => (27, 6)
+    | 14, 21 => (28, 7)
+    | 14, 22 => (11, 0)
+    | 14, 28 => (21, 7)
+    | 14, 29 => (36, 8)
+    | 14, 30 => (11, 1)
+    | 14, 36 => (29, 8)
+    | 14, 40 => (11, 2)
+    | 17, 40 => (26, 9)
+    | 22, 27 => (12, 6)
+    | 22, 29 => (34, 10)
+    | 22, 30 => (11, 3)
+    | 22, 34 => (29, 10)
+    | 22, 40 => (11, 4)
+    | 23, 30 => (26, 11)
+    | 26, 30 => (23, 11)
+    | 26, 40 => (17, 9)
+    | 27, 30 => (38, 12)
+    | 28, 40 => (32, 13)
+    | 30, 38 => (27, 12)
+    | 30, 40 => (11, 5)
+    | 32, 40 => (28, 13)
+    | _, _ => (0, 0)
+  | 1 => match b, c with
+    | 6, 21 => (33, 14)
+    | 8, 17 => (21, 15)
+    | 8, 21 => (17, 15)
+    | 8, 22 => (34, 20)
+    | 8, 24 => (17, 16)
+    | 8, 34 => (22, 20)
+    | 8, 35 => (36, 22)
+    | 8, 36 => (35, 22)
+    | 8, 41 => (17, 17)
+    | 11, 41 => (31, 23)
+    | 17, 21 => (8, 15)
+    | 17, 24 => (8, 16)
+    | 17, 41 => (8, 17)
+    | 21, 24 => (8, 18)
+    | 21, 28 => (35, 24)
+    | 21, 33 => (6, 14)
+    | 21, 35 => (28, 24)
+    | 21, 41 => (8, 19)
+    | 23, 24 => (31, 25)
+    | 24, 31 => (23, 25)
+    | 24, 33 => (37, 26)
+    | 24, 37 => (33, 26)
+    | 24, 41 => (8, 21)
+    | 25, 41 => (34, 27)
+    | 31, 41 => (11, 23)
+    | 34, 41 => (25, 27)
+    | _, _ => (0, 0)
+  | 2 => match b, c with
+    | 9, 32 => (18, 28)
+    | 10, 15 => (25, 29)
+    | 10, 17 => (19, 32)
+    | 10, 19 => (17, 32)
+    | 10, 23 => (30, 33)
+    | 10, 25 => (15, 29)
+    | 10, 30 => (23, 33)
+    | 10, 32 => (15, 30)
+    | 10, 36 => (15, 31)
+    | 11, 15 => (20, 37)
+    | 15, 20 => (11, 37)
+    | 15, 23 => (24, 38)
+    | 15, 24 => (23, 38)
+    | 15, 25 => (10, 29)
+    | 15, 32 => (10, 30)
+    | 15, 36 => (10, 31)
+    | 16, 25 => (18, 39)
+    | 18, 25 => (16, 39)
+    | 18, 32 => (9, 28)
+    | 19, 32 => (28, 40)
+    | 20, 25 => (34, 41)
+    | 25, 32 => (10, 34)
+    | 25, 34 => (20, 41)
+    | 25, 36 => (10, 35)
+    | 28, 32 => (19, 40)
+    | 32, 36 => (10, 36)
+    | _, _ => (0, 0)
+  | 3 => match b, c with
+    | 7, 13 => (24, 42)
+    | 7, 19 => (16, 43)
+    | 7, 35 => (37, 45)
+    | 7, 39 => (25, 44)
+    | 8, 35 => (18, 47)
+    | 8, 38 => (13, 46)
+    | 10, 12 => (39, 48)
+    | 10, 19 => (33, 49)
+    | 11, 12 => (22, 50)
+    | 11, 38 => (30, 51)
+    | 12, 19 => (27, 52)
+    | 12, 22 => (11, 50)
+    | 12, 27 => (19, 52)
+    | 12, 35 => (19, 53)
+    | 12, 38 => (19, 54)
+    | 12, 39 => (10, 48)
+    | 13, 38 => (8, 46)
+    | 16, 19 => (7, 43)
+    | 18, 35 => (8, 47)
+    | 19, 27 => (12, 52)
+    | 19, 33 => (10, 49)
+    | 19, 35 => (12, 53)
+    | 19, 38 => (12, 54)
+    | 27, 35 => (12, 55)
+    | 27, 38 => (12, 56)
+    | 30, 38 => (11, 51)
+    | 35, 37 => (7, 45)
+    | 35, 38 => (12, 57)
+    | _, _ => (0, 0)
+  | 4 => match b, c with
+    | 6, 15 => (39, 58)
+    | 6, 17 => (21, 59)
+    | 6, 20 => (29, 60)
+    | 6, 21 => (17, 59)
+    | 6, 29 => (20, 60)
+    | 6, 33 => (20, 61)
+    | 6, 37 => (20, 62)
+    | 6, 39 => (15, 58)
+    | 7, 13 => (30, 66)
+    | 7, 37 => (14, 67)
+    | 9, 20 => (13, 68)
+    | 13, 20 => (9, 68)
+    | 13, 29 => (38, 69)
+    | 14, 29 => (18, 70)
+    | 14, 37 => (7, 67)
+    | 15, 20 => (27, 71)
+    | 17, 37 => (24, 72)
+    | 18, 29 => (14, 70)
+    | 20, 27 => (15, 71)
+    | 20, 29 => (6, 60)
+    | 20, 33 => (6, 61)
+    | 20, 37 => (6, 62)
+    | 24, 37 => (17, 72)
+    | 29, 33 => (6, 63)
+    | 29, 37 => (6, 64)
+    | 29, 38 => (13, 69)
+    | 33, 37 => (6, 65)
+    | _, _ => (0, 0)
+  | 5 => match b, c with
+    | 6, 31 => (39, 73)
+    | 7, 16 => (40, 74)
+    | 7, 39 => (22, 75)
+    | 9, 13 => (41, 76)
+    | 9, 16 => (18, 77)
+    | 9, 18 => (16, 77)
+    | 9, 26 => (16, 78)
+    | 9, 31 => (16, 79)
+    | 9, 32 => (36, 83)
+    | 9, 36 => (32, 83)
+    | 9, 41 => (13, 76)
+    | 12, 26 => (39, 84)
+    | 16, 18 => (9, 77)
+    | 16, 25 => (36, 85)
+    | 16, 26 => (9, 78)
+    | 16, 31 => (9, 79)
+    | 16, 36 => (25, 85)
+    | 16, 40 => (7, 74)
+    | 18, 26 => (9, 80)
+    | 18, 31 => (9, 81)
+    | 26, 31 => (9, 82)
+    | 26, 33 => (40, 86)
+    | 26, 39 => (12, 84)
+    | 26, 40 => (33, 86)
+    | 27, 31 => (41, 87)
+    | 31, 39 => (6, 73)
+    | 31, 41 => (27, 87)
+    | _, _ => (0, 0)
+  | 7 => match b, c with
+    | 13, 23 => (28, 88)
+    | 13, 24 => (3, 42)
+    | 13, 28 => (23, 88)
+    | 13, 30 => (4, 66)
+    | 13, 34 => (23, 89)
+    | 13, 39 => (23, 90)
+    | 16, 23 => (30, 94)
+    | 17, 34 => (27, 95)
+    | 22, 34 => (37, 96)
+    | 22, 39 => (5, 75)
+    | 23, 27 => (36, 97)
+    | 23, 28 => (13, 88)
+    | 23, 30 => (16, 94)
+    | 23, 34 => (13, 89)
+    | 23, 36 => (27, 97)
+    | 23, 39 => (13, 90)
+    | 25, 39 => (3, 44)
+    | 27, 34 => (17, 95)
+    | 28, 34 => (13, 91)
+    | 28, 39 => (13, 92)
+    | 34, 37 => (22, 96)
+    | 34, 39 => (13, 93)
+    | _, _ => (0, 0)
+  | _ => (0, 0)
+
+def pg9Reply10 (a b c d e : ℕ) : Fin 42 :=
+  match a, b, c, d, e with
+  | 0, 11, 14, 22, 30 => 40
+  | 0, 11, 14, 22, 40 => 30
+  | 0, 11, 14, 30, 40 => 22
+  | 0, 11, 22, 30, 40 => 14
+  | 1, 8, 17, 21, 24 => 41
+  | 1, 8, 17, 21, 41 => 24
+  | 1, 8, 17, 24, 41 => 21
+  | 1, 8, 21, 24, 41 => 17
+  | 2, 10, 15, 25, 32 => 36
+  | 2, 10, 15, 25, 36 => 32
+  | 2, 10, 15, 32, 36 => 25
+  | 2, 10, 25, 32, 36 => 15
+  | 3, 12, 19, 27, 35 => 38
+  | 3, 12, 19, 27, 38 => 35
+  | 3, 12, 19, 35, 38 => 27
+  | 3, 12, 27, 35, 38 => 19
+  | 4, 6, 20, 29, 33 => 37
+  | 4, 6, 20, 29, 37 => 33
+  | 4, 6, 20, 33, 37 => 29
+  | 4, 6, 29, 33, 37 => 20
+  | 5, 9, 16, 18, 26 => 31
+  | 5, 9, 16, 18, 31 => 26
+  | 5, 9, 16, 26, 31 => 18
+  | 5, 9, 18, 26, 31 => 16
+  | 7, 13, 23, 28, 34 => 39
+  | 7, 13, 23, 28, 39 => 34
+  | 7, 13, 23, 34, 39 => 28
+  | 7, 13, 28, 34, 39 => 23
+  | _, _, _, _, _ => 0
+
+lemma pg9_remNat_surj : ∀ a b : Fin 9,
+    a ≠ ⟨0, by omega⟩ → b ≠ ⟨0, by omega⟩ → a ≠ ⟨1, by omega⟩ → b ≠ ⟨1, by omega⟩ → a ≠ b →
+    ∃ i : Fin 42, pg9RemNat i = (a, b) := by decide
+
+lemma pg9_remNat_valid : ∀ i : Fin 42,
+    (pg9RemNat i).1 ≠ ⟨0, by omega⟩ ∧ (pg9RemNat i).2 ≠ ⟨0, by omega⟩ ∧
+    (pg9RemNat i).1 ≠ ⟨1, by omega⟩ ∧ (pg9RemNat i).2 ≠ ⟨1, by omega⟩ ∧
+    (pg9RemNat i).1 ≠ (pg9RemNat i).2 := by decide
+
+lemma pg9_remPt_inj {i j : Fin 42} (h : pg9RemPt i = pg9RemPt j) : i = j := by
+  have hd := congrArg (pgDecode f9Equiv) h
+  simp only [pg9RemPt, pgDecode_pgNorm_one_a_b] at hd
+  have h1 : (pg9RemNat i).1 = (pg9RemNat j).1 := f9Equiv.symm.injective (congrFun hd 1)
+  have h2 : (pg9RemNat i).2 = (pg9RemNat j).2 := f9Equiv.symm.injective (congrFun hd 2)
+  have hpair : pg9RemNat i = pg9RemNat j := Prod.ext h1 h2
+  have hinj : ∀ u v : Fin 42, pg9RemNat u = pg9RemNat v → u = v := by decide
+  exact hinj i j hpair
+
+lemma pg9_remPt_legal_stdFrame (i : Fin 42) : LegalMove pg29 (stdFrame f9Equiv) (pg9RemPt i) := by
+  rcases pg9_remNat_valid i with ⟨ha0, hb0, ha1, hb1, hab⟩
+  refine pg_one_a_b_legal_stdFrame f9Equiv ?_ ?_ ?_ ?_ ?_
+  · intro h; apply ha0; simpa [f9Equiv_zero] using congrArg f9Equiv h
+  · intro h; apply hb0; simpa [f9Equiv_zero] using congrArg f9Equiv h
+  · intro h; apply ha1; simpa [f9Equiv_one] using congrArg f9Equiv h
+  · intro h; apply hb1; simpa [f9Equiv_one] using congrArg f9Equiv h
+  · intro h; exact hab (f9Equiv.symm.injective h)
+
+lemma pg9CompatB_iff (i j : Fin 42) :
+    pg9CompatB i j = true ↔
+      (∀ f : Fin 4, pg29.col (stdFramePts f9Equiv f) (pg9RemPt i) (pg9RemPt j) = false) := by
+  rw [pg9RemPt, pg9RemPt, pg29, pg_frame_compat_iff f9Equiv]
+  unfold pg9CompatB
+  set a1 := (pg9RemNat i).1; set b1 := (pg9RemNat i).2
+  set a2 := (pg9RemNat j).1; set b2 := (pg9RemNat j).2
+  have h1 : f9Equiv.symm ⟨1, by omega⟩ = (1 : F9) := rfl
+  simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, f9SubNat_eq, f9MulNat_eq,
+    Equiv.symm_apply_apply, h1]
+  have heq_iff : ∀ u v : F9, f9Equiv u ≠ f9Equiv v ↔ u ≠ v := fun u v =>
+    ⟨fun h heq => h (congrArg f9Equiv heq), fun h heq => h (f9Equiv.injective heq)⟩
+  have hz_iff : ∀ u : F9, f9Equiv u ≠ ⟨0, by omega⟩ ↔ u ≠ 0 := fun u => by
+    rw [← f9Equiv_zero]; exact heq_iff u 0
+  have hsymm_iff : ∀ x y : Fin 9, x ≠ y ↔ f9Equiv.symm x ≠ f9Equiv.symm y := fun x y =>
+    ⟨fun h heq => h (f9Equiv.symm.injective heq), fun h heq => h (congrArg f9Equiv.symm heq)⟩
+  simp only [hz_iff, ← hsymm_iff, and_assoc, a1, b1, a2, b2, ne_eq]
+
+lemma pg9NoncolB_iff (i j k : Fin 42) :
+    pg9NoncolB i j k = true ↔ pg29.col (pg9RemPt i) (pg9RemPt j) (pg9RemPt k) = false := by
+  simp only [pg29, pgSpace, decide_eq_false_iff_not, pg9RemPt, pgDecode_pgNorm_one_a_b,
+    (det3_one_a_b_frame _ _ _ _ _ _).2.2.2.2]
+  unfold pg9NoncolB
+  simp only [bne_iff_ne, ne_eq, f9SubNat_eq, f9MulNat_eq, Equiv.symm_apply_apply]
+  rw [← f9Equiv_zero]
+  exact ⟨fun h heq => h (congrArg f9Equiv heq), fun h heq => h (f9Equiv.injective heq)⟩
+
+lemma pg9_compat_ne (i j : Fin 42) (h : pg9CompatB i j = true) : i ≠ j := by
+  have hne : ∀ u v : Fin 42, pg9CompatB u v = true → u ≠ v := by decide
+  exact hne i j h
+
+lemma pg9_step6_cert : ∀ m5 : Fin 42,
+    let r := pg9Reply6 m5
+    pg9CompatB m5 r.1 = true ∧ pg9Conic6 r.2 = sort2 m5 r.1 := by decide
+
+lemma pg9_step8_cert : ∀ idx6 : Fin 35,
+    let pq := pg9Conic6 idx6
+    ∀ m7 : Fin 42, pg9CanAdd2 pq.1 pq.2 m7 = true →
+    let t3 := ins3 pq.1 pq.2 m7
+    let r := pg9Reply8 t3.1.val t3.2.1.val t3.2.2.val
+    pg9CanAdd3 t3.1 t3.2.1 t3.2.2 r.1 = true ∧
+    pg9Chosen8 r.2 = ins4 t3.1 t3.2.1 t3.2.2 r.1 := by decide
+
+lemma pg9_step10_cert : ∀ idx8 : Fin 98,
+    let t4 := pg9Chosen8 idx8
+    ∀ m9 : Fin 42, pg9CanAdd4 t4.1 t4.2.1 t4.2.2.1 t4.2.2.2 m9 = true →
+    let t5 := ins5 t4.1 t4.2.1 t4.2.2.1 t4.2.2.2 m9
+    let m10 := pg9Reply10 t5.1.val t5.2.1.val t5.2.2.1.val t5.2.2.2.1.val t5.2.2.2.2.val
+    pg9CanAdd5 t5.1 t5.2.1 t5.2.2.1 t5.2.2.2.1 t5.2.2.2.2 m10 = true := by decide
+
+lemma pg9_conic6_valid : ∀ idx6 : Fin 35,
+    let pq := pg9Conic6 idx6
+    pg9CompatB pq.1 pq.2 = true := by decide
+
+lemma pg9_chosen8_valid : ∀ idx8 : Fin 98,
+    let t := pg9Chosen8 idx8
+    let a := t.1; let b := t.2.1; let c := t.2.2.1; let d := t.2.2.2
+    pg9CompatB a b = true ∧ pg9CompatB a c = true ∧ pg9CompatB a d = true ∧
+    pg9CompatB b c = true ∧ pg9CompatB b d = true ∧ pg9CompatB c d = true ∧
+    pg9NoncolB a b c = true ∧ pg9NoncolB a b d = true ∧
+    pg9NoncolB a c d = true ∧ pg9NoncolB b c d = true := by decide
+
+/-- Helper: `stdFrame f9Equiv` augmented by a list of `Fin 42` indices. -/
+def frame9Plus (L : List (Fin 42)) : PtSet 91 :=
+  L.foldl (fun A i => insertPt A (pg9RemPt i)) (stdFrame f9Equiv)
+
+lemma frame9Plus_mem_iff (L : List (Fin 42)) (p : Fin 91) :
+    frame9Plus L p = true ↔ stdFrame f9Equiv p = true ∨ ∃ i ∈ L, pg9RemPt i = p := by
+  unfold frame9Plus
+  induction L using List.reverseRecOn with
+  | nil => simp
+  | append_singleton L' x ih =>
+    simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, insertPt_mem_iff, ih,
+      List.mem_append, List.mem_singleton]
+    constructor
+    · rintro (rfl | hF | ⟨i, hi, rfl⟩)
+      · exact Or.inr ⟨x, Or.inr rfl, rfl⟩
+      · exact Or.inl hF
+      · exact Or.inr ⟨i, Or.inl hi, rfl⟩
+    · rintro (hF | ⟨i, hi | rfl, rfl⟩)
+      · exact Or.inr (Or.inl hF)
+      · exact Or.inr (Or.inr ⟨i, hi, rfl⟩)
+      · exact Or.inl rfl
+
+lemma frame9Plus_insert (L : List (Fin 42)) (x : Fin 42) :
+    insertPt (frame9Plus L) (pg9RemPt x) = frame9Plus (L ++ [x]) := by
+  unfold frame9Plus; simp
+
+lemma frame9Plus_eq_of_mem_iff {L₁ L₂ : List (Fin 42)} (h : ∀ i : Fin 42, i ∈ L₁ ↔ i ∈ L₂) :
+    frame9Plus L₁ = frame9Plus L₂ := by
+  funext p
+  cases h1 : frame9Plus L₁ p <;> cases h2 : frame9Plus L₂ p
+  · rfl
+  · exfalso
+    have h2' := (frame9Plus_mem_iff L₂ p).mp h2
+    have h1' : frame9Plus L₁ p = true := (frame9Plus_mem_iff L₁ p).mpr (by
+      rcases h2' with hF | ⟨i, hi, rfl⟩
+      · exact Or.inl hF
+      · exact Or.inr ⟨i, (h i).mpr hi, rfl⟩)
+    rw [h1] at h1'; cases h1'
+  · exfalso
+    have h1' := (frame9Plus_mem_iff L₁ p).mp h1
+    have h2' : frame9Plus L₂ p = true := (frame9Plus_mem_iff L₂ p).mpr (by
+      rcases h1' with hF | ⟨i, hi, rfl⟩
+      · exact Or.inl hF
+      · exact Or.inr ⟨i, (h i).mp hi, rfl⟩)
+    rw [h2] at h2'; cases h2'
+  · rfl
+
+/-- Generic legality bridge: `pg9RemPt x` is legal after `frame9Plus L` iff `x` is compatible
+with every `i ∈ L` and non-collinear with every distinct pair `i, j ∈ L`. -/
+lemma frame9Plus_legal_of_compat (L : List (Fin 42)) (x : Fin 42)
+    (hc : ∀ i ∈ L, pg9CompatB i x = true)
+    (hnc : ∀ i ∈ L, ∀ j ∈ L, i ≠ j → pg9NoncolB i j x = true) :
+    LegalMove pg29 (frame9Plus L) (pg9RemPt x) := by
+  have hxF := pg9_remPt_legal_stdFrame x
+  have hx_not : frame9Plus L (pg9RemPt x) = false := by
+    cases h : frame9Plus L (pg9RemPt x)
+    · rfl
+    · exfalso
+      rcases (frame9Plus_mem_iff L _).mp h with hF | ⟨i, hi, heq⟩
+      · rw [hxF.1] at hF; cases hF
+      · exact pg9_compat_ne i x (hc i hi) (pg9_remPt_inj heq)
+  refine ⟨hx_not, fun u v hu hv huv => ?_⟩
+  rcases (frame9Plus_mem_iff L u).mp hu with huF | ⟨i, hi, rfl⟩ <;>
+    rcases (frame9Plus_mem_iff L v).mp hv with hvF | ⟨j, hj, rfl⟩
+  · exact hxF.2 u v huF hvF huv
+  · rcases (stdFrame_mem_iff f9Equiv u).mp huF with ⟨f, rfl⟩
+    exact (pg9CompatB_iff j x).mp (hc j hj) f
+  · rcases (stdFrame_mem_iff f9Equiv v).mp hvF with ⟨f, rfl⟩
+    rw [pg29.col_symm12_eq]; exact (pg9CompatB_iff i x).mp (hc i hi) f
+  · exact (pg9NoncolB_iff i j x).mp (hnc i hi j hj (fun h => huv (congrArg pg9RemPt h)))
+
+/-- Converse legality bridge: any legal move `p` from `frame9Plus L` is `pg9RemPt x` for some
+`x : Fin 42` satisfying `pg9CompatB i x = true` and `pg9NoncolB i j x = true` for `i ≠ j ∈ L`. -/
+lemma frame9Plus_legal_to_idx (L : List (Fin 42)) {p : Fin 91}
+    (hl : LegalMove pg29 (frame9Plus L) p) :
+    ∃ x : Fin 42, p = pg9RemPt x ∧
+      (∀ i ∈ L, pg9CompatB i x = true) ∧
+      (∀ i ∈ L, ∀ j ∈ L, i ≠ j → pg9NoncolB i j x = true) := by
+  have hlF : LegalMove pg29 (stdFrame f9Equiv) p := by
+    refine ⟨?_, fun u v hu hv huv => hl.2 u v
+      ((frame9Plus_mem_iff L u).mpr (Or.inl hu))
+      ((frame9Plus_mem_iff L v).mpr (Or.inl hv)) huv⟩
+    cases h : stdFrame f9Equiv p
+    · rfl
+    · have := (frame9Plus_mem_iff L p).mpr (Or.inl h); rw [hl.1] at this; cases this
+  rcases pg_legal_stdFrame_eq_one_a_b f9Equiv hlF with ⟨a, b, ha0, hb0, ha1, hb1, hab, _, hp_norm⟩
+  have hne : f9Equiv a ≠ ⟨0, by omega⟩ ∧ f9Equiv b ≠ ⟨0, by omega⟩ ∧
+      f9Equiv a ≠ ⟨1, by omega⟩ ∧ f9Equiv b ≠ ⟨1, by omega⟩ ∧ f9Equiv a ≠ f9Equiv b := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · rw [← f9Equiv_zero]; exact fun h => ha0 (f9Equiv.injective h)
+    · rw [← f9Equiv_zero]; exact fun h => hb0 (f9Equiv.injective h)
+    · rw [← f9Equiv_one]; exact fun h => ha1 (f9Equiv.injective h)
+    · rw [← f9Equiv_one]; exact fun h => hb1 (f9Equiv.injective h)
+    · exact fun h => hab (f9Equiv.injective h)
+  rcases pg9_remNat_surj (f9Equiv a) (f9Equiv b) hne.1 hne.2.1 hne.2.2.1 hne.2.2.2.1 hne.2.2.2.2 with ⟨x, hx⟩
+  have hp_x : p = pg9RemPt x := by
+    rw [hp_norm, pg9RemPt, hx]; simp
+  refine ⟨x, hp_x, ?_, ?_⟩
+  · intro i hi
+    rw [pg9CompatB_iff i x]
+    intro f
+    have hf_mem : frame9Plus L (stdFramePts f9Equiv f) = true :=
+      (frame9Plus_mem_iff L _).mpr (Or.inl ((stdFrame_mem_iff f9Equiv _).mpr ⟨f, rfl⟩))
+    have hi_mem : frame9Plus L (pg9RemPt i) = true :=
+      (frame9Plus_mem_iff L _).mpr (Or.inr ⟨i, hi, rfl⟩)
+    have hfi : stdFramePts f9Equiv f ≠ pg9RemPt i := fun heq => by
+      have hleg := pg9_remPt_legal_stdFrame i
+      have hfm := (stdFrame_mem_iff f9Equiv _).mpr ⟨f, rfl⟩
+      rw [heq, hleg.1] at hfm; cases hfm
+    rw [← hp_x]
+    exact hl.2 _ _ hf_mem hi_mem hfi
+  · intro i hi j hj hij
+    rw [pg9NoncolB_iff i j x, ← hp_x]
+    exact hl.2 _ _ ((frame9Plus_mem_iff L _).mpr (Or.inr ⟨i, hi, rfl⟩))
+      ((frame9Plus_mem_iff L _).mpr (Or.inr ⟨j, hj, rfl⟩)) (fun h => hij (pg9_remPt_inj h))
+
+lemma frame9Plus_isArc_and_card (L : List (Fin 42))
+    (hc : ∀ i ∈ L, ∀ j ∈ L, i ≠ j → pg9CompatB i j = true)
+    (hnc : ∀ i ∈ L, ∀ j ∈ L, ∀ k ∈ L, i ≠ j → i ≠ k → j ≠ k → pg9NoncolB i j k = true)
+    (hnodup : L.Nodup) :
+    IsArc pg29 (frame9Plus L) ∧ cardSet (frame9Plus L) = 4 + L.length := by
+  induction L using List.reverseRecOn with
+  | nil =>
+    exact ⟨stdFrame_isArc f9Equiv, by simpa [frame9Plus] using stdFrame_card f9Equiv⟩
+  | append_singleton L' x ih =>
+    have hnd' : L'.Nodup ∧ x ∉ L' := by
+      rw [List.nodup_append] at hnodup
+      exact ⟨hnodup.1, fun hx => hnodup.2.2 x hx x (List.mem_singleton_self x) rfl⟩
+    have hih := ih
+      (fun i hi j hj hij => hc i (List.mem_append_left _ hi) j (List.mem_append_left _ hj) hij)
+      (fun i hi j hj k hk hij hik hjk => hnc i (List.mem_append_left _ hi)
+        j (List.mem_append_left _ hj) k (List.mem_append_left _ hk) hij hik hjk)
+      hnd'.1
+    have hleg : LegalMove pg29 (frame9Plus L') (pg9RemPt x) :=
+      frame9Plus_legal_of_compat L' x
+        (fun i hi => hc i (List.mem_append_left _ hi) x (List.mem_append_right _ (by simp))
+          (fun h => hnd'.2 (h ▸ hi)))
+        (fun i hi j hj hij => hnc i (List.mem_append_left _ hi) j (List.mem_append_left _ hj)
+          x (List.mem_append_right _ (by simp)) hij
+          (fun h => hnd'.2 (h ▸ hi)) (fun h => hnd'.2 (h ▸ hj)))
+    rw [← frame9Plus_insert]
+    exact ⟨isArc_insert pg29 hih.1 hleg, by
+      rw [cardSet_insert_of_false _ _ hleg.1, hih.2, List.length_append, List.length_singleton]; omega⟩
+
+lemma pg9_compat_symm (i j : Fin 42) (h : pg9CompatB i j = true) : pg9CompatB j i = true := by
+  have hs : ∀ u v : Fin 42, pg9CompatB u v = true → pg9CompatB v u = true := by decide
+  exact hs i j h
+
+lemma pg9_noncol_perm {i j k : Fin 42} (h : pg9NoncolB i j k = true) :
+    pg9NoncolB i k j = true ∧ pg9NoncolB j i k = true ∧ pg9NoncolB j k i = true ∧
+    pg9NoncolB k i j = true ∧ pg9NoncolB k j i = true := by
+  simp only [pg9NoncolB_iff] at h ⊢
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [pg29.col_symm23_eq]; exact h
+  · rw [pg29.col_symm12_eq]; exact h
+  · rw [pg29.col_symm23_eq, pg29.col_symm12_eq]; exact h
+  · rw [pg29.col_symm12_eq, pg29.col_symm23_eq]; exact h
+  · rw [pg29.col_symm12_eq, pg29.col_symm23_eq, pg29.col_symm12_eq]; exact h
+
+lemma sort2_mem_iff (a b u : Fin 42) :
+    u ∈ [(sort2 a b).1, (sort2 a b).2] ↔ u ∈ [a, b] := by
+  unfold sort2; split_ifs
+  · rfl
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+
+lemma ins3_mem_iff (a b x u : Fin 42) :
+    u ∈ [(ins3 a b x).1, (ins3 a b x).2.1, (ins3 a b x).2.2] ↔ u ∈ [a, b, x] := by
+  unfold ins3; split_ifs
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · rfl
+
+lemma ins4_mem_iff (a b c x u : Fin 42) :
+    u ∈ [(ins4 a b c x).1, (ins4 a b c x).2.1, (ins4 a b c x).2.2.1, (ins4 a b c x).2.2.2] ↔
+      u ∈ [a, b, c, x] := by
+  unfold ins4; split_ifs
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · rfl
+
+lemma ins5_mem_iff (a b c d x u : Fin 42) :
+    u ∈ [(ins5 a b c d x).1, (ins5 a b c d x).2.1, (ins5 a b c d x).2.2.1,
+      (ins5 a b c d x).2.2.2.1, (ins5 a b c d x).2.2.2.2] ↔ u ∈ [a, b, c, d, x] := by
+  unfold ins5; split_ifs
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · simp only [List.mem_cons, List.not_mem_nil, or_false]; tauto
+  · rfl
+
+lemma pg9_quad_noncol_all {a b c d : Fin 42}
+    (habc : pg9NoncolB a b c = true) (habd : pg9NoncolB a b d = true)
+    (hacd : pg9NoncolB a c d = true) (hbcd : pg9NoncolB b c d = true) :
+    ∀ u ∈ [a, b, c, d], ∀ v ∈ [a, b, c, d], ∀ w ∈ [a, b, c, d],
+      u ≠ v → u ≠ w → v ≠ w → pg9NoncolB u v w = true := by
+  intro u hu v hv w hw huv huw hvw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hu hv hw
+  rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
+    rcases hw with rfl | rfl | rfl | rfl
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huw
+  · exact absurd rfl hvw
+  · exact habc
+  · exact habd
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm habc).1
+  · exact absurd rfl hvw
+  · exact hacd
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm habd).1
+  · exact (pg9_noncol_perm hacd).1
+  · exact absurd rfl hvw
+  · exact absurd rfl hvw
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm habc).2.1
+  · exact (pg9_noncol_perm habd).2.1
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact (pg9_noncol_perm habc).2.2.1
+  · exact absurd rfl huw
+  · exact absurd rfl hvw
+  · exact hbcd
+  · exact (pg9_noncol_perm habd).2.2.1
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm hbcd).1
+  · exact absurd rfl hvw
+  · exact absurd rfl hvw
+  · exact (pg9_noncol_perm habc).2.2.2.1
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm hacd).2.1
+  · exact (pg9_noncol_perm habc).2.2.2.2
+  · exact absurd rfl hvw
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm hbcd).2.1
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact (pg9_noncol_perm hacd).2.2.1
+  · exact (pg9_noncol_perm hbcd).2.2.1
+  · exact absurd rfl huw
+  · exact absurd rfl hvw
+  · exact absurd rfl hvw
+  · exact (pg9_noncol_perm habd).2.2.2.1
+  · exact (pg9_noncol_perm hacd).2.2.2.1
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm habd).2.2.2.2
+  · exact absurd rfl hvw
+  · exact (pg9_noncol_perm hbcd).2.2.2.1
+  · exact absurd rfl huw
+  · exact (pg9_noncol_perm hacd).2.2.2.2
+  · exact (pg9_noncol_perm hbcd).2.2.2.2
+  · exact absurd rfl hvw
+  · exact absurd rfl huw
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+  · exact absurd rfl huv
+
+lemma list_append_mem_iff_of_three {α : Type*} {x₁ x₂ x₃ y₁ y₂ y₃ z u : α}
+    (h : u ∈ [x₁, x₂, x₃] ↔ u ∈ [y₁, y₂, y₃]) :
+    u ∈ ([y₁, y₂] ++ [y₃]) ++ [z] ↔ u ∈ [x₁, x₂, x₃, z] := by
+  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h ⊢
+  tauto
+
+/-- Step 10 endgame: every chosen 8-arc in `pg9Chosen8` is a `𝒫`-position (`¬ WinsNext`). -/
+lemma pg29_not_winsNext_chosen8 (idx8 : Fin 98) :
+    let t := pg9Chosen8 idx8
+    ¬ WinsNext pg29 (frame9Plus [t.1, t.2.1, t.2.2.1, t.2.2.2]) := by
+  intro t hw
+  set a := t.1; set b := t.2.1; set c := t.2.2.1; set d := t.2.2.2
+  rw [winsNext_iff] at hw
+  rcases hw with ⟨p9, hp9, hnw9⟩
+  rcases frame9Plus_legal_to_idx [a, b, c, d] hp9 with ⟨m9, rfl, hc9, hnc9⟩
+  have hcan4 : pg9CanAdd4 a b c d m9 = true := by
+    have hval := pg9_chosen8_valid idx8
+    have hab : a ≠ b := pg9_compat_ne a b hval.1
+    have hac : a ≠ c := pg9_compat_ne a c hval.2.1
+    have had : a ≠ d := pg9_compat_ne a d hval.2.2.1
+    have hbc : b ≠ c := pg9_compat_ne b c hval.2.2.2.1
+    have hbd : b ≠ d := pg9_compat_ne b d hval.2.2.2.2.1
+    have hcd : c ≠ d := pg9_compat_ne c d hval.2.2.2.2.2.1
+    simp only [pg9CanAdd4, Bool.and_eq_true]
+    exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨hc9 a (by simp), hc9 b (by simp)⟩, hc9 c (by simp)⟩, hc9 d (by simp)⟩,
+      hnc9 a (by simp) b (by simp) hab⟩, hnc9 a (by simp) c (by simp) hac⟩,
+      hnc9 a (by simp) d (by simp) had⟩, hnc9 b (by simp) c (by simp) hbc⟩,
+      hnc9 b (by simp) d (by simp) hbd⟩, hnc9 c (by simp) d (by simp) hcd⟩
+  have hcert := pg9_step10_cert idx8 m9 hcan4
+  set t5 := ins5 a b c d m9
+  set m10 := pg9Reply10 t5.1.val t5.2.1.val t5.2.2.1.val t5.2.2.2.1.val t5.2.2.2.2.val
+  have ht5_mem : ∀ u : Fin 42, u ∈ [t5.1, t5.2.1, t5.2.2.1, t5.2.2.2.1, t5.2.2.2.2] ↔
+      u ∈ [a, b, c, d, m9] := fun u => ins5_mem_iff a b c d m9 u
+  have hcan5 : ∀ u ∈ [t5.1, t5.2.1, t5.2.2.1, t5.2.2.2.1, t5.2.2.2.2], pg9CompatB u m10 = true := by
+    simp only [pg9CanAdd5, Bool.and_eq_true] at hcert
+    intro u hu; simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+    rcases hu with rfl | rfl | rfl | rfl | rfl
+    · exact hcert.1.1.1.1.1.1.1.1.1.1.1.1.1.1
+    · exact hcert.1.1.1.1.1.1.1.1.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.1.1.1.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.1.1.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.1.1.1.1.1.1.2
+  have hnc5 : ∀ u ∈ [t5.1, t5.2.1, t5.2.2.1, t5.2.2.2.1, t5.2.2.2.2],
+      ∀ v ∈ [t5.1, t5.2.1, t5.2.2.1, t5.2.2.2.1, t5.2.2.2.2], u ≠ v → pg9NoncolB u v m10 = true := by
+    simp only [pg9CanAdd5, Bool.and_eq_true] at hcert
+    intro u hu v hv huv
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hu hv
+    rcases hu with rfl | rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl | rfl
+    · exact absurd rfl huv
+    · exact hcert.1.1.1.1.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.1.1.2
+    · exact (pg9_noncol_perm hcert.1.1.1.1.1.1.1.1.1.2).2.1
+    · exact absurd rfl huv
+    · exact hcert.1.1.1.1.1.2
+    · exact hcert.1.1.1.1.2
+    · exact hcert.1.1.1.2
+    · exact (pg9_noncol_perm hcert.1.1.1.1.1.1.1.1.2).2.1
+    · exact (pg9_noncol_perm hcert.1.1.1.1.1.2).2.1
+    · exact absurd rfl huv
+    · exact hcert.1.1.2
+    · exact hcert.1.2
+    · exact (pg9_noncol_perm hcert.1.1.1.1.1.1.1.2).2.1
+    · exact (pg9_noncol_perm hcert.1.1.1.1.2).2.1
+    · exact (pg9_noncol_perm hcert.1.1.2).2.1
+    · exact absurd rfl huv
+    · exact hcert.2
+    · exact (pg9_noncol_perm hcert.1.1.1.1.1.1.2).2.1
+    · exact (pg9_noncol_perm hcert.1.1.1.2).2.1
+    · exact (pg9_noncol_perm hcert.1.2).2.1
+    · exact (pg9_noncol_perm hcert.2).2.1
+    · exact absurd rfl huv
+  have h10_leg : LegalMove pg29 (insertPt (frame9Plus [a, b, c, d]) (pg9RemPt m9)) (pg9RemPt m10) := by
+    rw [frame9Plus_insert]
+    exact frame9Plus_legal_of_compat [a, b, c, d, m9] m10
+      (fun u hu => hcan5 u ((ht5_mem u).mpr hu))
+      (fun u hu v hv huv => hnc5 u ((ht5_mem u).mpr hu) v ((ht5_mem v).mpr hv) huv)
+  -- `A8` is an 8-arc, so `A8 + m9 + m10` is a 10-arc, which has NO legal moves by `odd_projective_arc_card_le`!
+  have hA8_spec : IsArc pg29 (frame9Plus [a, b, c, d]) ∧ cardSet (frame9Plus [a, b, c, d]) = 8 := by
+    have hval := pg9_chosen8_valid idx8
+    have hnd : [a, b, c, d].Nodup := by
+      simp [pg9_compat_ne a b hval.1, pg9_compat_ne a c hval.2.1, pg9_compat_ne a d hval.2.2.1,
+        pg9_compat_ne b c hval.2.2.2.1, pg9_compat_ne b d hval.2.2.2.2.1, pg9_compat_ne c d hval.2.2.2.2.2.1]
+    have hpair : ∀ u ∈ [a, b, c, d], ∀ v ∈ [a, b, c, d], u ≠ v → pg9CompatB u v = true := by
+      intro u hu v hv huv; simp only [List.mem_cons, List.not_mem_nil, or_false] at hu hv
+      rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl
+      · exact absurd rfl huv
+      · exact hval.1
+      · exact hval.2.1
+      · exact hval.2.2.1
+      · exact pg9_compat_symm _ _ hval.1
+      · exact absurd rfl huv
+      · exact hval.2.2.2.1
+      · exact hval.2.2.2.2.1
+      · exact pg9_compat_symm _ _ hval.2.1
+      · exact pg9_compat_symm _ _ hval.2.2.2.1
+      · exact absurd rfl huv
+      · exact hval.2.2.2.2.2.1
+      · exact pg9_compat_symm _ _ hval.2.2.1
+      · exact pg9_compat_symm _ _ hval.2.2.2.2.1
+      · exact pg9_compat_symm _ _ hval.2.2.2.2.2.1
+      · exact absurd rfl huv
+    have htri := pg9_quad_noncol_all hval.2.2.2.2.2.2.1 hval.2.2.2.2.2.2.2.1
+      hval.2.2.2.2.2.2.2.2.1 hval.2.2.2.2.2.2.2.2.2
+    exact frame9Plus_isArc_and_card [a, b, c, d] hpair htri hnd
+  have hA10_arc : IsArc pg29 (insertPt (insertPt (frame9Plus [a, b, c, d]) (pg9RemPt m9)) (pg9RemPt m10)) :=
+    isArc_insert pg29 (isArc_insert pg29 hA8_spec.1 hp9) h10_leg
+  have hA10_card : cardSet (insertPt (insertPt (frame9Plus [a, b, c, d]) (pg9RemPt m9)) (pg9RemPt m10)) = 10 := by
+    rw [cardSet_insert_of_false _ _ h10_leg.1, cardSet_insert_of_false _ _ hp9.1, hA8_spec.2]
+  have hnw10 : ¬ WinsNext pg29 (insertPt (insertPt (frame9Plus [a, b, c, d]) (pg9RemPt m9)) (pg9RemPt m10)) := by
+    intro hw10
+    rw [winsNext_iff] at hw10
+    rcases hw10 with ⟨p11, hp11, _⟩
+    have h11_le : cardSet (insertPt (insertPt (insertPt (frame9Plus [a, b, c, d]) (pg9RemPt m9)) (pg9RemPt m10)) p11) ≤ 10 :=
+      odd_projective_arc_card_le f9Equiv (by decide) (isArc_insert pg29 hA10_arc hp11)
+    rw [cardSet_insert_of_false _ _ hp11.1, hA10_card] at h11_le
+    omega
+  exact hnw9 ((winsNext_iff _ _).mpr ⟨pg9RemPt m10, h10_leg, hnw10⟩)
+
+/-- Step 8 middle layer: every conic 6-arc in `pg9Conic6` is a `𝒫`-position (`¬ WinsNext`). -/
+lemma pg29_not_winsNext_conic6 (idx6 : Fin 35) :
+    let pq := pg9Conic6 idx6
+    ¬ WinsNext pg29 (frame9Plus [pq.1, pq.2]) := by
+  intro pq hw
+  set p := pq.1; set q := pq.2
+  rw [winsNext_iff] at hw
+  rcases hw with ⟨p7, hp7, hnw7⟩
+  rcases frame9Plus_legal_to_idx [p, q] hp7 with ⟨m7, rfl, hc7, hnc7⟩
+  have hpq : p ≠ q := pg9_compat_ne p q (pg9_conic6_valid idx6)
+  have hcan2 : pg9CanAdd2 p q m7 = true := by
+    simp only [pg9CanAdd2, Bool.and_eq_true]
+    exact ⟨⟨hc7 p (by simp), hc7 q (by simp)⟩, hnc7 p (by simp) q (by simp) hpq⟩
+  rcases pg9_step8_cert idx6 m7 hcan2 with ⟨hcan3, hchosen_eq⟩
+  set t3 := ins3 p q m7
+  set r := pg9Reply8 t3.1.val t3.2.1.val t3.2.2.val
+  have ht3_mem : ∀ u : Fin 42, u ∈ [t3.1, t3.2.1, t3.2.2] ↔ u ∈ [p, q, m7] :=
+    fun u => ins3_mem_iff p q m7 u
+  have hm8_leg : LegalMove pg29 (insertPt (frame9Plus [p, q]) (pg9RemPt m7)) (pg9RemPt r.1) := by
+    rw [frame9Plus_insert]
+    simp only [pg9CanAdd3, Bool.and_eq_true] at hcan3
+    refine frame9Plus_legal_of_compat [p, q, m7] r.1 ?_ ?_
+    · intro u hu
+      have hu' := (ht3_mem u).mpr hu
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu'
+      rcases hu' with rfl | rfl | rfl
+      · exact hcan3.1.1.1.1.1
+      · exact hcan3.1.1.1.1.2
+      · exact hcan3.1.1.1.2
+    · intro u hu v hv huv
+      have hu' := (ht3_mem u).mpr hu
+      have hv' := (ht3_mem v).mpr hv
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu' hv'
+      rcases hu' with rfl | rfl | rfl <;> rcases hv' with rfl | rfl | rfl
+      · exact absurd rfl huv
+      · exact hcan3.1.1.2
+      · exact hcan3.1.2
+      · exact (pg9_noncol_perm hcan3.1.1.2).2.1
+      · exact absurd rfl huv
+      · exact hcan3.2
+      · exact (pg9_noncol_perm hcan3.1.2).2.1
+      · exact (pg9_noncol_perm hcan3.2).2.1
+      · exact absurd rfl huv
+  have hA8_eq : insertPt (insertPt (frame9Plus [p, q]) (pg9RemPt m7)) (pg9RemPt r.1) =
+      frame9Plus [(pg9Chosen8 r.2).1, (pg9Chosen8 r.2).2.1, (pg9Chosen8 r.2).2.2.1, (pg9Chosen8 r.2).2.2.2] := by
+    rw [frame9Plus_insert, frame9Plus_insert]
+    apply frame9Plus_eq_of_mem_iff
+    intro u
+    rw [hchosen_eq, ins4_mem_iff t3.1 t3.2.1 t3.2.2 r.1 u]
+    exact list_append_mem_iff_of_three (ht3_mem u)
+  have hnw8 : ¬ WinsNext pg29 (insertPt (insertPt (frame9Plus [p, q]) (pg9RemPt m7)) (pg9RemPt r.1)) := by
+    rw [hA8_eq]; exact pg29_not_winsNext_chosen8 r.2
+  exact hnw7 ((winsNext_iff _ _).mpr ⟨pg9RemPt r.1, hm8_leg, hnw8⟩)
+
+/-- Step 6 conic-completion layer: `stdFrame f9Equiv` is a `𝒫`-position (`¬ WinsNext`). -/
+lemma pg29_not_winsNext_stdFrame : ¬ WinsNext pg29 (stdFrame f9Equiv) := by
+  intro hw
+  rw [winsNext_iff] at hw
+  rcases hw with ⟨p5, hp5, hnw5⟩
+  have hp5' : LegalMove pg29 (frame9Plus []) p5 := hp5
+  rcases frame9Plus_legal_to_idx [] hp5' with ⟨m5, rfl, _, _⟩
+  rcases pg9_step6_cert m5 with ⟨hcomp, hconic_eq⟩
+  set r := pg9Reply6 m5
+  have hm6_leg : LegalMove pg29 (insertPt (stdFrame f9Equiv) (pg9RemPt m5)) (pg9RemPt r.1) := by
+    have h := frame9Plus_legal_of_compat [m5] r.1
+      (fun u hu => by simp at hu; subst hu; exact hcomp)
+      (fun u hu v hv huv => by simp at hu hv; exact absurd (hu.trans hv.symm) huv)
+    simpa [frame9Plus] using h
+  have hA6_eq : insertPt (insertPt (stdFrame f9Equiv) (pg9RemPt m5)) (pg9RemPt r.1) =
+      frame9Plus [(pg9Conic6 r.2).1, (pg9Conic6 r.2).2] := by
+    have h1 : insertPt (insertPt (stdFrame f9Equiv) (pg9RemPt m5)) (pg9RemPt r.1) =
+        frame9Plus [m5, r.1] := rfl
+    rw [h1]
+    apply frame9Plus_eq_of_mem_iff
+    intro u
+    rw [hconic_eq]
+    exact (sort2_mem_iff m5 r.1 u).symm
+  have hnw6 : ¬ WinsNext pg29 (insertPt (insertPt (stdFrame f9Equiv) (pg9RemPt m5)) (pg9RemPt r.1)) := by
+    rw [hA6_eq]; exact pg29_not_winsNext_conic6 r.2
+  exact hnw5 ((winsNext_iff _ _).mpr ⟨pg9RemPt r.1, hm6_leg, hnw6⟩)
+
+/-- `P₂` wins the complete-arc game on `PG(2, 9)` via `PGL(3, 9)` 4-frame transitivity and the
+constructive Move-6 conic-completion winning strategy `(pg9Reply6, pg9Reply8, pg9Reply10)`. -/
+theorem pg29_p2_wins : ¬ WinsNext pg29 emptySet ∧ grundy pg29 emptySet = 0 :=
+  pg_p2_wins_of_not_winsNext_stdFrame f9Equiv pg29_not_winsNext_stdFrame
+
+/-- **Main Theorem 11 (`M11`: `odd_projective_pg27_and_pg29_p2_wins`)**:
+Resolves the odd-order projective plane frontier at `q = 7` and `q = 9` in Lean's pure kernel
+(zero `native_decide`, zero `sorry`):
+1. Universal `PGL(3, K)` 4-frame reduction (`¬ WinsNext (pgSpace e) (stdFrame e) → P₂ wins`);
+2. `PG(2, 7)` (`ZMod 7`, 57 points): every complete arc has even size (`6` or `8`), hence
+   `¬ WinsNext pg27 emptySet ∧ grundy pg27 emptySet = 0` by `M1` even-parity lock;
+3. `PG(2, 9)` (`F9 = 𝔽₃[u]/(u²+1)`, 91 points, bridged to `Projectivization F9 (Fin 3 → F9)`):
+   the constructive Move-6 conic-completion strategy certifies
+   `¬ WinsNext pg29 (stdFrame f9Equiv)` and `¬ WinsNext pg29 emptySet ∧ grundy pg29 emptySet = 0`. -/
+theorem odd_projective_pg27_and_pg29_p2_wins :
+    (∀ {K : Type} [Field K] [DecidableEq K] {q : ℕ} (e : K ≃ Fin q),
+      ¬ WinsNext (pgSpace e) (stdFrame e) →
+      ¬ WinsNext (pgSpace e) emptySet ∧ grundy (pgSpace e) emptySet = 0) ∧
+    ((∀ A : PtSet 57, IsCompleteArc pg27 A → cardSet A = 6 ∨ cardSet A = 8) ∧
+      (¬ WinsNext pg27 emptySet ∧ grundy pg27 emptySet = 0)) ∧
+    (¬ WinsNext pg29 (stdFrame f9Equiv) ∧
+      (¬ WinsNext pg29 emptySet ∧ grundy pg29 emptySet = 0)) :=
+  ⟨fun e h => pg_p2_wins_of_not_winsNext_stdFrame e h,
+   ⟨pg27_every_complete_arc_is_even, pg27_p2_wins⟩,
+   ⟨pg29_not_winsNext_stdFrame, pg29_p2_wins⟩⟩
 
 end CompleteArcGame

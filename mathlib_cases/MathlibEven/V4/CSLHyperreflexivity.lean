@@ -26,12 +26,13 @@ Lattice (CSL) operator algebras `𝒜(P) = Alg 𝒪(P) ⊆ M_P(K)` to the fracti
 - **Section 1 & Section 2 (`M1`)**: Finite CSL operator algebras `cslSubalgebra P K`, coordinate
   projections, exact CSL invariance `mem_cslSubalgebra_iff_invariant_ideals`, universal `cslProj`
   optimality (`distToCSL_min_all_norms`), and exact `ℓ^∞ → ℓ^∞` / `ℓ^1 → ℓ^1` Arveson distance
-  formula `κ_{∞→∞}(P) = κ_{1→1}(P) = 1` (`csl_linf_l1_arveson_exact`).
+  equality `d_{∞→∞}(T, 𝒜(P)) = β_{∞→∞}(T, 𝒪(P))` and `d_{1→1}(T, 𝒜(P)) = β_{1→1}(T, 𝒪(P))`
+  (yielding `κ_{∞→∞}(P) = κ_{1→1}(P) = 1` whenever `|P| ≥ 2`) (`csl_linf_l1_arveson_exact`).
 - **Section 3 (`M2`)**: Weak duality (`hs_l1_hyperreflexivity_weak_duality`), exact
   biclique-to-order-ideal collapse `dim₂*(P) = bc*(H(P))` (`dim2Star_eq_fractionalBicliqueCover`),
   Hahn–Banach Farkas alternative (`farkas_primal_or_dual` via `geometric_hahn_banach_point_closed`),
-  and unconditional strong LP minimax duality with extremal operator attainment
-  `T^*_{ij} = √(W^*_{ij})` (`csl_hs_l1_strong_minimax_duality`).
+  and unconditional strong LP minimax duality with coupled extremal operator attainment
+  `T^*_{ij} = √(W^*_{ij})` and `M^*_{ij} = W^*_{ij}` (`csl_hs_l1_strong_minimax_duality`).
 - **Section 4 (`M3`, `M4`)**: Exact closed forms for chains / nest algebras `𝒯_n` (`n - 1`,
   `csl_chain_hs_exact`) and antichains / diagonal algebras `𝒟_n` (`4 - 2/⌈n/2⌉ < 4`,
   `csl_antichain_hs_exact`), establishing the Nest–Diagonal norm inversion.
@@ -44,9 +45,11 @@ Lattice (CSL) operator algebras `𝒜(P) = Alg 𝒪(P) ⊆ M_P(K)` to the fracti
   exact additivity (`kroneckerProd_mem_cslAlg`, `csl_tensor_product_subadditivity_and_endpoint_equality`).
 - **Section 8 (`M8`)**: Adjoint transposition `𝒜(P)* = 𝒜(P^op)`, self-duality
   `dim₂*(P^op) = dim₂*(P)`, `|P| ≥ 3 → dim₂*(P) ≥ 2`, and `C_2` rigidity (`csl_hs_c2_rigidity`).
-- **Section 9 (`M9`)**: Strict tensor subadditivity (`A_2 × A_2 = 3`, `A_2 × A_3 = 10/3`), sharp
-  one-endpoint boundary (`V × A_3 = 9/2 < 5`), and exact/unbounded Sperner integrality gaps via
-  Mathlib's `IsAntichain.sperner` (`csl_sperner_integrality_gap_exact_and_unbounded`).
+- **Section 9 (`M9`, `M10`)**: Strict tensor subadditivity (`A_2 × A_2 = 3`, `A_2 × A_3 = 10/3`),
+  sharp one-endpoint boundary (`V × A_3 = 9/2 < 5`), exact/unbounded Sperner integrality gaps via
+  Mathlib's `IsAntichain.sperner` (`csl_sperner_integrality_gap_exact_and_unbounded`), universal
+  order-embedding monotonicity (`dim2Star_le_of_orderEmbedding`), and two-sided same-side-bottom
+  separation (`csl_tensor_same_side_bottom_dichotomy`: `V × W_4 = 9/2 < 5` vs. `V × V = 4`).
 -/
 
 @[expose] public section
@@ -288,7 +291,7 @@ lemma distToCSL_l1_eq (T : Matrix P P K) :
   rw [sub_cslProj_apply]
   split_ifs <;> simp
 
-/-- `cslProj T` uniquely achieves the exact minimum distance to `𝒜(P)` in HS, entrywise `ℓ¹`,
+/-- `cslProj T` achieves the exact minimum distance to `𝒜(P)` in HS, entrywise `ℓ¹`,
 induced `ℓ^∞ → ℓ^∞`, and induced `ℓ^1 → ℓ^1` norms simultaneously. -/
 lemma distToCSL_min_all_norms (T : Matrix P P K) {A : Matrix P P K} (hA : A ∈ cslAlg P K) :
     distToCSL_hsSq T ≤ hsNormSq (T - A) ∧
@@ -333,9 +336,9 @@ variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 /-- **Theorem 1 (Exact `ℓ^∞ → ℓ^∞` and `ℓ^1 → ℓ^1` Arveson Distance Formula for ALL Finite Posets)**:
 For EVERY finite poset `P`, EVERY linearly ordered field `K`, and EVERY matrix `T ∈ M_P(K)`:
 1. `cslProj T ∈ 𝒜(P)` achieves `‖T - cslProj T‖_{∞→∞} = β_{∞→∞}(T, 𝒪(P))`, and for every `A ∈ 𝒜(P)`,
-   `β_{∞→∞}(T, 𝒪(P)) ≤ ‖T - A‖_{∞→∞}` (hence `κ_{∞→∞}(P) = 1` unconditionally);
+   `β_{∞→∞}(T, 𝒪(P)) ≤ ‖T - A‖_{∞→∞}` (hence `κ_{∞→∞}(P) = 1` whenever `|P| ≥ 2`, while both sides vanish at `|P| ≤ 1`);
 2. Dually, `‖T - cslProj T‖_{1→1} = β_{1→1}(T, 𝒪(P))`, and for every `A ∈ 𝒜(P)`,
-   `β_{1→1}(T, 𝒪(P)) ≤ ‖T - A‖_{1→1}` (hence `κ_{1→1}(P) = 1` unconditionally). -/
+   `β_{1→1}(T, 𝒪(P)) ≤ ‖T - A‖_{1→1}` (hence `κ_{1→1}(P) = 1` whenever `|P| ≥ 2`, while both sides vanish at `|P| ≤ 1`). -/
 theorem csl_linf_l1_arveson_exact (T : Matrix P P K) :
     cslProj T ∈ cslAlg P K ∧
     (rowSumNorm (T - cslProj T) = beta_linf T ∧
@@ -1056,7 +1059,11 @@ theorem csl_hs_l1_strong_minimax_duality (P : Type*) [Fintype P] [PartialOrder P
     (∃ lam : Finset P → ℝ, IsFrac2Realizer P lam ∧ ∑ I ∈ properIdeals P, lam I = dim2Star P) ∧
     (∃ W : P → P → ℝ, IsDualWeight P W ∧ ∑ i : P, ∑ j : P, W i j = dim2Star P) ∧
     ((forbidPairs P).Nonempty →
-      ∃ T : Matrix P P ℝ, 0 < beta_hsSq T ∧ distToCSL_hsSq T / beta_hsSq T = dim2Star P) := by
+      ∃ W : P → P → ℝ, IsDualWeight P W ∧ (∑ i : P, ∑ j : P, W i j = dim2Star P) ∧
+        let T : Matrix P P ℝ := Matrix.of fun i j => Real.sqrt (W i j)
+        let M : Matrix P P ℝ := Matrix.of W
+        0 < beta_hsSq T ∧ distToCSL_hsSq T / beta_hsSq T = dim2Star P ∧
+        0 < beta_l1 M ∧ distToCSL_l1 M / beta_l1 M = dim2Star P) := by
   have hbc : fractionalBicliqueCover P = dim2Star P := (dim2Star_eq_fractionalBicliqueCover P).symm
   by_cases hF : (forbidPairs P).Nonempty
   · -- Case 1: `F(P)` is nonempty (`dim2Star P ≥ 1 > 0`).
@@ -1386,7 +1393,9 @@ theorem csl_hs_l1_strong_minimax_duality (P : Type*) [Fintype P] [PartialOrder P
           exact (hs_l1_hyperreflexivity_weak_duality hlamstar).2.1 T)
         (le_csSup hbdd_s ⟨Mstar, hWstar_l1_beta_pos, hWstar_l1_ratio.symm⟩)
     exact ⟨hhs_eq, hl1_eq, hbc, hstrong, ⟨lamstar, hlamstar, hlamstar_val⟩,
-      ⟨Wstar, hWstar, hWstar_val⟩, fun _ => ⟨Tstar, hTstar_beta_pos, hTstar_ratio⟩⟩
+      ⟨Wstar, hWstar, hWstar_val⟩,
+      fun _ => ⟨Wstar, hWstar, hWstar_val, hTstar_beta_pos, hTstar_ratio,
+        hWstar_l1_beta_pos, hWstar_l1_ratio⟩⟩
   · -- Case 2: `F(P) = ∅` (`∀ i j, i ≤ j`, so `|P| ≤ 1`): every invariant is `0`!
     have hall_le : ∀ i j : P, i ≤ j := by
       intro i j
@@ -2088,8 +2097,8 @@ instance (k : ℕ) : PartialOrder (StdExample k) where
       · rw [hy] at hy'; cases hy'
 
 /-- **Theorem 5b (Dushnik–Miller Standard Examples `S_k`, `k ≥ 3`)**:
-For EVERY `k ≥ 3`, `dim₂*(S_k) = κ_HS(𝒜(S_k))² = κ_{ℓ¹}(𝒜(S_k)) = k` (matching Dushnik–Miller
-order dimension `dim(S_k) = k` with zero integrality gap). -/
+For EVERY `k ≥ 3`, `dim₂*(S_k) = κ_HS(𝒜(S_k))² = κ_{ℓ¹}(𝒜(S_k)) = k` (matching the classical
+Dushnik–Miller order dimension `dim(S_k) = k`, Trotter 1992). -/
 theorem csl_standard_example_hs_exact (k : ℕ) (hk : 3 ≤ k) :
     dim2Star (StdExample k) = (k : ℝ) ∧
     hsHyperrefSq (StdExample k) = (k : ℝ) ∧
@@ -2245,11 +2254,11 @@ theorem csl_standard_example_hs_exact (k : ℕ) (hk : 3 ≤ k) :
     rw [hEq, Finset.card_image_of_injective _ ha_inj, Finset.card_fin]
   exact dim2Star_eq_of_primal_dual hlam hlam_val hW hW_val
 
-/-- **Theorem 5c (The `S_2` Separation Jump)**:
-Whereas `dim(S_2) = 2`, `dim₂*(S_2) = κ_HS(𝒜(S_2))² = κ_{ℓ¹}(𝒜(S_2)) = 3 > 2 = dim(S_2)`!
-Unlike `S_k` (`k ≥ 3`), the `2`-element antichain of chains `S_2 = C_2 ⊔ C_2` requires `3`
-order ideals (certified by the 3-ideal primal `{a_0, b_1}, {a_1, b_0}, {a_0, a_1}` and the
-3-pair pairwise-incompatible dual `{(a_0, b_0), (a_1, b_1), (b_1, a_0)}`). -/
+/-- **Theorem 5c (The `S_2` Evaluation)**:
+For `S_2 = C_2 ⊔ C_2`, `dim₂*(S_2) = κ_HS(𝒜(S_2))² = κ_{ℓ¹}(𝒜(S_2)) = 3` (contrasting with the
+classical order dimension `dim(S_2) = 2` in Trotter 1992), certified by the 3-ideal primal
+`{a_0, b_1}, {a_1, b_0}, {a_0, a_1}` and the 3-pair pairwise-incompatible dual
+`{(a_0, b_0), (a_1, b_1), (b_1, a_0)}`. -/
 theorem csl_standard_example_two_jump :
     dim2Star (StdExample 2) = 3 ∧
     hsHyperrefSq (StdExample 2) = 3 ∧
@@ -3160,7 +3169,7 @@ theorem block_upper_triangular_hs_exact (ns : List ℕ) (hpos : ∀ n ∈ ns, 1 
 
 end OrdinalSumAndBlockTriangular
 
-/-! ## Section 7: Theorem 7 — Tensor Products `𝒜(P) ⊗ 𝒜(Q) = 𝒜(P × Q)`, Subadditivity,
+/-! ## Section 7: Theorem 7 — Tensor Products `𝒜(P) ⊗ 𝒜(Q) ⊆ 𝒜(P × Q)`, Subadditivity,
 and Endpoint Additivity -/
 
 section TensorProducts
@@ -3194,8 +3203,8 @@ private lemma dim2Star_nonneg (P : Type*) [Fintype P] [PartialOrder P] : 0 ≤ d
 /-- **Theorem 7 (Tensor-Product Subadditivity & Endpoint Additivity for Finite CSL Algebras)**:
 For ALL finite posets `P, Q`:
 1. **Universal Subadditivity**: `dim₂*(P × Q) ≤ dim₂*(P) + dim₂*(Q)`
-   (equivalently `κ_HS(𝒜(P) ⊗ 𝒜(Q))² ≤ κ_HS(𝒜(P))² + κ_HS(𝒜(Q))²` and
-   `κ_{ℓ¹}(𝒜(P) ⊗ 𝒜(Q)) ≤ κ_{ℓ¹}(𝒜(P)) + κ_{ℓ¹}(𝒜(Q))`).
+   (equivalently `κ_HS(𝒜(P × Q))² ≤ κ_HS(𝒜(P))² + κ_HS(𝒜(Q))²` and
+   `κ_{ℓ¹}(𝒜(P × Q)) ≤ κ_{ℓ¹}(𝒜(P)) + κ_{ℓ¹}(𝒜(Q))`).
 2. **Endpoint Additivity**: if `P` has a bottom and `Q` has a top, OR `P` has a top and `Q` has a
    bottom, then exact equality holds: `dim₂*(P × Q) = dim₂*(P) + dim₂*(Q)`! -/
 theorem csl_tensor_product_subadditivity_and_endpoint_equality
@@ -3839,9 +3848,9 @@ lemma two_le_dim2Star_of_three_le_card (P : Type*) [Fintype P] [PartialOrder P]
     · push Not at c2; exact hinc y z c2.1 c2.2
   · push Not at c1; exact hinc x y c1.1 c1.2
 
-/-- **Theorem 8c (`C_2` Rigidity — Unique Optimal Non-Abelian Finite CSL Algebra)**:
-A finite poset `P` satisfies `dim₂*(P) = 1` (equivalently `κ_HS(𝒜(P)) = κ_{ℓ¹}(𝒜(P)) = 1`)
-if and only if `P` is order-isomorphic to the 2-element chain `C_2` (`Fin 2`), i.e., `𝒜(P) ≅ 𝒯_2`! -/
+/-- **Theorem 8c (Exact `C_2` Rigidity: `dim₂*(P) = 1 ↔ P ≃o Fin 2`)**:
+A finite poset `P` satisfies `dim₂*(P) = 1` (equivalently `κ_HS(𝒜(P))² = κ_{ℓ¹}(𝒜(P)) = 1`)
+if and only if `P` is order-isomorphic to the 2-element chain `C_2` (`Fin 2`). -/
 theorem csl_hs_c2_rigidity (P : Type*) [Fintype P] [PartialOrder P] :
     dim2Star P = 1 ↔ Nonempty (P ≃o Fin 2) := by
   constructor
@@ -3927,8 +3936,9 @@ theorem csl_hs_c2_rigidity (P : Type*) [Fintype P] [PartialOrder P] :
 
 end AdjointDualityAndRigidity
 
-/-! ## Section 9: Theorem 9 — Sharp Tensor-Product Failure Boundaries (`A_2 × A_2`, `A_2 × A_3`,
-`V × A_3`) and Sperner's Exact & Unbounded Integrality Gap -/
+/-! ## Section 9: Theorems 9–10 (`M9`, `M10`) — Sharp Tensor-Product Failure Boundaries
+(`A_2 × A_2`, `A_2 × A_3`, `V × A_3`), Sperner's Exact & Unbounded Integrality Gap,
+Order-Embedding Monotonicity, and Same-Side Bottom Separation (`V × W_4` vs. `V × V`) -/
 
 section FailureBoundariesAndSpernerGap
 
@@ -4481,6 +4491,506 @@ theorem csl_sperner_integrality_gap_exact_and_unbounded :
   have h4M_lt_d_r : (4 * (M : ℝ)) < (d : ℝ) := by exact_mod_cast h4M_lt_d
   have hM_nn : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg M
   nlinarith
+
+/-- **Induced-Subposet Monotonicity of Fractional 2-Dimension**:
+If `f : P ↪o Q` is an order embedding of finite posets, then `dim2Star P ≤ dim2Star Q`. -/
+theorem dim2Star_le_of_orderEmbedding {P Q : Type*} [Fintype P] [PartialOrder P] [DecidableEq P]
+    [Fintype Q] [PartialOrder Q] [DecidableEq Q] (f : P ↪o Q) :
+    dim2Star P ≤ dim2Star Q := by
+  let restrict : Finset Q → Finset P := fun I => Finset.univ.filter (fun x : P => f x ∈ I)
+  have hrestrict_lower : ∀ I ∈ properIdeals Q, IsLowerSet (restrict I : Set P) := by
+    intro I hI x y hyx hx
+    simp only [Finset.mem_coe, restrict, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+    exact (mem_properIdeals_iff.mp hI).1 (f.monotone hyx) hx
+  refine le_csInf (dim2Star_set_nonempty_bddBelow Q).1 ?_
+  rintro _ ⟨lam, hlam, rfl⟩
+  let lamP : Finset P → ℝ := fun J =>
+    ∑ I ∈ (properIdeals Q).filter (fun I => restrict I = J), lam I
+  have hlamP : IsFrac2Realizer P lamP := by
+    refine ⟨fun J _ => Finset.sum_nonneg (fun I hI => hlam.1 I (Finset.mem_filter.mp hI).1), ?_⟩
+    intro x y hxy
+    have hfxy : ¬ f x ≤ f y := fun h => hxy (f.le_iff_le.mp h)
+    have hcovQ := hlam.2 (f x) (f y) hfxy
+    have hsum_eq :
+        ∑ J ∈ (properIdeals P).filter (fun J => x ∉ J ∧ y ∈ J), lamP J =
+        ∑ I ∈ (properIdeals Q).filter (fun I => f x ∉ I ∧ f y ∈ I), lam I := by
+      simp only [lamP]
+      rw [← Finset.sum_biUnion]
+      · refine Finset.sum_congr ?_ (fun _ _ => rfl)
+        ext I
+        simp only [Finset.mem_biUnion, Finset.mem_filter]
+        constructor
+        · rintro ⟨J, ⟨_, hxn, hyin⟩, hIQ, rfl⟩
+          refine ⟨hIQ, ?_, ?_⟩
+          · intro hfx; exact hxn (by simp [restrict, hfx])
+          · simpa [restrict] using hyin
+        · rintro ⟨hIQ, hfxn, hfyin⟩
+          refine ⟨restrict I, ⟨mem_properIdeals_iff.mpr ⟨hrestrict_lower I hIQ,
+            ⟨y, by simp [restrict, hfyin]⟩, fun hu => by
+              have : x ∈ restrict I := hu ▸ Finset.mem_univ x
+              simp [restrict, hfxn] at this⟩,
+            by simp [restrict, hfxn], by simp [restrict, hfyin]⟩, hIQ, rfl⟩
+      · intro J₁ _ J₂ _ hne
+        dsimp only [Function.onFun]
+        rw [Finset.disjoint_left]
+        intro I h1 h2
+        exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
+    have h1 : (∑ I ∈ properIdeals P, if x ∉ I ∧ y ∈ I then lamP I else 0) =
+        ∑ J ∈ (properIdeals P).filter (fun J => x ∉ J ∧ y ∈ J), lamP J := by
+      rw [Finset.sum_filter]
+    have h2 : (∑ I ∈ properIdeals Q, if f x ∉ I ∧ f y ∈ I then lam I else 0) =
+        ∑ I ∈ (properIdeals Q).filter (fun I => f x ∉ I ∧ f y ∈ I), lam I := by
+      rw [Finset.sum_filter]
+    have hgoal : (1 : ℝ) ≤ ∑ J ∈ (properIdeals P).filter (fun J => x ∉ J ∧ y ∈ J), lamP J := by
+      rw [hsum_eq, ← h2]; convert hcovQ using 1; refine Finset.sum_congr rfl fun I _ => by split_ifs <;> simp_all
+    convert hgoal using 1
+    rw [← h1]; refine Finset.sum_congr rfl fun I _ => by split_ifs <;> simp_all
+  have hle_sum : ∑ J ∈ properIdeals P, lamP J ≤ ∑ I ∈ properIdeals Q, lam I := by
+    simp only [lamP]
+    rw [← Finset.sum_biUnion]
+    · exact Finset.sum_le_sum_of_subset_of_nonneg
+        (fun I hI => by
+          rcases Finset.mem_biUnion.mp hI with ⟨_, _, hIf⟩
+          exact (Finset.mem_filter.mp hIf).1)
+        (fun I hI _ => hlam.1 I hI)
+    · intro J₁ _ J₂ _ hne
+      dsimp only [Function.onFun]
+      rw [Finset.disjoint_left]
+      intro I h1 h2
+      exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
+  exact le_trans (dim2Star_le_of_realizer hlamP) hle_sum
+
+/-- The 4-element tripod poset `W₄ = C₁ ⊕ A₃` (a bottom element below three incomparable maximal
+elements). Both `VeePoset = C₁ ⊕ A₂` and `W4Poset = C₁ ⊕ A₃` possess a bottom element. -/
+abbrev W4Poset := OrdinalSum (Fin 1) (AntichainPoset 3)
+
+/-- **Theorem 10b (Two-Sided Separation for Same-Side Bottom-Endpoint Tensor Products)**:
+Having a bottom element in BOTH factors neither forces nor forbids exact tensor-product additivity:
+1. **Strict Failure with Two Bottom Elements (`V × (C₁ ⊕ A₃)`)**: Both `VeePoset = C₁ ⊕ A₂` and
+   `W4Poset = C₁ ⊕ A₃` possess bottom elements, with `dim₂*(V) = 2` and `dim₂*(W₄) = 3`, yet
+   `dim₂*(V × W₄) = 9 / 2 < 5 = dim₂*(V) + dim₂*(W₄)` (certified by lifting the 9-ideal primal
+   realizer of `V × A₃` and applying `dim2Star_le_of_orderEmbedding` for the lower bound);
+2. **Exact Additivity with Two Bottom Elements (`V × V`)**: `dim₂*(V × V) = 4 = 2 + 2 =
+   dim₂*(V) + dim₂*(V)` (certified by universal subadditivity and a 4-pair unit-weight dual packing
+   whose four pairs are pairwise mutually exclusive on every order ideal). -/
+theorem csl_tensor_same_side_bottom_dichotomy :
+    (∃ bV : VeePoset, ∀ x : VeePoset, bV ≤ x) ∧
+    (∃ bW : W4Poset, ∀ x : W4Poset, bW ≤ x) ∧
+    dim2Star W4Poset = 3 ∧
+    dim2Star (VeePoset × W4Poset) = 9 / 2 ∧
+    dim2Star (VeePoset × W4Poset) < dim2Star VeePoset + dim2Star W4Poset ∧
+    dim2Star (VeePoset × VeePoset) = 4 ∧
+    dim2Star (VeePoset × VeePoset) = dim2Star VeePoset + dim2Star VeePoset := by
+  have hbV : ∃ bV : VeePoset, ∀ x : VeePoset, bV ≤ x :=
+    ⟨.inl 0, fun x => by cases x with | inl i => fin_cases i; exact le_rfl | inr _ => trivial⟩
+  have hbW : ∃ bW : W4Poset, ∀ x : W4Poset, bW ≤ x :=
+    ⟨.inl 0, fun x => by cases x with | inl i => fin_cases i; exact le_rfl | inr _ => trivial⟩
+  have hV : dim2Star VeePoset = 2 := csl_tensor_strict_vee_a3.1
+  have hW4 : dim2Star W4Poset = 3 := by
+    have : Nonempty (AntichainPoset 3) := ⟨⟨0⟩⟩
+    have hord := csl_ordinal_sum_exact (Fin 1) (AntichainPoset 3)
+    have h1 : dim2Star (Fin 1) = 0 := by
+      have h := (csl_chain_hs_exact 1 le_rfl).1; norm_num at h; exact h
+    have h3 : dim2Star (AntichainPoset 3) = 3 := by
+      have h := (csl_antichain_hs_exact 3 (by omega)).2.1; norm_num at h; exact h
+    have hnobot : ¬ (∃ b : AntichainPoset 3, ∀ q : AntichainPoset 3, b ≤ q) := by
+      rintro ⟨b, hb⟩
+      have h0 : b = ⟨0⟩ := hb ⟨0⟩
+      have h1' : b = ⟨1⟩ := hb ⟨1⟩
+      have : (⟨0⟩ : AntichainPoset 3) = ⟨1⟩ := h0.symm.trans h1'
+      simp at this
+    rw [hord, h1, h3]
+    have hfalse : ¬ ((∃ t : Fin 1, ∀ p : Fin 1, p ≤ t) ∧ (∃ b : AntichainPoset 3, ∀ q : AntichainPoset 3, b ≤ q)) :=
+      fun h => hnobot h.2
+    rw [ite_eq_right hfalse]
+    norm_num
+  -- Part 1: `dim2Star (VeePoset × W4Poset) = 9 / 2`
+  have hVW4_ge : (9 : ℝ) / 2 ≤ dim2Star (VeePoset × W4Poset) := by
+    let emb : VeePoset × AntichainPoset 3 ↪o VeePoset × W4Poset :=
+      { toFun := fun p => (p.1, .inr p.2)
+        inj' := fun p q h => by
+          rcases p with ⟨p1, p2⟩; rcases q with ⟨q1, q2⟩
+          simp only [Prod.mk.injEq, OrdinalSum.inr.injEq] at h
+          exact Prod.ext h.1 h.2
+        map_rel_iff' := by
+          rintro ⟨p1, p2⟩ ⟨q1, q2⟩
+          change (p1 ≤ q1 ∧ p2 ≤ q2) ↔ (p1 ≤ q1 ∧ p2 ≤ q2)
+          rfl }
+    have hle := dim2Star_le_of_orderEmbedding emb
+    rw [csl_tensor_strict_vee_a3.2.1] at hle
+    exact hle
+  have hVW4_le : dim2Star (VeePoset × W4Poset) ≤ 9 / 2 := by
+    let botV : VeePoset := .inl 0
+    let top0 : VeePoset := .inr ⟨0⟩
+    let top1 : VeePoset := .inr ⟨1⟩
+    let botW : W4Poset := .inl 0
+    have hV_cases : ∀ v : VeePoset, v = botV ∨ v = top0 ∨ v = top1 := by
+      intro v; cases v with
+      | inl i => fin_cases i; exact Or.inl rfl
+      | inr a => rcases a with ⟨av⟩; fin_cases av; exact Or.inr (Or.inl rfl); exact Or.inr (Or.inr rfl)
+    have hW_cases : ∀ q : W4Poset, q = botW ∨ ∃ a : Fin 3, q = .inr ⟨a⟩ := by
+      intro q; cases q with
+      | inl i => fin_cases i; exact Or.inl rfl
+      | inr a => exact Or.inr ⟨a.val, rfl⟩
+    let Pslice : Fin 3 → Finset (VeePoset × W4Poset) := fun a =>
+      Finset.univ.filter (fun p => p.2 = botW ∨ p.2 = .inr ⟨a⟩)
+    let Qslice : Fin 3 × Fin 2 → Finset (VeePoset × W4Poset) := fun at_ =>
+      Finset.univ.filter (fun p => p.2 ≠ .inr ⟨at_.1⟩ ∧ (p.1 = botV ∨ p.1 = .inr ⟨at_.2⟩))
+    have hP_mem : ∀ a : Fin 3, Pslice a ∈ properIdeals (VeePoset × W4Poset) := by
+      intro a
+      refine mem_properIdeals_iff.mpr ⟨?_, ⟨(botV, botW), by simp [Pslice]⟩, ?_⟩
+      · intro x y hxy hx
+        simp only [Finset.mem_coe, Pslice, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+        have hyx2 : y.2 ≤ x.2 := hxy.2
+        rcases hx with hxb | hxa
+        · left; rw [hxb] at hyx2
+          cases y2 : y.2 with
+          | inl i => fin_cases i; rfl
+          | inr b => rw [y2] at hyx2; exact False.elim hyx2
+        · rcases hW_cases y.2 with hyb | ⟨b, hyb⟩
+          · exact Or.inl hyb
+          · right; rw [hxa, hyb] at hyx2; exact hyb.trans (congrArg OrdinalSum.inr hyx2)
+      · intro hu
+        let a' : Fin 3 := ⟨(a.val + 1) % 3, Nat.mod_lt _ (by omega)⟩
+        have hne : a' ≠ a := fun h => by have := congrArg Fin.val h; dsimp only [a'] at this; omega
+        have hm : (botV, (.inr ⟨a'⟩ : W4Poset)) ∈ Pslice a := hu ▸ Finset.mem_univ _
+        simp only [Pslice, Finset.mem_filter, Finset.mem_univ, true_and, botW] at hm
+        rcases hm with h1 | h2
+        · cases h1
+        · injection h2 with h2'; exact hne (congrArg AntichainPoset.val h2')
+    have hQ_mem : ∀ p : Fin 3 × Fin 2, Qslice p ∈ properIdeals (VeePoset × W4Poset) := by
+      rintro ⟨a, t⟩
+      refine mem_properIdeals_iff.mpr ⟨?_, ⟨(botV, botW), by simp [Qslice, botW]⟩, ?_⟩
+      · intro x y hxy hx
+        simp only [Finset.mem_coe, Qslice, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+        refine ⟨?_, ?_⟩
+        · intro hy
+          have hxy2 : y.2 ≤ x.2 := hxy.2
+          rw [hy] at hxy2
+          cases x2 : x.2 with
+          | inl _ => rw [x2] at hxy2; exact False.elim hxy2
+          | inr b =>
+            rw [x2] at hxy2
+            exact hx.1 (x2.trans (congrArg OrdinalSum.inr hxy2.symm))
+        · have hxy1 : y.1 ≤ x.1 := hxy.1
+          rcases hx.2 with hxbot | hxt
+          · left; rw [hxbot] at hxy1
+            cases y1 : y.1 with
+            | inl i => fin_cases i; rfl
+            | inr b => rw [y1] at hxy1; exact False.elim hxy1
+          · rcases hV_cases y.1 with hy | hy | hy
+            · exact Or.inl hy
+            · right; rw [hxt, hy] at hxy1; exact hy.trans (congrArg OrdinalSum.inr hxy1)
+            · right; rw [hxt, hy] at hxy1; exact hy.trans (congrArg OrdinalSum.inr hxy1)
+      · intro hu
+        have hm : (botV, (.inr ⟨a⟩ : W4Poset)) ∈ Qslice (a, t) := hu ▸ Finset.mem_univ _
+        simp [Qslice] at hm
+    have hP_inj : Function.Injective Pslice := by
+      intro a₁ a₂ h
+      have hm : (botV, (.inr ⟨a₁⟩ : W4Poset)) ∈ Pslice a₁ := by simp [Pslice]
+      rw [h] at hm
+      simp only [Pslice, Finset.mem_filter, Finset.mem_univ, true_and, botW] at hm
+      rcases hm with h1 | h2
+      · cases h1
+      · injection h2 with h2'; exact congrArg AntichainPoset.val h2'
+    have hQ_inj : Function.Injective Qslice := by
+      rintro ⟨a₁, t₁⟩ ⟨a₂, t₂⟩ h
+      have ha : a₁ = a₂ := by
+        by_contra hne
+        have hm : (botV, (.inr ⟨a₂⟩ : W4Poset)) ∈ Qslice (a₁, t₁) := by
+          simp [Qslice, Ne.symm hne]
+        rw [h] at hm; simp [Qslice] at hm
+      subst ha
+      have ht : t₁ = t₂ := by
+        have hm : (OrdinalSum.inr ⟨t₁⟩, botW) ∈ Qslice (a₁, t₁) := by simp [Qslice, botW]
+        rw [h] at hm
+        simp only [Qslice, Finset.mem_filter, Finset.mem_univ, true_and, botV] at hm
+        rcases hm.2 with h1 | h2
+        · cases h1
+        · injection h2 with h2'; exact congrArg AntichainPoset.val h2'
+      rw [ht]
+    have hPQ_disj : ∀ a : Fin 3, ∀ p : Fin 3 × Fin 2, Pslice a ≠ Qslice p := by
+      rintro a ⟨a', t⟩ h
+      have hm : (OrdinalSum.inr ⟨(⟨(t.val + 1) % 2, Nat.mod_lt _ (by omega)⟩ : Fin 2)⟩, botW) ∈ Pslice a := by
+        simp [Pslice]
+      rw [h] at hm
+      simp only [Qslice, Finset.mem_filter, Finset.mem_univ, true_and, botV] at hm
+      rcases hm.2 with h1 | h2
+      · cases h1
+      · injection h2 with h2'
+        have := congrArg (fun z : AntichainPoset 2 => z.val.val) h2'
+        dsimp only at this; omega
+    let SP : Finset (Finset (VeePoset × W4Poset)) := Finset.univ.image Pslice
+    let SQ : Finset (Finset (VeePoset × W4Poset)) := Finset.univ.image Qslice
+    let lam : Finset (VeePoset × W4Poset) → ℝ := fun I => if I ∈ SP ∪ SQ then (1 : ℝ) / 2 else 0
+    have hsub9 : SP ∪ SQ ⊆ properIdeals (VeePoset × W4Poset) := by
+      intro I hI
+      rcases Finset.mem_union.mp hI with h1 | h2
+      · rcases Finset.mem_image.mp h1 with ⟨a, _, rfl⟩; exact hP_mem a
+      · rcases Finset.mem_image.mp h2 with ⟨p, _, rfl⟩; exact hQ_mem p
+    have hlam : IsFrac2Realizer (VeePoset × W4Poset) lam := by
+      refine ⟨fun _ _ => by simp only [lam]; split_ifs <;> norm_num, fun x y hxy => ?_⟩
+      have htwo : ∃ I₁ ∈ SP ∪ SQ, ∃ I₂ ∈ SP ∪ SQ, I₁ ≠ I₂ ∧
+          (x ∉ I₁ ∧ y ∈ I₁) ∧ (x ∉ I₂ ∧ y ∈ I₂) := by
+        rcases x with ⟨vx, qx⟩; rcases y with ⟨vy, qy⟩
+        rcases hW_cases qx with rfl | ⟨ax, rfl⟩
+        · -- `qx = botW ≤ qy`, so `¬ vx ≤ vy`, hence `vx = top_s` and `vy ∈ {botV, top_{1-s}}`
+          have hnv : ¬ vx ≤ vy := fun hv => hxy ⟨hv, by cases qy with | inl i => fin_cases i; exact le_rfl | inr _ => trivial⟩
+          rcases hV_cases vx with rfl | rfl | rfl
+          · exfalso; exact hnv (by cases vy with | inl i => fin_cases i; exact le_rfl | inr _ => trivial)
+          · have hvy : vy = botV ∨ vy = top1 := by
+              rcases hV_cases vy with rfl | rfl | rfl
+              · exact Or.inl rfl
+              · exact absurd le_rfl hnv
+              · exact Or.inr rfl
+            rcases hW_cases qy with rfl | ⟨ay, rfl⟩
+            · refine ⟨Qslice (0, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                Qslice (1, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                fun h => by have := hQ_inj h; simp at this, ?_, ?_⟩
+              · exact ⟨by simp [Qslice, botV, top0], by rcases hvy with rfl | rfl <;> simp [Qslice, botW, botV, top1]⟩
+              · exact ⟨by simp [Qslice, botV, top0], by rcases hvy with rfl | rfl <;> simp [Qslice, botW, botV, top1]⟩
+            · let a₁ : Fin 3 := ⟨(ay.val + 1) % 3, Nat.mod_lt _ (by omega)⟩
+              let a₂ : Fin 3 := ⟨(ay.val + 2) % 3, Nat.mod_lt _ (by omega)⟩
+              have ha1 : a₁ ≠ ay := fun h => by have := congrArg Fin.val h; dsimp only [a₁] at this; omega
+              have ha2 : a₂ ≠ ay := fun h => by have := congrArg Fin.val h; dsimp only [a₂] at this; omega
+              have ha12 : a₁ ≠ a₂ := fun h => by have := congrArg Fin.val h; dsimp only [a₁, a₂] at this; omega
+              refine ⟨Qslice (a₁, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                Qslice (a₂, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                fun h => ha12 (congrArg Prod.fst (hQ_inj h)), ?_, ?_⟩
+              · exact ⟨by simp [Qslice, botV, top0], by rcases hvy with rfl | rfl <;> simp [Qslice, Ne.symm ha1, botV, top1]⟩
+              · exact ⟨by simp [Qslice, botV, top0], by rcases hvy with rfl | rfl <;> simp [Qslice, Ne.symm ha2, botV, top1]⟩
+          · have hvy : vy = botV ∨ vy = top0 := by
+              rcases hV_cases vy with rfl | rfl | rfl
+              · exact Or.inl rfl
+              · exact Or.inr rfl
+              · exact absurd le_rfl hnv
+            rcases hW_cases qy with rfl | ⟨ay, rfl⟩
+            · refine ⟨Qslice (0, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                Qslice (1, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                fun h => by have := hQ_inj h; simp at this, ?_, ?_⟩
+              · exact ⟨by simp [Qslice, botV, top1], by rcases hvy with rfl | rfl <;> simp [Qslice, botW, botV, top0]⟩
+              · exact ⟨by simp [Qslice, botV, top1], by rcases hvy with rfl | rfl <;> simp [Qslice, botW, botV, top0]⟩
+            · let a₁ : Fin 3 := ⟨(ay.val + 1) % 3, Nat.mod_lt _ (by omega)⟩
+              let a₂ : Fin 3 := ⟨(ay.val + 2) % 3, Nat.mod_lt _ (by omega)⟩
+              have ha1 : a₁ ≠ ay := fun h => by have := congrArg Fin.val h; dsimp only [a₁] at this; omega
+              have ha2 : a₂ ≠ ay := fun h => by have := congrArg Fin.val h; dsimp only [a₂] at this; omega
+              have ha12 : a₁ ≠ a₂ := fun h => by have := congrArg Fin.val h; dsimp only [a₁, a₂] at this; omega
+              refine ⟨Qslice (a₁, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                Qslice (a₂, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                fun h => ha12 (congrArg Prod.fst (hQ_inj h)), ?_, ?_⟩
+              · exact ⟨by simp [Qslice, botV, top1], by rcases hvy with rfl | rfl <;> simp [Qslice, Ne.symm ha1, botV, top0]⟩
+              · exact ⟨by simp [Qslice, botV, top1], by rcases hvy with rfl | rfl <;> simp [Qslice, Ne.symm ha2, botV, top0]⟩
+        · -- `qx = .inr ⟨ax⟩`
+          rcases hW_cases qy with rfl | ⟨ay, rfl⟩
+          · -- `qy = botW`: separated by `Pslice a₁` and `Pslice a₂` for `a₁, a₂ ≠ ax`
+            let a₁ : Fin 3 := ⟨(ax.val + 1) % 3, Nat.mod_lt _ (by omega)⟩
+            let a₂ : Fin 3 := ⟨(ax.val + 2) % 3, Nat.mod_lt _ (by omega)⟩
+            have ha1 : ax ≠ a₁ := fun h => by have := congrArg Fin.val h; dsimp only [a₁] at this; omega
+            have ha2 : ax ≠ a₂ := fun h => by have := congrArg Fin.val h; dsimp only [a₂] at this; omega
+            have ha12 : a₁ ≠ a₂ := fun h => by have := congrArg Fin.val h; dsimp only [a₁, a₂] at this; omega
+            refine ⟨Pslice a₁, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+              Pslice a₂, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+              fun h => ha12 (hP_inj h), ?_, ?_⟩
+            · exact ⟨by simp [Pslice, botW, ha1], by simp [Pslice]⟩
+            · exact ⟨by simp [Pslice, botW, ha2], by simp [Pslice]⟩
+          · -- `qy = .inr ⟨ay⟩`
+            by_cases hax : ax = ay
+            · subst hax
+              have hnv : ¬ vx ≤ vy := fun hv => hxy ⟨hv, le_rfl⟩
+              let a₁ : Fin 3 := ⟨(ax.val + 1) % 3, Nat.mod_lt _ (by omega)⟩
+              let a₂ : Fin 3 := ⟨(ax.val + 2) % 3, Nat.mod_lt _ (by omega)⟩
+              have ha1 : ax ≠ a₁ := fun h => by have := congrArg Fin.val h; dsimp only [a₁] at this; omega
+              have ha2 : ax ≠ a₂ := fun h => by have := congrArg Fin.val h; dsimp only [a₂] at this; omega
+              have ha12 : a₁ ≠ a₂ := fun h => by have := congrArg Fin.val h; dsimp only [a₁, a₂] at this; omega
+              rcases hV_cases vx with rfl | rfl | rfl
+              · exfalso; exact hnv (by cases vy with | inl i => fin_cases i; exact le_rfl | inr _ => trivial)
+              · have hvy : vy = botV ∨ vy = top1 := by
+                  rcases hV_cases vy with rfl | rfl | rfl
+                  · exact Or.inl rfl
+                  · exact absurd le_rfl hnv
+                  · exact Or.inr rfl
+                refine ⟨Qslice (a₁, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  Qslice (a₂, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  fun h => ha12 (congrArg Prod.fst (hQ_inj h)), ?_, ?_⟩
+                · exact ⟨by simp [Qslice, botV, top0], by rcases hvy with rfl | rfl <;> simp [Qslice, ha1, botV, top1]⟩
+                · exact ⟨by simp [Qslice, botV, top0], by rcases hvy with rfl | rfl <;> simp [Qslice, ha2, botV, top1]⟩
+              · have hvy : vy = botV ∨ vy = top0 := by
+                  rcases hV_cases vy with rfl | rfl | rfl
+                  · exact Or.inl rfl
+                  · exact Or.inr rfl
+                  · exact absurd le_rfl hnv
+                refine ⟨Qslice (a₁, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  Qslice (a₂, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  fun h => ha12 (congrArg Prod.fst (hQ_inj h)), ?_, ?_⟩
+                · exact ⟨by simp [Qslice, botV, top1], by rcases hvy with rfl | rfl <;> simp [Qslice, ha1, botV, top0]⟩
+                · exact ⟨by simp [Qslice, botV, top1], by rcases hvy with rfl | rfl <;> simp [Qslice, ha2, botV, top0]⟩
+            · -- `ax ≠ ay`: separated by `Pslice ay` and `Qslice (ax, t)` where `vy ∈ {botV, top_t}`
+              rcases hV_cases vy with rfl | rfl | rfl
+              · refine ⟨Pslice ay, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  Qslice (ax, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  hPQ_disj ay (ax, 0), ?_, ?_⟩
+                · exact ⟨by simp [Pslice, botW, hax], by simp [Pslice]⟩
+                · exact ⟨by simp [Qslice], by simp [Qslice, Ne.symm hax]⟩
+              · refine ⟨Pslice ay, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  Qslice (ax, 0), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  hPQ_disj ay (ax, 0), ?_, ?_⟩
+                · exact ⟨by simp [Pslice, botW, hax], by simp [Pslice]⟩
+                · exact ⟨by simp [Qslice], by simp [Qslice, Ne.symm hax, top0]⟩
+              · refine ⟨Pslice ay, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  Qslice (ax, 1), Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _)),
+                  hPQ_disj ay (ax, 1), ?_, ?_⟩
+                · exact ⟨by simp [Pslice, botW, hax], by simp [Pslice]⟩
+                · exact ⟨by simp [Qslice], by simp [Qslice, Ne.symm hax, top1]⟩
+      obtain ⟨I₁, hI₁, I₂, hI₂, hne, hsep1, hsep2⟩ := htwo
+      have hpair_sub : ({I₁, I₂} : Finset (Finset (VeePoset × W4Poset))) ⊆
+          (properIdeals (VeePoset × W4Poset)).filter (fun I => x ∉ I ∧ y ∈ I) := by
+        intro I hI
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hI
+        rcases hI with rfl | rfl
+        · exact Finset.mem_filter.mpr ⟨hsub9 hI₁, hsep1⟩
+        · exact Finset.mem_filter.mpr ⟨hsub9 hI₂, hsep2⟩
+      have hle := Finset.sum_le_sum_of_subset_of_nonneg (f := lam) hpair_sub
+        (fun I _ _ => by dsimp only [lam]; split_ifs <;> norm_num)
+      rw [Finset.sum_pair hne] at hle
+      dsimp only [lam] at hle
+      rw [ite_eq_left hI₁, ite_eq_left hI₂] at hle
+      have hconv : (∑ I ∈ properIdeals (VeePoset × W4Poset), if x ∉ I ∧ y ∈ I then lam I else 0) =
+          ∑ I ∈ (properIdeals (VeePoset × W4Poset)).filter (fun I => x ∉ I ∧ y ∈ I), lam I := by
+        rw [Finset.sum_filter]
+      have hgoal : (1 : ℝ) ≤ ∑ I ∈ (properIdeals (VeePoset × W4Poset)).filter (fun I => x ∉ I ∧ y ∈ I), lam I := by
+        linarith
+      convert hgoal using 1
+      rw [← hconv]; refine Finset.sum_congr rfl fun I _ => by split_ifs <;> simp_all
+    have hlam_val : ∑ I ∈ properIdeals (VeePoset × W4Poset), lam I = 9 / 2 := by
+      have hsum : ∑ I ∈ properIdeals (VeePoset × W4Poset), lam I =
+          ∑ I ∈ SP ∪ SQ, ((1 : ℝ) / 2) := by
+        rw [← Finset.sum_filter]
+        refine Finset.sum_congr ?_ (fun _ _ => rfl)
+        ext I; simp only [Finset.mem_filter]
+        exact ⟨fun h => h.2, fun h => ⟨hsub9 h, h⟩⟩
+      rw [hsum, Finset.sum_const, nsmul_eq_mul]
+      have hdisj : Disjoint SP SQ := by
+        rw [Finset.disjoint_left]
+        intro I h1 h2
+        rcases Finset.mem_image.mp h1 with ⟨a, _, rfl⟩
+        rcases Finset.mem_image.mp h2 with ⟨p, _, hp⟩
+        exact hPQ_disj a p hp.symm
+      rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injective _ hP_inj,
+        Finset.card_image_of_injective _ hQ_inj, Finset.card_univ, Finset.card_univ,
+        Fintype.card_fin, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+      norm_num
+    have hle := dim2Star_le_of_realizer hlam
+    linarith
+  have hVW4 : dim2Star (VeePoset × W4Poset) = 9 / 2 := le_antisymm hVW4_le hVW4_ge
+  -- Part 2: `dim2Star (VeePoset × VeePoset) = 4 = 2 + 2`
+  have hVV_le : dim2Star (VeePoset × VeePoset) ≤ 4 := by
+    have hsub := (csl_tensor_product_subadditivity_and_endpoint_equality VeePoset VeePoset).1
+    linarith
+  have hVV_ge : (4 : ℝ) ≤ dim2Star (VeePoset × VeePoset) := by
+    let b : VeePoset := .inl 0
+    let t0 : VeePoset := .inr ⟨0⟩
+    let t1 : VeePoset := .inr ⟨1⟩
+    let p1 : (VeePoset × VeePoset) × (VeePoset × VeePoset) := ((b, t0), (t0, t1))
+    let p2 : (VeePoset × VeePoset) × (VeePoset × VeePoset) := ((b, t1), (t1, t0))
+    let p3 : (VeePoset × VeePoset) × (VeePoset × VeePoset) := ((t0, b), (t1, t1))
+    let p4 : (VeePoset × VeePoset) × (VeePoset × VeePoset) := ((t1, b), (t0, t0))
+    let W : VeePoset × VeePoset → VeePoset × VeePoset → ℝ := fun x y =>
+      if (x, y) = p1 ∨ (x, y) = p2 ∨ (x, y) = p3 ∨ (x, y) = p4 then 1 else 0
+    have hW : IsDualWeight (VeePoset × VeePoset) W := by
+      refine ⟨fun x y => by simp only [W]; split_ifs <;> norm_num, fun x y hle => ?_, fun I hI => ?_⟩
+      · simp only [W]; split_ifs with h
+        · exfalso
+          have h01 : ¬ (t0 ≤ t1) := fun h => by have := congrArg AntichainPoset.val h; simp at this
+          have h10 : ¬ (t1 ≤ t0) := fun h => by have := congrArg AntichainPoset.val h; simp at this
+          rcases h with h | h | h | h
+          · simp only [p1, Prod.mk.injEq] at h; rcases h with ⟨rfl, rfl⟩; exact h01 hle.2
+          · simp only [p2, Prod.mk.injEq] at h; rcases h with ⟨rfl, rfl⟩; exact h10 hle.2
+          · simp only [p3, Prod.mk.injEq] at h; rcases h with ⟨rfl, rfl⟩; exact h01 hle.1
+          · simp only [p4, Prod.mk.injEq] at h; rcases h with ⟨rfl, rfl⟩; exact h10 hle.1
+        · rfl
+      · have hlow := (mem_properIdeals_iff.mp hI).1
+        have hbt0_t0t0 : (b, t0) ≤ (t0, t0) := ⟨trivial, le_rfl⟩
+        have hbt1_t0t1 : (b, t1) ≤ (t0, t1) := ⟨trivial, le_rfl⟩
+        have ht0b_t0t1 : (t0, b) ≤ (t0, t1) := ⟨le_rfl, trivial⟩
+        have hbt0_t1t0 : (b, t0) ≤ (t1, t0) := ⟨trivial, le_rfl⟩
+        have ht1b_t1t0 : (t1, b) ≤ (t1, t0) := ⟨le_rfl, trivial⟩
+        have hbt1_t1t1 : (b, t1) ≤ (t1, t1) := ⟨trivial, le_rfl⟩
+        have ht1b_t1t1 : (t1, b) ≤ (t1, t1) := ⟨le_rfl, trivial⟩
+        have ht0b_t0t0 : (t0, b) ≤ (t0, t0) := ⟨le_rfl, trivial⟩
+        -- The 4 pairs are pairwise mutually exclusive on any lower set `I`!
+        let S : Finset ((VeePoset × VeePoset) × (VeePoset × VeePoset)) := {p1, p2, p3, p4}
+        have hcut : ∀ q₁ ∈ S, ∀ q₂ ∈ S, (q₁.1 ∉ I ∧ q₁.2 ∈ I) → (q₂.1 ∉ I ∧ q₂.2 ∈ I) → q₁ = q₂ := by
+          intro q₁ hq1 q₂ hq2 hc1 hc2
+          simp only [S, Finset.mem_insert, Finset.mem_singleton] at hq1 hq2
+          rcases hq1 with rfl | rfl | rfl | rfl <;> rcases hq2 with rfl | rfl | rfl | rfl
+          · rfl
+          · exact absurd (hlow hbt1_t0t1 hc1.2) hc2.1
+          · exact absurd (hlow ht0b_t0t1 hc1.2) hc2.1
+          · exact absurd (hlow hbt0_t0t0 hc2.2) hc1.1
+          · exact absurd (hlow hbt0_t1t0 hc1.2) hc2.1
+          · rfl
+          · exact absurd (hlow hbt1_t1t1 hc2.2) hc1.1
+          · exact absurd (hlow ht1b_t1t0 hc1.2) hc2.1
+          · exact absurd (hlow ht0b_t0t1 hc2.2) hc1.1
+          · exact absurd (hlow hbt1_t1t1 hc1.2) hc2.1
+          · rfl
+          · exact absurd (hlow ht1b_t1t1 hc1.2) hc2.1
+          · exact absurd (hlow hbt0_t0t0 hc1.2) hc2.1
+          · exact absurd (hlow ht1b_t1t0 hc2.2) hc1.1
+          · exact absurd (hlow ht0b_t0t0 hc1.2) hc2.1
+          · rfl
+        have hcard1 : (S.filter (fun q => q.1 ∉ I ∧ q.2 ∈ I)).card ≤ 1 :=
+          Finset.card_le_one.mpr fun q₁ h1 q₂ h2 =>
+            hcut q₁ (Finset.mem_filter.mp h1).1 q₂ (Finset.mem_filter.mp h2).1
+              (Finset.mem_filter.mp h1).2 (Finset.mem_filter.mp h2).2
+        have hdirect : (∑ i : VeePoset × VeePoset, ∑ j : VeePoset × VeePoset,
+            if i ∉ I ∧ j ∈ I then W i j else 0) =
+            ((S.filter (fun q => q.1 ∉ I ∧ q.2 ∈ I)).card : ℝ) := by
+          rw [← Fintype.sum_prod_type']
+          rw [Finset.card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
+          symm
+          rw [← Finset.sum_subset (Finset.subset_univ _)]
+          · refine Finset.sum_congr rfl fun q hq => ?_
+            have hq' := Finset.mem_filter.mp hq
+            have hqS : (q.1, q.2) = p1 ∨ (q.1, q.2) = p2 ∨ (q.1, q.2) = p3 ∨ (q.1, q.2) = p4 := by
+              simpa [S] using hq'.1
+            simp [W, hq'.2, hqS]
+          · intro q _ hnot
+            simp only [Finset.mem_filter, S, Finset.mem_insert, Finset.mem_singleton] at hnot
+            simp only [W]
+            split_ifs with h1 h2
+            · exact absurd ⟨h2, h1⟩ hnot
+            · rfl
+            · rfl
+        have hle1 : ((S.filter (fun q => q.1 ∉ I ∧ q.2 ∈ I)).card : ℝ) ≤ 1 := by exact_mod_cast hcard1
+        convert hle1 using 1
+        convert hdirect
+    have hW_val : ∑ x : VeePoset × VeePoset, ∑ y : VeePoset × VeePoset, W x y = 4 := by
+      let S : Finset ((VeePoset × VeePoset) × (VeePoset × VeePoset)) := {p1, p2, p3, p4}
+      have hcard4 : S.card = 4 := by
+        have h12 : p1 ≠ p2 := by decide
+        have h13 : p1 ≠ p3 := by decide
+        have h14 : p1 ≠ p4 := by decide
+        have h23 : p2 ≠ p3 := by decide
+        have h24 : p2 ≠ p4 := by decide
+        have h34 : p3 ≠ p4 := by decide
+        simp [S, h12, h13, h14, h23, h24, h34]
+      rw [← Fintype.sum_prod_type']
+      have hsumS : ∑ q : (VeePoset × VeePoset) × (VeePoset × VeePoset), W q.1 q.2 = (S.card : ℝ) := by
+        rw [Finset.card_eq_sum_ones, Nat.cast_sum, Nat.cast_one]
+        symm
+        rw [← Finset.sum_subset (Finset.subset_univ S)]
+        · refine Finset.sum_congr rfl fun q hq => ?_
+          simp only [S, Finset.mem_insert, Finset.mem_singleton] at hq
+          simp [W, hq]
+        · intro q _ hnot
+          simp only [S, Finset.mem_insert, Finset.mem_singleton] at hnot
+          simp [W, hnot]
+      rw [hsumS, hcard4]; norm_num
+    have hge := le_dim2Star_of_dual hW
+    linarith
+  have hVV : dim2Star (VeePoset × VeePoset) = 4 := le_antisymm hVV_le hVV_ge
+  exact ⟨hbV, hbW, hW4, hVW4, by linarith, hVV, by linarith⟩
 
 end FailureBoundariesAndSpernerGap
 

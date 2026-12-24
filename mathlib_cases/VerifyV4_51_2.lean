@@ -3,7 +3,7 @@ import MathlibEven.V4.CompleteArcGame
 /-!
 # Comprehensive Axiom Audit for v4.0 Case `51-2` (`R20`): `CompleteArcGame.lean`
 
-Audits `#print axioms` on 100% of all 73 `theorem` and `lemma` declarations in
+Audits `#print axioms` on 100% of all 165 `theorem` and `lemma` declarations in
 `MathlibEven.V4.CompleteArcGame`, verifying that every single declaration depends
 strictly on standard Lean 4 / Mathlib axioms (`propext`, `Classical.choice`, `Quot.sound`)
 with ZERO `sorryAx`, ZERO `Lean.ofReduceBool`, and ZERO custom axioms.
@@ -84,6 +84,7 @@ with ZERO `sorryAx`, ZERO `Lean.ofReduceBool`, and ZERO custom axioms.
 #print axioms CompleteArcGame.ag25_dich2
 #print axioms CompleteArcGame.ag25_complete5_spec
 #print axioms CompleteArcGame.ag25_complete6_spec
+#print axioms CompleteArcGame.ag25_legal4_card
 #print axioms CompleteArcGame.ag25_desargues_involution_move4_dichotomy
 
 -- Section 7: Punctured Fano Planes — Sharp P2 vs P1 Transition (M7)
@@ -99,3 +100,96 @@ with ZERO `sorryAx`, ZERO `Lean.ofReduceBool`, and ZERO custom axioms.
 
 -- Section 9: Sharp Failure Boundaries & Klavžar Geodesic Separation (M10)
 #print axioms CompleteArcGame.complete_arc_game_sharp_failure_boundaries_and_klavzar_separation
+
+-- Section 11: Universal PGL(3, K) 4-Frame Reduction, PG(2, 7) Even-Parity Lock & PG(2, 9) Strategy (M11)
+#print axioms CompleteArcGame.cardSet_pullbackPtSet
+#print axioms CompleteArcGame.insertPt_pullbackPtSet
+#print axioms CompleteArcGame.legalMove_pullbackPtSet_iff
+#print axioms CompleteArcGame.isArc_pullbackPtSet_iff
+#print axioms CompleteArcGame.isCompleteArc_pullbackPtSet_iff
+#print axioms CompleteArcGame.collineation_winsNext_iff
+#print axioms CompleteArcGame.FinLinSpace.col_symm12_eq
+#print axioms CompleteArcGame.FinLinSpace.col_symm23_eq
+#print axioms CompleteArcGame.pgMatAut_col
+#print axioms CompleteArcGame.stdFrame_mem_iff
+#print axioms CompleteArcGame.stdFramePts_vec_ne_zero
+#print axioms CompleteArcGame.stdFrameVec_ne_zero
+#print axioms CompleteArcGame.stdFramePts_eq_norm
+#print axioms CompleteArcGame.stdFramePts_inj
+#print axioms CompleteArcGame.stdFrame_isArc
+#print axioms CompleteArcGame.stdFrame_card
+#print axioms CompleteArcGame.pg_four_frame_matrix
+#print axioms CompleteArcGame.pg_exists_collineation_containing_stdFrame
+#print axioms CompleteArcGame.pg_exists_collineation_eq_stdFrame
+#print axioms CompleteArcGame.pg_three_arc_has_legalMove
+#print axioms CompleteArcGame.pg_p2_wins_of_not_winsNext_stdFrame
+#print axioms CompleteArcGame.det3_one_a_b_frame
+#print axioms CompleteArcGame.pgDecode_pgNorm_one_a_b
+#print axioms CompleteArcGame.pg_legal_stdFrame_eq_one_a_b
+#print axioms CompleteArcGame.pg_one_a_b_legal_stdFrame
+#print axioms CompleteArcGame.pg_frame_compat_iff
+#print axioms CompleteArcGame.pg7_remNat_bounds
+#print axioms CompleteArcGame.pg7_remNat_surj
+#print axioms CompleteArcGame.pg7_remNat_inj
+#print axioms CompleteArcGame.pg7_remPt_inj
+#print axioms CompleteArcGame.pg7_remPt_legal_stdFrame
+#print axioms CompleteArcGame.pg7CompatB_iff
+#print axioms CompleteArcGame.pg7NoncolB_iff
+#print axioms CompleteArcGame.pg7_ext5_cert
+#print axioms CompleteArcGame.pg7_ext7_cert
+#print axioms CompleteArcGame.pg27_every_complete_arc_is_even
+#print axioms CompleteArcGame.pg27_p2_wins
+#print axioms CompleteArcGame.F9.zero_re
+#print axioms CompleteArcGame.F9.zero_im
+#print axioms CompleteArcGame.F9.one_re
+#print axioms CompleteArcGame.F9.one_im
+#print axioms CompleteArcGame.F9.add_re
+#print axioms CompleteArcGame.F9.add_im
+#print axioms CompleteArcGame.F9.neg_re
+#print axioms CompleteArcGame.F9.neg_im
+#print axioms CompleteArcGame.F9.sub_re
+#print axioms CompleteArcGame.F9.sub_im
+#print axioms CompleteArcGame.F9.mul_re
+#print axioms CompleteArcGame.F9.mul_im
+#print axioms CompleteArcGame.F9.natCast_re
+#print axioms CompleteArcGame.F9.natCast_im
+#print axioms CompleteArcGame.F9.intCast_re
+#print axioms CompleteArcGame.F9.intCast_im
+#print axioms CompleteArcGame.F9.inv_re
+#print axioms CompleteArcGame.F9.inv_im
+#print axioms CompleteArcGame.f9_mul_inv_cancel
+#print axioms CompleteArcGame.f9SubNat_eq
+#print axioms CompleteArcGame.f9MulNat_eq
+#print axioms CompleteArcGame.f9Equiv_zero
+#print axioms CompleteArcGame.f9Equiv_one
+#print axioms CompleteArcGame.pg9_remNat_surj
+#print axioms CompleteArcGame.pg9_remNat_valid
+#print axioms CompleteArcGame.pg9_remPt_inj
+#print axioms CompleteArcGame.pg9_remPt_legal_stdFrame
+#print axioms CompleteArcGame.pg9CompatB_iff
+#print axioms CompleteArcGame.pg9NoncolB_iff
+#print axioms CompleteArcGame.pg9_compat_ne
+#print axioms CompleteArcGame.pg9_step6_cert
+#print axioms CompleteArcGame.pg9_step8_cert
+#print axioms CompleteArcGame.pg9_step10_cert
+#print axioms CompleteArcGame.pg9_conic6_valid
+#print axioms CompleteArcGame.pg9_chosen8_valid
+#print axioms CompleteArcGame.frame9Plus_mem_iff
+#print axioms CompleteArcGame.frame9Plus_insert
+#print axioms CompleteArcGame.frame9Plus_eq_of_mem_iff
+#print axioms CompleteArcGame.frame9Plus_legal_of_compat
+#print axioms CompleteArcGame.frame9Plus_legal_to_idx
+#print axioms CompleteArcGame.frame9Plus_isArc_and_card
+#print axioms CompleteArcGame.pg9_compat_symm
+#print axioms CompleteArcGame.pg9_noncol_perm
+#print axioms CompleteArcGame.sort2_mem_iff
+#print axioms CompleteArcGame.ins3_mem_iff
+#print axioms CompleteArcGame.ins4_mem_iff
+#print axioms CompleteArcGame.ins5_mem_iff
+#print axioms CompleteArcGame.pg9_quad_noncol_all
+#print axioms CompleteArcGame.list_append_mem_iff_of_three
+#print axioms CompleteArcGame.pg29_not_winsNext_chosen8
+#print axioms CompleteArcGame.pg29_not_winsNext_conic6
+#print axioms CompleteArcGame.pg29_not_winsNext_stdFrame
+#print axioms CompleteArcGame.pg29_p2_wins
+#print axioms CompleteArcGame.odd_projective_pg27_and_pg29_p2_wins

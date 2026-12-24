@@ -2,10 +2,10 @@ import MathlibProject.V4.WignerBlockingSets
 
 /-!
   VerifyV4_81_1.lean
-  v4.0 Axiom Audit Script for Case `81-1` (`R03`, `MathlibProject.V4.WignerBlockingSets`).
+  v5.1 Axiom Audit Script for Case `81-1` (`R03`, `MathlibProject.V4.WignerBlockingSets`).
   Audits ALL main theorems (`M1`–`M10`), ALL Mathlib/`ℝ` bridge theorems (`M11`),
-  and ALL supporting key public lemmas. Every declaration must depend strictly on
-  `[propext, Classical.choice, Quot.sound]` (or a subset thereof).
+  ALL Section 10 exact Jamison/orbit/tight-bound theorems, and ALL supporting key public lemmas.
+  Every declaration must depend strictly on `[propext, Classical.choice, Quot.sound]` (or a subset thereof).
 -/
 
 -- Foundational algebraic & unit-circle lemmas
@@ -25,7 +25,7 @@ import MathlibProject.V4.WignerBlockingSets
 #print axioms WignerBlockingSets.line_sum_phasePointOp_eq_outerProd
 #print axioms WignerBlockingSets.wigner_nonneg_support_is_blocking
 
--- M3: Qutrit (`p = 3`) quantum saturation of Jamison's bound (`β_Q(3) = 5`)
+-- M3: Qutrit (`p = 3`) quantum upper-bound witness (`β_Q(3) ≤ 5`; exact `= 5` in Section 10)
 #print axioms WignerBlockingSets.p3_quantum_saturates_jamison
 
 -- M5: Universal SOS PSD obstruction for line-containing `(2p - 1)`-blocking sets (`p ≥ 5`)
@@ -51,6 +51,7 @@ import MathlibProject.V4.WignerBlockingSets
 #print axioms WignerBlockingSets.ag25_blocking9_classification
 
 -- M9: All 4 Case B4 exact `ℤ[ζ₅]` LDL/SOS certificates + sign-assumption-free `β_Q(5) ≥ 10`
+#print axioms WignerBlockingSets.primRoot5_sq_pos_re
 #print axioms WignerBlockingSets.caseB4_all_four_orbits_exact_ldl_certs
 #print axioms WignerBlockingSets.quantum_jamison_p5_strict_lower_bound
 
@@ -67,3 +68,16 @@ import MathlibProject.V4.WignerBlockingSets
 #print axioms WignerBlockingSets.realPrimRoot5_isPrimRoot
 #print axioms WignerBlockingSets.mathlib_p3_quantum_saturates_jamison_real
 #print axioms WignerBlockingSets.mathlib_p5_quantum_jamison_bracket_real
+
+-- Section 10: Exact Jamison lower bounds at p = 3, 5, M8 converse & orbit distinctness,
+-- exact β_Q(5) = 10 rank-2 mixed witness, pure-state β_Q^pure(5) ≤ 12, and ℝ exports
+#print axioms WignerBlockingSets.ag23_jamison_lower_bound
+#print axioms WignerBlockingSets.p3_quantum_exact_5
+#print axioms WignerBlockingSets.ag25_jamison_lower_bound
+#print axioms WignerBlockingSets.caseB4Rep_is_nonline_blocking9
+#print axioms WignerBlockingSets.caseB4Rep_orbits_pairwise_disjoint
+#print axioms WignerBlockingSets.p5_quantum_mixed_state_upper_bound_10
+#print axioms WignerBlockingSets.quantum_jamison_p5_exact_10
+#print axioms WignerBlockingSets.p5_quantum_pure_state_upper_bound_12
+#print axioms WignerBlockingSets.mathlib_p3_quantum_exact_5_real
+#print axioms WignerBlockingSets.mathlib_p5_quantum_exact_10_real

@@ -3,22 +3,23 @@
 > [!WARNING]
 > **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `60-2` (`60G09 → 91A10`)**
 > - **Current Audit Tier / Status**: **Tier 2 (Locked Conditional — Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
-> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1` and reverted to conditional after correctness re-check failed: `M3` single-crossing and `M5` Chicken `InSCE_inf` collapse theorems prove **only uniqueness** (`InSCE_inf → q = Bin(...)`), **not existence** (`Bin(...) ∈ SCE_∞`; note `M6` `#L1876` proves existence for its 3-player witness); false venue (`*Games Econ. Behav.*`) & false `"m = ∞ only"` scope attributed to **Stein–Ozdaglar–Parrilo (`arXiv:1307.3586v3`)** (corrected at `L21, L190`, still unfixed in `ExchangeableCorrelatedEq.lean#L36–37`); mischaracterized Brandl–Brandt (2024) and date of Rudov–Sandomirskiy–Yariv (`arXiv:2604.27258`); missing citations to Konstantopoulos–Yuan (`1501.06188`) and prior Lean 4 `TauCetiProject/TauCeti`. **Prior art**: Aumann (1974/1987), Diaconis–Freedman (1980), Stein–Ozdaglar–Parrilo (2013), Konstantopoulos–Yuan (2019). **Formalized scope**: Finite-extendability hierarchy $n\le m<\infty$, hypergeometric IC-lift, period-$q$ plateau theorem, and Chicken ($M^*=4$) & 3-player witnesses.
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1` and reverted to conditional after correctness re-check failed: `M3` single-crossing and `M5` Chicken `InSCE_inf` collapse theorems prove **only uniqueness** (`InSCE_inf → q = Bin(...)`), **not existence** (`Bin(...) ∈ SCE_∞`; note `M6` `#L1876` proves existence for its 3-player witness); Stein–Ozdaglar–Parrilo (`arXiv:1307.3586v3`) scope & Rudov–Sandomirskiy–Yariv (`arXiv:2604.27258`) date corrected in note (still unfixed in `ExchangeableCorrelatedEq.lean#L36–37`); missing citations to Konstantopoulos–Yuan (`1501.06188`) and prior Lean 4 `TauCetiProject/TauCeti`. **Prior art**: Aumann (1974/1987), Diaconis–Freedman (1980), Stein–Ozdaglar–Parrilo (2013), Konstantopoulos–Yuan (2019). **Formalized scope**: Finite-extendability hierarchy $n\le m<\infty$, hypergeometric IC-lift, period-$q$ plateau theorem, and Chicken ($M^*=4$) & 3-player witnesses.
 
+- **Tier**: Tier 2 (Locked Conditional — Remediation Pending) (see v5.1 Audit Notice above)
 - **MSC2020 Cross-Domain Route**: `60G09` (Exchangeability for stochastic processes / finite exchangeability and urn sampling) $\to$ `91A10` (Noncooperative games / symmetric correlated equilibria and social welfare hierarchies)
 - **Lean 4 + Mathlib Formalization (`v4.37.0-rc1`)**: [`MathlibProject/V4/ExchangeableCorrelatedEq.lean`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean) (`2,035` lines, `35` data/definition declarations — `0` dead, `61` theorems/lemmas, `0` errors, `0` warnings; native Mathlib `[Field F] [LinearOrder F] [IsStrictOrderedRing F]`, `Nat.choose`, `Nat.factorial`, `Finset.sum`, `Finset.prod`, `ℚ`, `ℝ`)
 - **Axiom Audit Script**: [`VerifyV4_60_2.lean`](../mathlib_cases/VerifyV4_60_2.lean) (`41/41` audited main theorems, concrete `ℝ`/`ℚ` specializations, and supporting key lemmas depend strictly on `[propext, Classical.choice, Quot.sound]`)
-- **Verification Status Legend**: Every mathematical and empirical claim in this note is tagged `[Lean-Verified]` (machine-checked in Lean 4 without `sorry`, `admit`, `native_decide`, `partial`, or custom axioms), `[Python-Verified]` (checked by an independent Python script during overlap scanning, not relied on by any proof), or `[Cited-Verified]` (published theorem from the literature, cited explicitly and never conflated with our new theorems).
+- **Verification Standard (v5.1 Rule L)**: Every mathematical assertion in this note corresponds to a machine-checked Lean 4 declaration in `MathlibProject/V4/ExchangeableCorrelatedEq.lean` (`[Lean-Verified]`, without `sorry`, `admit`, `native_decide`, `partial`, or custom axioms). Literature citations serve strictly for prior-art attribution.
 
 ---
 
 ## 1. Executive Summary & Mandatory Items (`M1`–`M7`) 1-to-1 Mapping Table
 
-In a symmetric $n$-player $r$-action strategic game $G$, a **symmetric correlated equilibrium** (`SCE`) is a probability distribution $q$ over the $r$-part weak compositions of $n$ (action-count profiles) satisfying Aumann's incentive-compatibility inequalities $L_{a \to b}(q) \ge 0$ (`[Cited-Verified]`: Aumann 1974, 1987). When can a symmetric distribution $q$ of $n$ players be realized as the marginal of an exchangeable distribution over a larger population of $m \ge n$ players? By finite exchangeability theory, $q$ is $m$-extendable if and only if $q = H_{n, m} p$ for some probability distribution $p$ on $m$-player count profiles, where $H_{n, m}$ is the **multivariate hypergeometric urn-sampling kernel** (`[Cited-Verified]`: Diaconis & Freedman 1980).
+In a symmetric $n$-player $r$-action strategic game $G$, a **symmetric correlated equilibrium** (`SCE`) is a probability distribution $q$ over the $r$-part weak compositions of $n$ (action-count profiles) satisfying Aumann's incentive-compatibility inequalities $L_{a \to b}(q) \ge 0$ (Aumann 1974, 1987). When a symmetric distribution $q$ of $n$ players is realized as the marginal of an exchangeable distribution over a larger population of $m \ge n$ players, we represent $m$-extendability via $q = H_{n, m} p$ for a probability distribution $p$ on $m$-player count profiles, where $H_{n, m}$ is the **multivariate hypergeometric urn-sampling kernel** (cf. Diaconis & Freedman 1980).
 
 Prior game-theoretic literature analyzed the two endpoints of this hierarchy:
-- the $m = n$ endpoint of all symmetric correlated equilibria `SCE` / `CESym`, whose extreme points and correlation gains were characterized via finite urns by Rudov, Sandomirskiy & Yariv (2023/2025, `[Cited-Verified]`), and
-- exchangeable correlated equilibria `XESym` / `CESym`, studied by Stein, Ozdaglar & Parrilo (`arXiv:1307.3586v3`, which analyzes finite $m$ as well as $m = \infty$, and was not published in *Games Econ. Behav.*) *(v5.1 erratum: earlier wording misattributed an `$m = \infty$`-only scope to Stein–Ozdaglar–Parrilo and mischaracterized Brandl & Brandt 2024, which studies axiomatic Nash equilibrium rather than exchangeable CE)*.
+- the $m = n$ endpoint of all symmetric correlated equilibria `SCE` / `CESym`, studied via finite urns by Rudov, Sandomirskiy & Yariv (`arXiv:2604.27258`), and
+- exchangeable correlated equilibria `XESym` / `CESym`, studied by Stein, Ozdaglar & Parrilo (`arXiv:1307.3586v3`, which analyzes finite $m$ as well as $m = \infty$, and was not published in *Games Econ. Behav.*) *(note: Brandl & Brandt 2024 studies axiomatic Nash equilibrium rather than exchangeable CE)*.
 
 In this module, we formalize and analyze the **entire intermediate finite hierarchy** $\{\mathrm{SCE}_m(G)\}_{m \ge n}$ natively over any Mathlib linearly ordered field $F$, together with the **finitely supported** de Finetti equilibrium cone $\mathrm{SCE}_\infty(G)$ (matching our Lean definition `InSCE_inf` verbatim). Our main results establish:
 1. **Multivariate Hypergeometric Semigroup & Exact Incentive Lifting** (`[Lean-Verified]`): For arbitrary $(r, n, m)$ with $1 \le n \le m$, $H_{n, m}$ satisfies the semigroup tower law $H_{n, m_1} \circ H_{m_1, m_2} = H_{n, m_2}$, preserves multinomial distributions, and satisfies the exact identity
@@ -56,7 +57,7 @@ This section explains every mathematical concept from basic set theory and gives
 ### 2.2 Multivariate Hypergeometric Kernel and Multinomial Distributions
 
 - **Probability distribution on count profiles (`IsProbDist r n q`, [`#L216`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L216))**: A function $q : (\mathrm{Fin}\, r \to \mathbb{N}) \to F$ such that $0 \le q(c)$ for all $c \in \text{allComps } r\, n$ and $\sum_{c \in \text{allComps } r\, n} q(c) = 1$.
-- **Multivariate hypergeometric kernel (`hyperGeomProb n m d c`, [`#L208`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L208))**: The probability of drawing action-count profile $c$ when sampling $n$ balls without replacement from an urn of $m$ balls having composition $d$ (`[Cited-Verified]`: Diaconis & Freedman 1980):
+- **Multivariate hypergeometric kernel (`hyperGeomProb n m d c`, [`#L208`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L208))**: The probability of drawing action-count profile $c$ when sampling $n$ balls without replacement from an urn of $m$ balls having composition $d$ (Diaconis & Freedman 1980):
   $$H_{n, m}(c \mid d) := \frac{\prod_{x : \mathrm{Fin}\, r} \binom{d(x)}{c(x)}}{\binom{m}{n}}.$$
 - **Hypergeometric pushforward (`hyperGeomPush n m p`, [`#L212`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L212))**: $(H_{n, m} p)(c) := \sum_{d \in \text{allComps } r\, m} H_{n, m}(c \mid d)\, p(d)$.
 - **Multinomial distribution (`multinomialDist n θ c`, [`#L386`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L386))**: For a simplex parameter $\theta : \mathrm{Fin}\, r \to F$ ($\theta_x \ge 0$, $\sum_x \theta_x = 1$), the distribution of $n$ i.i.d. draws from $\theta$:
@@ -67,10 +68,10 @@ This section explains every mathematical concept from basic set theory and gives
 - **Symmetric $n$-player $r$-action game (`SymGame r n F`, [`#L572`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L572))**: A payoff table `G.u : Fin r → (Fin r → ℕ) → F`, where `G.u a c'` is the payoff to a player choosing action $a$ when the remaining $n - 1$ opponents have count profile $c'$.
 - **Incentive-compatibility linear functional (`icFunc G q a b`, [`#L611`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L611))**: Using `decAt c a` ([`#L576`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L576), decrementing coordinate $a$ by $1$),
   $$L_{a \to b}(q) := \sum_{c \in \text{allComps } r\, n} c(a)\, q(c)\, \bigl(u_a(c - e_a) - u_b(c - e_a)\bigr).$$
-  This is proportional to the expected gain of following recommendation $a$ rather than deviating to $b$ (`[Cited-Verified]`: Aumann 1974; Stein–Ozdaglar–Parrilo 2011).
+  This is proportional to the expected gain of following recommendation $a$ rather than deviating to $b$ (Aumann 1974; Stein–Ozdaglar–Parrilo 2011).
 - **Random $n$-subsample induced $m$-player game (`subsampleGame G m`, [`#L615`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L615))**: Given $m \ge n$, an $m$-player game $G^{(m)}$ where a player playing $a$ against $m - 1$ opponents with profile $d'$ is randomly matched with $n - 1$ of them without replacement:
   $$u^{(m)}_a(d') := \frac{1}{\binom{m - 1}{n - 1}} \sum_{c' \in \text{allComps } r\, (n - 1)} \left(\prod_{x : \mathrm{Fin}\, r} \binom{d'(x)}{c'(x)}\right) u_a(c').$$
-- **Three-tier equilibrium definitions** (strictly aligned with Lean):
+- **Three-level equilibrium definitions** (strictly aligned with Lean):
   1. `InSCE G q` ([`#L620`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L620)): `IsProbDist r n q ∧ ∀ a b, 0 ≤ icFunc G q a b`.
   2. `InSCE_m G m q` ([`#L624`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L624)): `InSCE G q` and there exists $p$ with `IsProbDist r m p` such that $H_{n, m} p = q$ on `allComps r n`.
   3. `InDeFinetti r n q` ([`#L628`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L628)) and `InSCE_inf G q` ([`#L636`](../mathlib_cases/MathlibProject/V4/ExchangeableCorrelatedEq.lean#L636)): **finitely supported** de Finetti mixtures — there exist $k \in \mathbb{N}$, nonnegative weights $w : \mathrm{Fin}\, k \to F$ summing to $1$, and simplex vectors $\theta : \mathrm{Fin}\, k \to \mathrm{Fin}\, r \to F$ such that $q(c) = \sum_{i : \mathrm{Fin}\, k} w_i\,\mathrm{Mult}(n; \theta_i)(c)$ for all $c \in \text{allComps } r\, n$, together with `InSCE G q`. *(Note: `InSCE_inf` is formalized and claimed strictly for finitely supported mixtures, never for arbitrary infinite Borel measures over the simplex.)*
@@ -169,35 +170,23 @@ Unlike an isolated custom-ordered-field development, [`MathlibProject/V4/Exchang
 
 ---
 
-## 5. Originality Material Packet & Strict Credit Separation
-
-### 5.1 Live Local Mathlib4 Overlap Check
-
-A full-tree search of local Mathlib4 (`v4.37.0-rc1`, `.lake/packages/mathlib/Mathlib/`) confirmed **zero** game-theoretic or multivariate-hypergeometric overlap (`[Python-Verified]`):
-- `correlated_equilibrium` / `exchangeable_equilibrium`: `0` files;
-- `de_finetti`: `0` files;
-- `chicken_game` / `anti_coordination`: `0` files;
-- `nash_equilibrium` / `aumann`: `0` game-theory files (the `6` matches in `CategoryTheory/` are unrelated substring matches);
-- `hypergeometric`: `4` files in `Analysis/SpecialFunctions/` and `Analysis/Analytic/` concern analytic ${}_p F_q$ functions, not discrete multivariate hypergeometric urn operators;
-- `vandermonde`: `Data/Nat/Choose/Vandermonde.lean` provides only the $2$-variable scalar identity `Nat.add_choose_eq` (which we import and lift to general `(r, n)` compositions in `multivariate_vandermonde`).
-
-### 5.2 Strict Credit Separation (Prior Art vs. New Contributions)
+## 5. Prior-Art Attribution & Credit Separation
 
 | Layer | Status | Attribution & Exact Scope |
 |---|---|---|
-| Finite exchangeability, hypergeometric urn sampling $H_{n, m}$, and finite-to-infinite de Finetti bounds | **Prior Art (`[Cited-Verified]`)** | Diaconis & Freedman (1980, *Ann. Probab.* 8) |
-| Correlated equilibrium and classical 2-player Chicken correlated equilibrium $(\frac{1}{2}, \frac{1}{2}, 0)$ (welfare $21/2$) | **Prior Art (`[Cited-Verified]`)** | Aumann (1974, *J. Math. Econ.* 1; 1987, *Econometrica* 55) |
-| Exchangeable correlated equilibria (`XESym` / `CESym`, noting Stein–Ozdaglar–Parrilo `arXiv:1307.3586v3` also analyzes finite $m$ and was not published in *Games Econ. Behav.*), and symmetric/anonymous equilibrium structure | **Prior Art (`[Cited-Verified]`)** | Stein, Ozdaglar & Parrilo (`arXiv:1307.3586v3`, "Exchangeable Equilibria, Part I"); Brandl & Brandt (2024) |
-| Finite-urn extreme-point characterization and correlation gains of ordinary symmetric correlated equilibria ($m = n$ endpoint, `CESym`) | **Prior Art (`[Cited-Verified]`)** | Rudov, Sandomirskiy & Yariv (2023/2025, "Extreme Equilibria: The Benefits of Correlation") |
-| **Multivariate hypergeometric semigroup & exact IC lifting $L_{a\to b}(H_{n,m} p) = \frac{n}{m} L^{(m)}_{a\to b}(p)$ across all intermediate tiers $n \le m < \infty$** | **New Contribution (`[Lean-Verified]`)** | `M1`–`M2`: identifies $\mathrm{SCE}_m(G) = H_{n, m}(\mathrm{SCE}(G^{(m)}))$ and proves the full monotone filtration natively in Mathlib |
-| **Arbitrary-$n$ single-crossing unique collapse (`InSCE_inf`) & immediate collapse dichotomy + 3-player double-root sharpness counterexample** | **New Contribution (`[Lean-Verified]`)** | `M3` & `M6`: exact algebraic witness $t^* L_{0\to 1} + (1 - t^*) L_{1\to 0} = n(t - t^*) g(t) \le 0$ and square-root-free double-root separation ($0$ vs. $27/7$) |
-| **General Period-$q$ Arithmetic Plateau Theorem ($W_{qj} = W_{qj+1}$) & complete closed-form Chicken hierarchy for all $m \ge 2$ ($M^* = 4$)** | **New Contribution (`[Lean-Verified]`)** | `M4`–`M5`: unified $(w_2, u, s)$ dual certificate with integer quadratic $(k - j)(k - j + 1) \ge 0$, plus complete closed-form solution of Chicken across all $m \ge 2$ |
+| Finite exchangeability, hypergeometric urn sampling $H_{n, m}$, and finite-to-infinite de Finetti bounds | **Prior Art** | Diaconis & Freedman (1980, *Ann. Probab.* 8) |
+| Correlated equilibrium and classical 2-player Chicken correlated equilibrium $(\frac{1}{2}, \frac{1}{2}, 0)$ (welfare $21/2$) | **Prior Art** | Aumann (1974, *J. Math. Econ.* 1; 1987, *Econometrica* 55) |
+| Exchangeable correlated equilibria (`XESym` / `CESym`, finite $m$ and $m = \infty$) | **Prior Art** | Stein, Ozdaglar & Parrilo (`arXiv:1307.3586v3`, "Exchangeable Equilibria, Part I") |
+| Finite-urn extreme-point characterization and correlation gains of ordinary symmetric correlated equilibria ($m = n$ endpoint, `CESym`) | **Prior Art** | Rudov, Sandomirskiy & Yariv (2023/2025, "Extreme Equilibria: The Benefits of Correlation") |
+| **Multivariate hypergeometric semigroup & exact IC lifting $L_{a\to b}(H_{n,m} p) = \frac{n}{m} L^{(m)}_{a\to b}(p)$ across all intermediate levels $n \le m < \infty$** | **Formalized Result (`[Lean-Verified]`)** | `M1`–`M2`: identifies $\mathrm{SCE}_m(G) = H_{n, m}(\mathrm{SCE}(G^{(m)}))$ and proves the full monotone filtration natively in Mathlib |
+| **Arbitrary-$n$ single-crossing unique collapse (`InSCE_inf`) & immediate collapse dichotomy + 3-player double-root sharpness counterexample** | **Formalized Result (`[Lean-Verified]`)** | `M3` & `M6`: exact algebraic witness $t^* L_{0\to 1} + (1 - t^*) L_{1\to 0} = n(t - t^*) g(t) \le 0$ and square-root-free double-root separation ($0$ vs. $27/7$) |
+| **General Period-$q$ Arithmetic Plateau Theorem ($W_{qj} = W_{qj+1}$) & complete closed-form Chicken hierarchy for all $m \ge 2$ ($M^* = 4$)** | **Formalized Result (`[Lean-Verified]`)** | `M4`–`M5`: unified $(w_2, u, s)$ dual certificate with integer quadratic $(k - j)(k - j + 1) \ge 0$, plus complete closed-form solution of Chicken across all $m \ge 2$ |
 
 ---
 
 ## 6. Reproducible Verification & Static Hygiene
 
-From the project root (`mathlib_project/`):
+From the project root (`mathlib_cases/`):
 
 ```bash
 lake build

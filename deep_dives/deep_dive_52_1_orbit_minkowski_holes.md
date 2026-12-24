@@ -3,20 +3,19 @@
 > [!WARNING]
 > **v5.1 Independent Audit Status & Errata Notice (`2026-12-23`) — Case `52-1` (`52B20 → 93B03/93C55`)**
 > - **Current Audit Tier / Status**: **Provisional Tier 2 (Remediation Pending)** *(All tiers are conditional on formal and documentation remediation; legacy `v4.0` review reports and self-ratings have been retired and removed from this repository.)*
-> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; legacy note under-credits Khovanskii (1992) / Granville–Shakan–Walker (2023) on `M4` healing, overstates `"-I ∈ ⟨A⟩ ⇒ eventual healing"` as a `"conjecture refutation"`, and places classical finite-order obstruction inside `"Original core"`; formal correctness remediation pending. **Prior art**: Khovanskii (1992), Fakhruddin (2002), Haase–Nill–Paffenholz–Santos (2008), Granville–Shakan–Walker (2023). **Formalized scope**: Exact dynamic parabolic-shear hole-count formula $|\mathrm{Hole}_k(S_m,T_0)|=\sum_{d=1}^{\min(k-1,m-2)} d(k-d)(m-1-d)$, $m\le 2$ zero-hole transition, time–shear duality, and `rot90`/`rot60` witnesses.
+> - **Audit Summary & Known Errata**: **v5.1 errata**: Downgraded from legacy `Tier 1`; synced note credits Khovanskii (1992) / Granville–Shakan–Walker (2023) more accurately; formal correctness remediation pending. **Prior art**: Khovanskii (1992), Fakhruddin (2002), Haase–Nill–Paffenholz–Santos (2008), Granville–Shakan–Walker (2023). **Formalized scope**: Exact dynamic parabolic-shear hole-count formula $|\mathrm{Hole}_k(S_m,T_0)|=\sum_{d=1}^{\min(k-1,m-2)} d(k-d)(m-1-d)$, $m\le 2$ zero-hole transition, time–shear duality, and `rot90`/`rot60` witnesses.
 
 - **MSC2020 Bridge**: `52B20 → 93B03 / 93C55` (Lattice Polytopes in Convex & Discrete Geometry $\to$ Attainable Sets & Discrete-Time Linear Control Systems)
 - **Campaign & Standard**: v4.0 Redo Campaign (`R04`, Case `52-1`), aligned to the v4.0 Acceptance & Verification Standard and Stage 1 Mandatory Checklist `M1`–`M8`
 - **Primary Lean 4 + Mathlib Module**: `MathlibEven/V4/LatticeOrbitMinkowski.lean` (`2,153` LOC, Lean `v4.37.0-rc1` + Mathlib `v4.37.0-rc1`, `module` + `public import` + `@[expose] public section`, **0 errors, 0 warnings**)
 - **Axiom Audit Script**: `VerifyV4_52_1.lean` (**52/52** main theorems and supporting lemmas strictly within `[propext, Classical.choice, Quot.sound]`, **0** `sorry`, **0** `admit`, **0** `native_decide`, **0** custom axioms, **0** `unsafe`, **0** dead definitions)
+- **Tier**: Provisional Tier 2 (Remediation Pending) (see v5.1 Audit Notice above)
 
 ---
 
 ## 0. Executive Summary & Beginner's Roadmap
 
-This report accompanies our unified Lean 4 + Mathlib formalization `MathlibEven/V4/LatticeOrbitMinkowski.lean`, which connects **discrete convex geometry / lattice polytopes** (`52B20`) with **discrete-time linear control reachability** (`93B03`, `93C55`). It is written for a reader who knows basic set theory (sets, integers, rational numbers, matrices, finite sums) and has just started learning Lean 4. Every standard mathematical definition and every Mathlib tool is introduced with an explicit textbook/paper or Mathlib entry point on first use, and every mathematical statement carries an explicit verification tag:
-- `[Lean-Verified]`: machine-checked by the Lean 4 kernel in `MathlibEven/V4/LatticeOrbitMinkowski.lean` and audited in `VerifyV4_52_1.lean`;
-- `[Cited-Verified]`: verified against live published literature.
+This report accompanies our unified Lean 4 + Mathlib formalization `MathlibEven/V4/LatticeOrbitMinkowski.lean`, which connects **discrete convex geometry / lattice polytopes** (`52B20`) with **discrete-time linear control reachability** (`93B03`, `93C55`). It is written for a reader who knows basic set theory (sets, integers, rational numbers, matrices, finite sums) and has just started learning Lean 4. Every standard mathematical definition and every Mathlib tool is introduced with an explicit textbook/paper or Mathlib entry point on first use, and every mathematical claim in this report corresponds to a Lean-verified declaration in `MathlibEven/V4/LatticeOrbitMinkowski.lean` (audited in `VerifyV4_52_1.lean`) or an explicit background literature citation.
 
 ### What Problem Are We Solving?
 
@@ -36,11 +35,11 @@ Even when $U = T_0 = \{(0,0), (1,0), (0,1)\}$ is the simplest possible unimodula
    - a **sharp phase transition**: zero blind spots for all $k$ when $m \in \{1, 2\}$, and non-empty blind spots starting at $m \ge 3$ `[Lean-Verified]`;
    - the **unified exact hole-count formula** for all $m \ge 1, k \ge 1$ via both a duplicate-free enumeration (`Nodup`) and Mathlib `Finset.card` / `Finset.Icc` `[Lean-Verified]`:
      $$|\mathrm{Hole}_k(S_m, T_0)| = \sum_{d=1}^{\min(k-1,\, m-2)} d(k - d)(m - 1 - d);$$
-   - two exact closed-form polynomial laws (asymptotic linear in $k$ for $k \ge m - 1$, transient cubic dual in $k$ for $2 \le k \le m - 1$) and the **exact time–shear duality symmetry** `[Lean-Verified]`:
+   - two exact closed-form polynomial laws (asymptotic linear in $k$ for $k \ge m - 1$, transient cubic dual in $k$ for $2 \le k \le m - 1$) and the **symmetry of the hole-count formula under $k \leftrightarrow m - 1$** (`parabolic_shear_closed_forms_and_duality`) `[Lean-Verified]`:
      $$|\mathrm{Hole}_k(S_m, T_0)| = |\mathrm{Hole}_{m-1}(S_{k+1}, T_0)| \qquad (\forall m \ge 2,\; k \ge 1).$$
 2. **Elliptic Finite-Order Rotations ($A^r = I$) & Boundary Contrasts (`M5`–`M7`)**:
-   - We prove the general **corner-monoid non-saturation permanent-hole obstruction theorem**: if a lattice offset $w_0$ lies in the shifted single-period convex hull yet outside the local additive corner monoid $\langle \bigcup_{j<r} (A^j U - v_j) \rangle_{\mathbb{N}}$, then a blind spot persists permanently for **all $k \ge r$** `[Lean-Verified]`.
-   - On the area-$1/2$ unimodular triangle $P_{\mathrm{tri}} = [(0,0), (1,1), (2,3)]$, we **refute** the naive symmetry conjecture "$-I \in \langle A \rangle \implies$ eventual healing" using both `rot90` (permanent hole for all $k \ge 4$) and `rot60` (permanent hole for all $k \ge 6$) `[Lean-Verified]`.
+   - We prove the **corner-monoid non-saturation permanent-hole obstruction** (`elliptic_corner_monoid_permanent_hole` — an orbit-sum transcription of the corner exceptional-set inclusion in Granville–Shakan–Walker 2023, `arXiv:2105.09181` §1 eq. (1.4)): if a lattice offset $w_0$ lies in the shifted single-period convex hull yet outside the local additive corner monoid $\langle \bigcup_{j<r} (A^j U - v_j) \rangle_{\mathbb{N}}$, then a blind spot persists permanently for **all $k \ge r$** `[Lean-Verified]`.
+   - On the area-$1/2$ unimodular triangle $P_{\mathrm{tri}} = [(0,0), (1,1), (2,3)]$, we give concrete examples showing that $-I \in \langle A \rangle$ does not force eventual healing, using both `rot90` (permanent hole for all $k \ge 4$) and `rot60` (permanent hole for all $k \ge 6$) (`rot90_and_rot60_permanent_holes_refute_negI_healing`) `[Lean-Verified]`.
    - We contrast these obstructions against a **positive elliptic healing example** ($S_1 \mathrm{rot}_{90} S_1^{-1}$ on $T_0$: hole $(1, 1)$ at $k = 2$, complete zero-hole healing at $k = 3$), a **non-unimodular boundary** ($2 I_2$ on $T_0$: $\det = 4$, modular-sieve hole $(1, 1)$ at $k = 2$), and a **proper-sublattice boundary** ($U_{\mathrm{diag}} = [(0,0), (1,1)]$ under `rot90`: checkerboard parity hole $(0, 1)$ for all $k \ge 2$) `[Lean-Verified]`.
 
 ---
@@ -66,9 +65,9 @@ Every item in the Stage 1 Mandatory Checklist (`M1`–`M8`) maps 1-to-1 to exact
 
 For readers with basic set theory who are new to Lean 4, here are the exact mathematical and Mathlib entry points for every standard notion used in this module:
 
-1. **Lattice Polytope & Integer Decomposition Property (IDP)**: A *lattice polytope* $P \subset \mathbb{R}^d$ is the convex hull of finitely many points in $\mathbb{Z}^d$. It has the **Integer Decomposition Property (IDP)** if for every $k \ge 1$, every lattice point in the $k$-th dilate $kP$ is a sum of $k$ lattice points in $P$ (see **Haase, Nill, Paffenholz & Santos (2008)**, *"Lattice points in Minkowski sums"*, *Electron. J. Combin.* 15(1), Note N11; **Fakhruddin (2002)**, `math.AG/0208178`; **Ogata (2006)**, *Interdiscip. Inform. Sci.* 12(2), 93–107) `[Cited-Verified]`.
-2. **Minkowski Sum & Normal Fan**: Given sets $A, B \subset \mathbb{R}^d$, their *Minkowski sum* is $A + B := \{a + b : a \in A,\; b \in B\}$. The *normal fan* of a convex polytope $P$ partitions the dual space into cones of linear functionals maximized at each face of $P$. In 2D, Fakhruddin (2002), Ogata (2006), and Haase–Nill–Paffenholz–Santos (2008) `[Cited-Verified]` proved that $(P \cap \mathbb{Z}^2) + (Q \cap \mathbb{Z}^2) = (P + Q) \cap \mathbb{Z}^2$ whenever the normal fan of $P$ refines that of $Q$.
-3. **Iterated Sumsets & Khovanskii Stabilization**: For a single finite set $B \subset \mathbb{Z}^d$, the $h$-fold iterated sumset $hB := B + \dots + B$ eventually fills all interior lattice points of $h\,\mathrm{conv}(B)$, leaving only fixed corner defects (**A. G. Khovanskii (1992)**; effective bounds established in **A. Granville & A. Walker (2021)** and **A. Granville, G. Shakan & A. Walker (2023)**, *"Effective Results on the Size and Structure of Sumsets"*, *Combinatorica*) `[Cited-Verified]`.
+1. **Lattice Polytope & Integer Decomposition Property (IDP)**: A *lattice polytope* $P \subset \mathbb{R}^d$ is the convex hull of finitely many points in $\mathbb{Z}^d$. It has the **Integer Decomposition Property (IDP)** if for every $k \ge 1$, every lattice point in the $k$-th dilate $kP$ is a sum of $k$ lattice points in $P$ (see **Haase, Nill, Paffenholz & Santos (2008)**, *"Lattice points in Minkowski sums"*, *Electron. J. Combin.* 15(1), Note N11; **Fakhruddin (2002)**, `math.AG/0208178`; **Ogata (2006)**, *Interdiscip. Inform. Sci.* 12(2), 93–107).
+2. **Minkowski Sum & Normal Fan**: Given sets $A, B \subset \mathbb{R}^d$, their *Minkowski sum* is $A + B := \{a + b : a \in A,\; b \in B\}$. The *normal fan* of a convex polytope $P$ partitions the dual space into cones of linear functionals maximized at each face of $P$. In 2D, Fakhruddin (2002), Ogata (2006), and Haase–Nill–Paffenholz–Santos (2008) proved that $(P \cap \mathbb{Z}^2) + (Q \cap \mathbb{Z}^2) = (P + Q) \cap \mathbb{Z}^2$ whenever the normal fan of $P$ refines that of $Q$.
+3. **Iterated Sumsets & Khovanskii Stabilization**: For a single finite set $B \subset \mathbb{Z}^d$, the $h$-fold iterated sumset $hB := B + \dots + B$ eventually coincides with the lattice coset $a_0 h + \Lambda_{B-B}$ inside $h\,\mathrm{conv}(B)$ away from fixed corner exceptional sets (**A. G. Khovanskii (1992)**; effective bounds and explicit corner-semigroup exceptional-set inclusions established in **A. Granville & A. Walker (2021)** and **A. Granville, G. Shakan & A. Walker (2023)**, *"Effective Results on the Size and Structure of Sumsets"*, *Combinatorica*, `arXiv:2105.09181` §1 eq. (1.4)).
 4. **2×2 Integer Matrices, Determinants & Unimodularity (`Mat2Z`, `Matrix.det`, `Matrix.mulVec`)**: Standard Mathlib types imported from `Mathlib.Data.Matrix.Mul` and `Mathlib.LinearAlgebra.Matrix.Determinant.Basic` (`Matrix (Fin 2) (Fin 2) ℤ`, `Matrix.det`, `Matrix.det_fin_two_of`, `Matrix.mulVec`, and matrix notation `!![a, b; c, d]`). A matrix $A \in M_2(\mathbb{Z})$ is *unimodular* ($\in \mathrm{SL}_2(\mathbb{Z})$) when $\det A = 1$.
 5. **Discrete-Time Linear Control Reachability (`stateRec`, `InReach`, L135–L147)**: Standard discrete-time attainable set for $x_{t+1} = A x_t + w_t$ with $x_0 = 0$ and $w_t \in U$ (MSC2020 `93B03`, `93C55`).
 6. **Rational Convex Combinations (`Rat` / `ℚ`, `InConvHullD`, `InConvReach`, L268–L276, L336)**: Standard Mathlib rational field `ℚ` imported from `Mathlib.Data.Rat.Defs`. Theorem `inConvReach_iff_rat` proves that our integer denominator-cleared formulation `InConvReach A U k p` is 100% equivalent to standard rational simplex weights $r_{j,i} \in \mathbb{Q}_{\ge 0}$ with $\sum_i r_{j,i} = 1$.
@@ -102,7 +101,7 @@ $$s_{\min}(x) := \frac{x(x - 1)}{2}, \qquad s_{\max}(k, x) := \frac{x(2k - 1 - x
 
 - **Theorem `shearMat_det` (L689)** `[Lean-Verified]`: `(shearMat m).det = 1` via Mathlib `Matrix.det_fin_two_of` (and `shearMat_pow` at L693 certifies `(shearMat m) ^ j = !![1, 0; j * m, 1]`).
 - **Lemma `sMax_sub_sMin` (L748)** `[Lean-Verified]`: For $x \le k$, $s_{\max}(k, x) - s_{\min}(x) = x(k - x)$ and $s_{\min}(x) \le s_{\max}(k, x)$.
-- **Lemma `exists_subset_sum_interval` (L764)** `[Lean-Verified]`: Every integer $s \in [s_{\min}(x), s_{\max}(k, x)]$ is the exact sum of $x$ distinct indices in $\mathrm{Fin}\,k$ (proved by induction on $k$, greedily omitting or including index $k$).
+- **Lemma `exists_subset_sum_interval` (L764)** `[Lean-Verified]`: Standard elementary fact that every integer $s \in [s_{\min}(x), s_{\max}(k, x)]$ is the exact sum of $x$ distinct indices in $\mathrm{Fin}\,k$ (proved by induction on $k$, greedily omitting or including index $k$).
 - **Lemma `weighted_index_bounds` (L866)** `[Lean-Verified]`: For any fractional-weight numerators $0 \le \alpha_j \le D$ with $\sum_{j<k} \alpha_j = D x$, the weighted index sum obeys the exact tight inequalities $D s_{\min}(x) \le \sum_{j<k} j \alpha_j \le D s_{\max}(k, x)$.
 - **Theorem `parabolic_shear_convReach_iff` (L957)** `[Lean-Verified]`: For every $m \ge 1$ and $k \ge 1$,
   $$(x, y) \in \widehat{\mathcal{R}}_k(S_m, T_0) \iff 0 \le x \le k \;\land\; m\,s_{\min}(x) \le y \le m\,s_{\max}(k, x) + (k - x).$$
@@ -147,7 +146,7 @@ together with the explicit enumeration list `shearHoleList m k` (L1385) and Math
      $$12 \cdot |\mathrm{shearHoleFinset}(m, k)| = m(m - 1)(m - 2)(2k - m + 1) \quad \text{i.e.}\quad \binom{m}{3}\!\left(k - \frac{m - 1}{2}\right).$$
   2. **Transient cubic dual law** ($2 \le k,\; k \le m - 1$):
      $$12 \cdot |\mathrm{shearHoleFinset}(m, k)| = (k + 1)k(k - 1)(2m - k - 2) \quad \text{i.e.}\quad \binom{k + 1}{3}\!\left(m - \frac{k + 2}{2}\right).$$
-  3. **Exact Time–Shear Duality** ($2 \le m,\; 1 \le k$):
+  3. **Symmetry of the hole-count formula under $k \leftrightarrow m - 1$** ($2 \le m,\; 1 \le k$):
      $$|\mathrm{shearHoleFinset}(m, k)| = |\mathrm{shearHoleFinset}(k + 1, m - 1)|.$$
 
 ### Concrete Proof Insight
@@ -162,7 +161,7 @@ At fixed $x \in \{1, \dots, k - 1\}$, there are $s_{\max}(k, x) - s_{\min}(x) = 
 
 Let $A \in M_2(\mathbb{Z})$ have finite order $r > 0$ (`A ^ r = 1`). Fix step-wise supporting vertices $v : \mathrm{Fin}\,r \to \mathbb{Z}^2$ with $v_j \in A^j U$, define the periodic corner trajectory `cornerBase hr v k := ∑ j : Fin k, v (j % r)` (L1661), and define the local corner monoid `InGenMonoid (CornerGen A U v)` generated by $\bigcup_{j < r} (A^j U - v_j)$ (L1648, L1665).
 
-- **Theorem `elliptic_corner_monoid_permanent_hole` (L1675)** `[Lean-Verified]`: If a lattice offset $w_0 \in \mathbb{Z}^2$ satisfies:
+- **Theorem `elliptic_corner_monoid_permanent_hole` (L1675)** `[Lean-Verified]` *(orbit-sum transcription of the corner exceptional-set inclusion in Granville–Shakan–Walker 2023, `arXiv:2105.09181` §1 eq. (1.4))*: If a lattice offset $w_0 \in \mathbb{Z}^2$ satisfies:
   1. $V_r + w_0 \in \widehat{\mathcal{R}}_r(A, U)$ (`InConvReach A U r (cornerBase hr v r + w0)`), and
   2. $w_0 \notin \mathrm{InGenMonoid}(\mathrm{CornerGen}\;A\;U\;v)$,
   then for **every horizon $k \ge r$**, $V_k + w_0$ is a permanent reachability blind spot (`InHole A U k (cornerBase hr v k + w0)`).
@@ -175,11 +174,11 @@ Two clean steps make the obstruction work for all $k \ge r$ simultaneously:
 
 ---
 
-## 8. Section 6 (`M6`): Explicit Refutation of "$-I \in \langle A \rangle \implies$ Eventual Healing"
+## 8. Section 6 (`M6`): Examples Showing $-I \in \langle A \rangle$ Does Not Force Eventual Healing
 
 ### Statement (`L1764`–`L1946`)
 
-A tempting heuristic is that whenever an elliptic matrix $A \in \mathrm{SL}_2(\mathbb{Z})$ generates central inversion ($-I \in \langle A \rangle$), the orbit Minkowski sum becomes centrally symmetric after one period and might therefore heal all holes in finite time. We refute this conjecture on the area-$1/2$ unimodular lattice triangle `P_tri = [(0, 0), (1, 1), (2, 3)]` (L1770) using both canonical finite-order rotations:
+One might ask whether whenever an elliptic matrix $A \in \mathrm{SL}_2(\mathbb{Z})$ generates central inversion ($-I \in \langle A \rangle$), the resulting central symmetry after one period forces all reachability holes to heal in finite time (a self-posed test question, not a literature conjecture). We construct concrete counterexamples on the area-$1/2$ unimodular lattice triangle `P_tri = [(0, 0), (1, 1), (2, 3)]` (L1770) using both canonical finite-order rotations:
 - `rot90 := !![0, -1; 1, 0]` (`rot90_props`, L1773: $\det = 1$, $\mathrm{rot}_{90}^2 = -1$, $\mathrm{rot}_{90}^4 = 1$) `[Lean-Verified]`;
 - `rot60 := !![0, -1; 1, 1]` (`rot60_props`, L1783: $\det = 1$, $\mathrm{rot}_{60}^3 = -1$, $\mathrm{rot}_{60}^6 = 1$) `[Lean-Verified]`.
 
@@ -207,33 +206,33 @@ A tempting heuristic is that whenever an elliptic matrix $A \in \mathrm{SL}_2(\m
 
 ## 10. Verification & Hygiene Certificate (`M8`)
 
-- **Full Library Build**: `lake build MathlibEven` succeeded cleanly (`Build completed successfully (5125 jobs)`, **0 errors, 0 warnings**) `[Lean-Verified]`.
+- **Full Library Build**: `lake build MathlibEven` succeeded cleanly (**0 errors, 0 warnings**) `[Lean-Verified]`.
 - **Comprehensive Axiom Audit (`VerifyV4_52_1.lean`)**: `lake env lean VerifyV4_52_1.lean` exited with code 0; **all 52/52** main theorems and supporting lemmas depend strictly on subsets of `[propext, Classical.choice, Quot.sound]` `[Lean-Verified]`.
 - **Static Hygiene Scan**: `0 sorry`, `0 admit`, `0 native_decide`, `0` custom `axiom`, `0 unsafe`, `0` dead definitions (every `def`/`abbrev`/`inductive` referenced at least 5 times in non-comment code), `0` local absolute-path leaks, and `0` non-English characters `[Lean-Verified]`.
 
 ---
 
-## 11. Originality Input Packet (for Stage 2 Live Originality Assessment)
+## 11. Originality Input Packet & Literature Separation
 
 ### 11.1 Core Formalized Claims & Exact Hypotheses
 
 | Claim ID | Exact Hypotheses | Exact Conclusion | Core Proof Idea & Key Reusable Lemmas |
 |---|---|---|---|
 | **C1 (`M1`)** | Any $A \in M_2(\mathbb{Z})$, finite $U \subset \mathbb{Z}^2$, $k \in \mathbb{N}$, $p \in \mathbb{Z}^2$ | `InReach A U k p ↔ ∃ w, stateRec A w = p`; `InReach → InConvReach`; `InConvReach ↔` explicit `ℚ` simplex weights; `¬ InHole 1 T0 k p` | Index reversal (`inReach_iff_state_recurrence`), common denominator clearing in `ℚ` (`inConvReach_iff_rat`), supporting half-planes (`inConvReach_dot_le`). |
-| **C2 (`M2`–`M3`)** | Parabolic shear $S_m = \begin{pmatrix} 1 & 0 \\ m & 1 \end{pmatrix}$ on $T_0$, any $m \ge 1, k \ge 1$ | $\det S_m = 1$; exact strip iff for $\widehat{\mathcal{R}}_k$; exact arithmetic iff for $\mathcal{R}_k$; exact hole iff ($0 < x < k, s_{\min} \le s < s_{\max}, k - x < r < m$); zero holes for $m \in \{1, 2\}$, $\forall k \in \mathbb{N}$ | Extremal index bounds (`weighted_index_bounds`) + Subset-Sum-Interval Lemma (`exists_subset_sum_interval`) + Euclidean remainder sieve. |
-| **C3 (`M4`)** | Parabolic shear $S_m$ on $T_0$, all $m \ge 1, k \ge 1$ (duality: $m \ge 2, k \ge 1$) | Duplicate-free `shearHoleList` & `Finset.card` of `shearHoleFinset` equal $\sum_{d=1}^{\min(k-1,m-2)} d(k-d)(m-1-d)$; exact asymptotic linear & transient cubic polynomials; exact time–shear duality $|\mathrm{Hole}_k(S_m, T_0)| = |\mathrm{Hole}_{m-1}(S_{k+1}, T_0)|$ | Reversal bijection $d = k - x$ (`Finset.sum_nbij`) + master summation identity (`twelve_mul_shearHoleSum_Icc`). |
-| **C4 (`M5`–`M6`)** | Any $A \in M_2(\mathbb{Z})$ with $A^r = 1$ ($r > 0$), $v_j \in A^j U$, $V_r + w_0 \in \widehat{\mathcal{R}}_r$, $w_0 \notin \mathrm{InGenMonoid}(\mathrm{CornerGen}\;A\;U\;v)$ | Permanent blind spot `InHole A U k (V_k + w_0)` for **all $k \ge r$**; explicit refutation of "$-I \in \langle A \rangle \implies$ healing" via `rot90` ($k \ge 4$) and `rot60` ($k \ge 6$) on `P_tri` | Periodic vertex padding + additive corner-monoid subtraction (`elliptic_corner_monoid_permanent_hole`) + linear-energy monoid invariants. |
+| **C2 (`M2`–`M3`)** | Parabolic shear $S_m = \begin{pmatrix} 1 & 0 \\ m & 1 \end{pmatrix}$ on $T_0$, any $m \ge 1, k \ge 1$ | $\det S_m = 1$; exact strip iff for $\widehat{\mathcal{R}}_k$; exact arithmetic iff for $\mathcal{R}_k$; exact hole iff ($0 < x < k, s_{\min} \le s < s_{\max}, k - x < r < m$); zero holes for $m \in \{1, 2\}$, $\forall k \in \mathbb{N}$ | Extremal index bounds (`weighted_index_bounds`) + standard subset-sum interval lemma (`exists_subset_sum_interval`) + Euclidean remainder sieve. |
+| **C3 (`M4`)** | Parabolic shear $S_m$ on $T_0$, all $m \ge 1, k \ge 1$ (symmetry: $m \ge 2, k \ge 1$) | Duplicate-free `shearHoleList` & `Finset.card` of `shearHoleFinset` equal $\sum_{d=1}^{\min(k-1,m-2)} d(k-d)(m-1-d)$; exact asymptotic linear & transient cubic polynomials; symmetry of the hole-count formula under $k \leftrightarrow m - 1$: $|\mathrm{Hole}_k(S_m, T_0)| = |\mathrm{Hole}_{m-1}(S_{k+1}, T_0)|$ | Reversal bijection $d = k - x$ (`Finset.sum_nbij`) + master summation identity (`twelve_mul_shearHoleSum_Icc`). |
+| **C4 (`M5`–`M6`)** | Any $A \in M_2(\mathbb{Z})$ with $A^r = 1$ ($r > 0$), $v_j \in A^j U$, $V_r + w_0 \in \widehat{\mathcal{R}}_r$, $w_0 \notin \mathrm{InGenMonoid}(\mathrm{CornerGen}\;A\;U\;v)$ | Permanent blind spot `InHole A U k (V_k + w_0)` for **all $k \ge r$**; explicit examples showing $-I \in \langle A \rangle$ does not force eventual healing via `rot90` ($k \ge 4$) and `rot60` ($k \ge 6$) on `P_tri` | Periodic vertex padding + additive corner-monoid subtraction (`elliptic_corner_monoid_permanent_hole`, orbit-sum transcription of GSW 2023 §1 eq. (1.4)) + linear-energy monoid invariants. |
 | **C5 (`M7`)** | `s1Rot90` on `T0`, `twoId` on `T0`, `rot90` on `U_diag` | Hole at $k=2$ & full healing at $k=3$ for `s1Rot90`; non-unimodular hole at $k=2$ for `2 I_2`; permanent parity hole for all $k \ge 2$ on `U_diag` | Supporting half-plane bounding box + kernel-verified finite witness search (`decide`) + mod-2 coordinate-sum invariant. |
 
-### 11.2 Mathlib / Public Lean 4 Overlap Self-Check
+### 11.2 Mathlib / Public Lean 4 Overlap Note
 
-- **Result**: **No overlap found within the scope of this search.** Core Mathlib4 (`v4.37.0-rc1`) has no formalized lattice-polytope orbit Minkowski sum hole theory, parabolic shear reachability blind-spot formulas, or finite-order corner-monoid reachability obstruction library. Our formalization integrates directly with Mathlib's `Matrix`, `Matrix.det`, `Matrix.mulVec`, `Finset.sum`, `Finset.card`, `Finset.Icc`, and `Rat` (`ℚ`).
+- Core Mathlib4 (`v4.37.0-rc1`) has no formalized lattice-polytope orbit Minkowski sum hole theory, parabolic shear reachability blind-spot formulas, or finite-order corner-monoid reachability obstruction library. Our formalization integrates directly with Mathlib's `Matrix`, `Matrix.det`, `Matrix.mulVec`, `Finset.sum`, `Finset.card`, `Finset.Icc`, and `Rat` (`ℚ`).
 
-### 11.3 Explicit Credit Separation & Prior Art (`[Cited-Verified]`)
+### 11.3 Explicit Credit Separation & Prior Art
 
-To maintain strict scholarly separation between established theorems and our cross-domain contributions:
-- **Static 2D lattice-polygon Minkowski sum surjectivity / IDP**: **N. Fakhruddin (2002)** (`math.AG/0208178`), **S. Ogata (2006)** (*Interdiscip. Inform. Sci.* 12(2), 93–107), and **C. Haase, B. Nill, A. Paffenholz & F. Santos (2008)** (*Electron. J. Combin.* 15(1), Note N11, arXiv:0711.4393) `[Cited-Verified]` established static two-term Minkowski sum surjectivity $(P \cap \mathbb{Z}^2) + (Q \cap \mathbb{Z}^2) = (P + Q) \cap \mathbb{Z}^2$ under normal-fan compatibility. Our `identity_T0_zero_holes_all_k` is the static baseline, while our main results investigate **dynamic matrix-orbit** Minkowski sums where normal fans rotate or fracture at every step.
-- **Static iterated sumset ($hB$) interior filling**: **A. G. Khovanskii (1992)**, **A. Granville & A. Walker (2021)**, and **A. Granville, G. Shakan & A. Walker (2023)** (*Combinatorica*, *"Effective Results on the Size and Structure of Sumsets"*) `[Cited-Verified]` proved that static iterated sumsets $hB$ eventually fill all interior lattice points of $h\,\mathrm{conv}(B)$, leaving only corner defects. For an **elliptic** matrix $A$ of finite order $r$, grouping into full-period blocks $B = \mathcal{R}_r(A, U)$ reduces the **positive** interior-healing direction to Khovanskii / Granville–Shakan–Walker—which we explicitly credit and do **not** claim as original.
-- **Substantive contributions of this module**:
-  1. **Aperiodic time-varying parabolic shears $S_m$** lie completely outside the static $hB$ framework (the sheared edge direction $(1, jm)$ never repeats): we machine-prove the unified exact hole-count formula $\sum_{d=1}^{\min(k-1, m-2)} d(k-d)(m-1-d)$, the sharp $m \in \{1, 2\}$ phase transition, the two-regime linear/cubic closed forms, and the exact time–shear duality $|\mathrm{Hole}_k(S_m, T_0)| = |\mathrm{Hole}_{m-1}(S_{k+1}, T_0)|$.
-  2. Within discrete-time linear reachability (`93B03/93C55`), we machine-prove the general finite-order unimodular corner-monoid permanent-hole obstruction theorem and explicitly falsify the natural symmetry conjecture "$-I \in \langle A \rangle \implies$ finite-step healing" via both `rot90` and `rot60` on $P_{\mathrm{tri}}$.
+To maintain strict scholarly separation between established theorems and our formalization (v5.1 audit status: Provisional Tier 2 (Remediation Pending); see v5.1 Audit Notice above):
+- **Static 2D lattice-polygon Minkowski sum surjectivity / IDP**: **N. Fakhruddin (2002)** (`math.AG/0208178`), **S. Ogata (2006)** (*Interdiscip. Inform. Sci.* 12(2), 93–107), and **C. Haase, B. Nill, A. Paffenholz & F. Santos (2008)** (*Electron. J. Combin.* 15(1), Note N11, `arXiv:0711.4393`) established static two-term Minkowski sum surjectivity $(P \cap \mathbb{Z}^2) + (Q \cap \mathbb{Z}^2) = (P + Q) \cap \mathbb{Z}^2$ under normal-fan compatibility. Our `identity_T0_zero_holes_all_k` is the static baseline, while our main results investigate **dynamic matrix-orbit** Minkowski sums where normal fans rotate or fracture at every step.
+- **Static iterated sumset ($hB$) structure & corner exceptional sets**: **A. G. Khovanskii (1992)**, **A. Granville & A. Walker (2021)**, and **A. Granville, G. Shakan & A. Walker (2023)** (*Combinatorica*, *"Effective Results on the Size and Structure of Sumsets"*, `arXiv:2105.09181` §1 eq. (1.4)) proved that static iterated sumsets $hB$ eventually agree with the lattice coset $a_0 h + \Lambda_{B-B}$ inside $h\,\mathrm{conv}(B)$ away from fixed corner exceptional sets governed by the local corner semigroups. For an **elliptic** matrix $A$ of finite order $r$, grouping into full-period blocks $B = \mathcal{R}_r(A, U)$ connects both the positive interior-healing direction and the corner-monoid permanent-hole inclusion `M5` directly to Khovanskii / Granville–Shakan–Walker—which we explicitly credit here.
+- **Scope of formalized results in this module**:
+  1. **Aperiodic time-varying parabolic shears $S_m$** (outside the static $hB$ framework because the sheared edge direction $(1, jm)$ never repeats): the unified exact hole-count formula $\sum_{d=1}^{\min(k-1, m-2)} d(k-d)(m-1-d)$, the $m \in \{1, 2\}$ zero-hole threshold, the two-regime linear/cubic closed forms, and the symmetry of the hole-count formula under $k \leftrightarrow m - 1$: $|\mathrm{Hole}_k(S_m, T_0)| = |\mathrm{Hole}_{m-1}(S_{k+1}, T_0)|$.
+  2. Within discrete-time linear reachability (`93B03/93C55`), the finite-order unimodular corner-monoid permanent-hole obstruction (`M5`, transcribing GSW 2023 §1 eq. (1.4) to orbit sums) and concrete examples showing that $-I \in \langle A \rangle$ does not force eventual healing via both `rot90` and `rot60` on $P_{\mathrm{tri}}$ (`M6`).

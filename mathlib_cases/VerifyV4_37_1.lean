@@ -2,7 +2,7 @@ import MathlibProject.V4.RootSystemZeroEntropy
 
 /-!
 # Axiom Audit for R11 (`37-1`): Root-System Reflection Representations, Langlands Duality,
-and Combinatorial Zero-Entropy Rigidity
+and Combinatorial Zero-Entropy Characterization
 
 This script prints the exact axiom dependencies of all 10 main theorems (`M1`–`M9b`) and all
 supporting key lemmas in `MathlibProject.V4.RootSystemZeroEntropy`. Every declaration must
@@ -66,14 +66,16 @@ depend strictly on a subset of `[propext, Classical.choice, Quot.sound]`.
 #print axioms RootSystemZeroEntropy.m2ToMat_wordG2
 #print axioms RootSystemZeroEntropy.g2_and_b2_exact_root_entropy_census
 
--- Section 7: M9a Sharp Failure Boundaries on `Matrix (Fin 2) (Fin 2) ℚ`
+-- Section 7: M9a Necessity Counterexamples on `Matrix (Fin 2) (Fin 2) ℚ`
 #print axioms RootSystemZeroEntropy.rational_and_nonunimodular_failure_boundaries
 
--- Section 8: M9b Pattern-Containment Non-Closure & Universal Layered-Permutation Rigidity
+-- Section 8: M9b Pattern-Containment Non-Closure & Universal 2-Level Layered-Permutation Characterization
 #print axioms RootSystemZeroEntropy.layerLo_spec
 #print axioms RootSystemZeroEntropy.layerHi_go_spec
 #print axioms RootSystemZeroEntropy.layerHi_spec
 #print axioms RootSystemZeroEntropy.layer_endpoints_unique
 #print axioms RootSystemZeroEntropy.layeredPerm_invol
+#print axioms RootSystemZeroEntropy.layeredPerm_injective
+#print axioms RootSystemZeroEntropy.layeredPerm_twoLevel_blockUpperSignedPerm
 #print axioms RootSystemZeroEntropy.layeredPerm_isBlockUpperSignedPerm
 #print axioms RootSystemZeroEntropy.pattern_containment_nonclosure_and_layered_class

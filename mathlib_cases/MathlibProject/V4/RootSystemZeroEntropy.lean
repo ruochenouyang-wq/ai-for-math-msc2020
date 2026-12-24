@@ -11,12 +11,12 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 
 /-!
-# Root-System Reflection Representations, Langlands Duality, and Combinatorial Zero-Entropy Rigidity
+# Root-System Reflection Representations, Langlands Duality, and Combinatorial Zero-Entropy Consolidation
 
-This file provides a self-contained Lean 4 + Mathlib formalization of the cross-domain bridge
-linking 1D interval-dynamics connect-the-dots transition matrices (`37E15`), Weyl group reflection
-representations of root systems (`20F55`), and nonnegative integer matrix zero-entropy rigidity
-(`15B36`).
+This file provides a Lean 4 + Mathlib expository consolidation and formalization linking
+1D interval-dynamics connect-the-dots transition matrices (`37E15`, Misiurewicz–Nitecki 1991),
+Weyl group reflection representations (`20F55`), and classical Frobenius SCC / nonnegative integer
+matrix zero-entropy corollaries (`15B36`, Berman–Plemmons 1994; Lind–Marcus 1995).
 
 ## Main Theorems
 
@@ -36,18 +36,18 @@ representations of root systems (`20F55`), and nonnegative integer matrix zero-e
 5. `parabolic_permutation_normal_form_and_trace_bound` (**M5**): Explicit sorting permutation
    `perm : Equiv.Perm (Fin r)` conjugating any zero-entropy `R ∈ GL_r(ℤ)` into block-upper-triangular
    signed-permutation normal form, plus `∀ k i, (|R|^k) i i ≤ 1` and `∀ k, tr(|R|^k) ≤ r`.
-6. `a3_s4_full_census_and_asymmetries` (**M6**): Complete 24-element `A_3 = S_4` census,
+6. `a3_s4_full_census_and_asymmetries` (**M6**): Verified 24-element `A_3 = S_4` census,
    positive-entropy inverse spectral asymmetry with `Matrix.charpoly`, parabolic flag `(3,4,1,2)`,
    and conjugation non-invariance.
-7. `b3_c3_langlands_duality_and_census` (**M7**): Complete 48-element `B_3 / C_3` Langlands duality
-   and census with `Matrix.charpoly` witnesses.
-8. `g2_and_b2_exact_root_entropy_census` (**M8**): Complete rank-2 `B_2` (`8`) and exceptional `G_2`
+7. `b3_c3_langlands_duality_and_census` (**M7**): Verified 48-element `B_3 / C_3` Langlands duality
+   and census with `Matrix.charpoly` witnesses and semantic submultiplicativity bridges for both `B_3` and `C_3`.
+8. `g2_and_b2_exact_root_entropy_census` (**M8**): Verified rank-2 `B_2` (`8`) and exceptional `G_2`
    (`12`) censuses with `Matrix.charpoly` witnesses.
 9. `rational_and_nonunimodular_failure_boundaries` (**M9a**): Native `Matrix (Fin 2) (Fin 2) ℚ`
-   integrality failure (`R = (1/2) [[1,1],[-1,1]]`) and `det = 2` non-unimodular failure.
+   integrality counterexample (`R = (1/2) [[1,1],[-1,1]]`) and `det = 2` non-unimodular counterexample.
 10. `pattern_containment_nonclosure_and_layered_class` (**M9b**): Pattern-containment non-closure
-    (`(3,4,1,2) ∈ Z_4` containing `(2,3,1) ∉ Z_3`) versus universal 2-level rigidity of all `2^m`
-    layered permutations.
+    (`(3,4,1,2) ∈ Z_4` containing `(2,3,1) ∉ Z_3`) versus universal 2-level characterization of all `2^m`
+    layered permutations (with injectivity and `Fintype.card (Fin m → Bool) = 2 ^ m`).
 -/
 
 @[expose] public section
@@ -511,7 +511,7 @@ theorem entrywise_submultiplicativity_and_equality_char :
     (anRepMatrix_hasRowSigns π) (anRepMatrix_hasRowSigns σ)
     (by rw [← hbridge.2.1 σ π]; exact anRepMatrix_hasRowSigns _) hnzσ
 
-/-! ## Section 3: Crown Theorem — $\mathrm{GL}_r(\mathbb{Z})$ Combinatorial Zero-Entropy Rigidity (M4) -/
+/-! ## Section 3: Discrete $\mathrm{GL}_r(\mathbb{Z})$ Combinatorial Zero-Entropy Characterization (M4) -/
 
 /-- Directed reachability in the support graph of `M : Matrix (Fin r) (Fin r) ℕ`
 (edge `u → v` iff `0 < M u v`). -/
@@ -809,7 +809,7 @@ lemma blockUpperSignedPerm_inv {r : ℕ} {R S : Matrix (Fin r) (Fin r) ℤ}
     exact False.elim (hnot (Finset.mem_univ k))
 
 /-- **Main Theorem 4 (`gl_r_z_zero_entropy_rigidity`, M4)**:
-Pure discrete crown-jewel rigidity theorem on `GL_r(ℤ)`:
+Discrete `GL_r(ℤ)` Frobenius-SCC / block-upper-triangular corollary:
 for every dimension `r` and every `R, S : Matrix (Fin r) (Fin r) ℤ` with `R * S = 1` and
 `S * R = 1`, the following three conditions are pairwise equivalent:
 - (a) `CombZeroEntropy (matAbs R)`,
@@ -1813,7 +1813,7 @@ def s4Mats : List M3 := [
 ]
 
 /-- **Main Theorem 6 (`a3_s4_full_census_and_asymmetries`, M6)**:
-Complete verified census of `A_3 = S_4` (`24` permutations, `576` pairs) with native
+Verified census of `A_3 = S_4` (`24` permutations, `576` pairs) with native
 `Matrix.charpoly` witnesses:
 1. All `24` elements are distinct with exact inverses `invPerm4`;
 2. Exactly `12 / 24` satisfy `CombZeroEntropy`, with `0` inverse mismatches;
@@ -1833,7 +1833,7 @@ theorem a3_s4_full_census_and_asymmetries :
     ((s4List.filter (fun p => isCombZeroEntropy3 (connectTheDotsMatrix (perm4 p)))).length = 12 ∧
       ∀ p ∈ s4List, CombZeroEntropy (connectTheDotsMatrix (perm4 p)) ↔
         CombZeroEntropy (connectTheDotsMatrix (perm4 (invPerm4 p)))) ∧
-    (countPairs s4Mats s4Mats m3SubmultEqBool = 116 ∧
+    (s4List.map s4ToM3 = s4Mats ∧ countPairs s4Mats s4Mats m3SubmultEqBool = 116 ∧
       ∀ p ∈ s4List, ∀ q ∈ s4List,
         m3SubmultEqBool (s4ToM3 p) (s4ToM3 q) = true ↔
         connectTheDotsMatrix (perm4 q ∘ perm4 p) =
@@ -1952,7 +1952,7 @@ theorem a3_s4_full_census_and_asymmetries :
     rw [h00, h01, h02, h10, h11, h12, h20, h21, h22]
     simp only [Int.reduceAdd, Int.reduceSub, Int.reduceMul, map_one, map_neg]
     ring
-  refine ⟨⟨by decide, by decide, hinv⟩, ⟨by decide, hze_inv⟩, ⟨by decide, hsub_iff⟩, ?_, ?_, ?_⟩
+  refine ⟨⟨by decide, by decide, hinv⟩, ⟨by decide, hze_inv⟩, ⟨hmap, by decide, hsub_iff⟩, ?_, ?_, ?_⟩
   · refine ⟨?_, ?_, by decide, hcp_2431, hcp_4132, by decide, by decide⟩
     · rw [← isCombZeroEntropy3_iff]; decide
     · rw [← isCombZeroEntropy3_iff]; decide
@@ -1970,10 +1970,12 @@ theorem a3_s4_full_census_and_asymmetries :
 
 /-! ## Section 6: Exact $B_3 / C_3$ Langlands Duality Census (M7) & $B_2 / G_2$ Censuses (M8) -/
 
-/-- Bourbaki Cartan matrix for `B_3`: `[[2,-2,0],[-1,2,-1],[0,-1,2]]`. -/
+/-- Cartan matrix for `B_3`: `[[2,-2,0],[-1,2,-1],[0,-1,2]]` (orders the short root at index `0`,
+reversed relative to Bourbaki Plate II numbering). -/
 def m3CartanB3 : M3 := ⟨2, -2, 0, -1, 2, -1, 0, -1, 2⟩
 
-/-- Bourbaki Cartan matrix for `C_3`: transpose of `B_3`, `[[2,-1,0],[-2,2,-1],[0,-1,2]]`. -/
+/-- Cartan matrix for `C_3`: transpose of `B_3`, `[[2,-1,0],[-2,2,-1],[0,-1,2]]` (orders the long root at index `0`,
+reversed relative to Bourbaki Plate II numbering). -/
 def m3CartanC3 : M3 := ⟨2, -1, 0, -2, 2, -1, 0, -1, 2⟩
 
 def cartanB3 : Matrix (Fin 3) (Fin 3) ℤ := m3ToMat m3CartanB3
@@ -2093,13 +2095,13 @@ def c3Mats : List M3 := [
 ]
 
 /-- **Main Theorem 7 (`b3_c3_langlands_duality_and_census`, M7)**:
-Complete verified `B_3 / C_3` Langlands duality and 48-element Weyl group census with native
+Verified `B_3 / C_3` Langlands duality and 48-element Weyl group census with native
 `Matrix.charpoly` witnesses:
 1. `cartanC3 = cartanB3ᵀ`, `D * cartanB3 = cartanB3ᵀ * D`, all-power trace isospectrality,
    and exact zero-entropy duality across all Weyl words `w`;
-2. Complete 48-element group closure and universal row-sign coherence for both `W(B_3)` and `W(C_3)`;
+2. Closed 48-element reflection-matrix lists and universal row-sign coherence for both `W(B_3)` and `W(C_3)`;
 3. Exactly `18 / 48` zero-entropy elements in both `B_3` and `C_3`, with `0` inverse mismatches;
-4. Exactly `236 / 2304` submultiplicativity equality pairs in both `B_3` and `C_3`;
+4. Exactly `236 / 2304` submultiplicativity equality pairs in both `B_3` and `C_3`, with semantic bridges for both `b3Mats` and `c3Mats`;
 5. Explicit Coxeter word `[0, 1, 2]` vs inverse `[2, 1, 0]` native `Matrix.charpoly`:
    `X^3 - 2*X^2 - 1` for both `|R_{B_3}([0,1,2])|` and `|R_{C_3}([0,1,2])|`,
    versus `X^3 - 2*X^2 - 2*X - 1` for `|R_{B_3}([2,1,0])|`. -/
@@ -2123,9 +2125,12 @@ theorem b3_c3_langlands_duality_and_census :
         CombZeroEntropy (matAbs (weylWordMat cartanB3 w.reverse))) ∧
     (countPairs b3Mats b3Mats m3SubmultEqBool = 236 ∧
       countPairs c3Mats c3Mats m3SubmultEqBool = 236 ∧
-      ∀ A ∈ b3Mats, ∀ B ∈ b3Mats,
+      (∀ A ∈ b3Mats, ∀ B ∈ b3Mats,
         m3SubmultEqBool A B = true ↔
         matAbs (m3ToMat A * m3ToMat B) = matAbs (m3ToMat A) * matAbs (m3ToMat B)) ∧
+      (∀ A ∈ c3Mats, ∀ B ∈ c3Mats,
+        m3SubmultEqBool A B = true ↔
+        matAbs (m3ToMat A * m3ToMat B) = matAbs (m3ToMat A) * matAbs (m3ToMat B))) ∧
     (m3WordB3 [0, 1, 2] = ⟨1, 1, 0, 0, 0, 1, -2, -1, -1⟩ ∧
       m3WordC3 [0, 1, 2] = ⟨1, 2, 0, 0, 0, 1, -1, -1, -1⟩ ∧
       (matCastInt (matAbs (weylWordMat cartanB3 [0, 1, 2]))).charpoly = X ^ 3 - 2 * X ^ 2 - 1 ∧
@@ -2183,6 +2188,37 @@ theorem b3_c3_langlands_duality_and_census :
     have hAok := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp hrsB A hA)
     have hBok := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp hrsB B hB)
     have hABok := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp hrsB (m3Mul A B) (hmul_closedB A hA B hB))
+    exact m3SubmultEqBool_iff A B hAok.1 hBok.1 hABok.1 hBok.2
+  have hmul_closedC : ∀ A ∈ c3Mats, ∀ B ∈ c3Mats, m3Mul A B ∈ c3Mats := by
+    have hmul_word : ∀ (w : List (Fin 3)) (A : M3), A ∈ c3Mats → m3Mul A (m3WordC3 w) ∈ c3Mats := by
+      intro w
+      induction w with
+      | nil =>
+        intro A hA
+        have h1 : m3Mul A m3One = A := by
+          apply m3ToMat_inj
+          have hI : m3ToMat m3One = 1 := m3ToMat_wordC3 []
+          rw [m3ToMat_mul, hI, mul_one]
+        simpa [m3WordC3, h1] using hA
+      | cons k ks ih =>
+        intro A hA
+        have hassoc : m3Mul A (m3Mul (m3WordC3 ks) (m3SimpleReflC3 k)) =
+            m3Mul (m3Mul A (m3WordC3 ks)) (m3SimpleReflC3 k) := by
+          apply m3ToMat_inj
+          simp only [m3ToMat_mul, Matrix.mul_assoc]
+        simp only [m3WordC3, hassoc]
+        exact hcloseC _ (ih A hA) k
+    intro A hA B hB
+    rw [← hmapC] at hB
+    rcases List.mem_map.mp hB with ⟨w, _, rfl⟩
+    exact hmul_word w A hA
+  have hsubC_iff : ∀ A ∈ c3Mats, ∀ B ∈ c3Mats,
+      m3SubmultEqBool A B = true ↔
+      matAbs (m3ToMat A * m3ToMat B) = matAbs (m3ToMat A) * matAbs (m3ToMat B) := by
+    intro A hA B hB
+    have hAok := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp hrsC A hA)
+    have hBok := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp hrsC B hB)
+    have hABok := Bool.and_eq_true _ _ |>.mp (List.all_eq_true.mp hrsC (m3Mul A B) (hmul_closedC A hA B hB))
     exact m3SubmultEqBool_iff A B hAok.1 hBok.1 hABok.1 hBok.2
   have hcpB012 :
       (matCastInt (matAbs (weylWordMat cartanB3 [0, 1, 2]))).charpoly = X ^ 3 - 2 * X ^ 2 - 1 := by
@@ -2242,7 +2278,7 @@ theorem b3_c3_langlands_duality_and_census :
           ⟨by decide, by decide, fun w _ => by
              have hinv := weylWordMat_inv cartanB3 hdiag w
              exact (gl_r_z_zero_entropy_rigidity _ _ hinv.1 hinv.2).2⟩,
-          ⟨by decide, by decide, hsubB_iff⟩,
+          ⟨by decide, by decide, hsubB_iff, hsubC_iff⟩,
           ⟨by decide, by decide, hcpB012, hcpC012, hcpB210⟩⟩
 
 /-- Rank-2 Cartan matrices for `B_2` and exceptional `G_2`. -/
@@ -2298,12 +2334,12 @@ def b2Mats : List M2 := b2Words.map m2WordB2
 def g2Mats : List M2 := g2Words.map m2WordG2
 
 /-- **Main Theorem 8 (`g2_and_b2_exact_root_entropy_census`, M8)**:
-Complete verified rank-2 root-system censuses for `B_2` (`|W| = 8`) and exceptional `G_2`
+Verified rank-2 root-system censuses for `B_2` (`|W| = 8`) and exceptional `G_2`
 (`|W| = 12`) with native `Matrix.charpoly` witnesses:
-1. Complete group closure (`8` distinct elements for `B_2`, `12` distinct elements for `G_2`), all row-sign-coherent;
+1. Closed reflection-matrix lists (`8` distinct elements for `B_2`, `12` distinct elements for `G_2`), all row-sign-coherent;
 2. Exact zero-entropy counts: `6 / 8` in `W(B_2)` and `6 / 12` in `W(G_2)`, with `0` inverse mismatches;
 3. Positive-entropy Coxeter elements `[1, 0]`:
-   - `B_2`: `R_{B_2}([1,0]) = [[-1,-1],[2,1]]`, `charpoly = X^2 - 2*X - 1` (silver ratio), failing `CombZeroEntropy`;
+   - `B_2`: `R_{B_2}([1,0]) = [[-1,-1],[2,1]]`, `charpoly = X^2 - 2*X - 1`, failing `CombZeroEntropy`;
    - `G_2`: `R_{G_2}([1,0]) = [[-1,-1],[3,2]]`, `charpoly = X^2 - 3*X - 1`, failing `CombZeroEntropy`. -/
 theorem g2_and_b2_exact_root_entropy_census :
     (b2Mats.length = 8 ∧ b2Mats.Nodup ∧
@@ -2375,22 +2411,22 @@ theorem g2_and_b2_exact_root_entropy_census :
            by decide, hcpG2,
            by rw [← m2ToMat_wordG2, ← isCombZeroEntropy2_iff]; decide⟩⟩
 
-/-! ## Section 7: Sharp Failure Boundaries on Native `Matrix (Fin 2) (Fin 2) ℚ` (M9a) -/
+/-! ## Section 7: Necessity Counterexamples on Native `Matrix (Fin 2) (Fin 2) ℚ` (M9a) -/
 
 /-- **Main Theorem 9 (`rational_and_nonunimodular_failure_boundaries`, M9a)**:
-Both integrality and unimodularity (`R, R⁻¹ ∈ GL_r(ℤ)`) are sharp in Theorem 4, verified
+Both integrality and unimodularity (`R, R⁻¹ ∈ GL_r(ℤ)`) are necessary in Theorem 4, verified
 directly on native `Matrix (Fin 2) (Fin 2) ℚ` and `Matrix (Fin 2) (Fin 2) ℤ`:
-1. **Integrality failure (`GL_2(ℚ) \ GL_2(ℤ)`)**: Take
+1. **Integrality counterexample (`GL_2(ℚ) \ GL_2(ℤ)`)**: Take
    `R = !![(1/2 : ℚ), 1/2; -1/2, 1/2]` and `Rinv = !![(1 : ℚ), -1; 1, 1]`:
    - `R * Rinv = 1` and `Rinv * R = 1` in `Matrix (Fin 2) (Fin 2) ℚ`,
-   - For every `k : ℕ`, `(|R|^{k+1}) i j = 1 / 2` (constant bounded powers, spectral radius `1`),
-   - Yet `(|Rinv|^{k+1}) i j = 2^k` (exponential blowup, spectral radius `2`), and its integer
+   - For every `k : ℕ`, `(|R|^{k+1}) i j = 1 / 2` (constant bounded powers),
+   - Yet `(|Rinv|^{k+1}) i j = 2^k` (exponential blowup), and its integer
      matrix `!![1, -1; 1, 1]` fails `CombZeroEntropy`.
-2. **Unimodularity failure (`det = 2`, `D ∈ ℤ^{2×2}` with `D⁻¹ ∉ ℤ^{2×2}`)**: Take
+2. **Unimodularity counterexample (`DInt.det = 2`, `D ∈ ℤ^{2×2}` with `D⁻¹ ∉ ℤ^{2×2}`)**: Take
    `D = !![(2 : ℤ), 0; 0, 1]`, `DQ = !![(2 : ℚ), 0; 0, 1]`, `DQinv = !![(1/2 : ℚ), 0; 0, 1]`:
-   - `DQ * DQinv = 1` and `DQinv * DQ = 1` in `Matrix (Fin 2) (Fin 2) ℚ`,
+   - `DInt.det = 2`, `DQ * DQinv = 1`, and `DQinv * DQ = 1` in `Matrix (Fin 2) (Fin 2) ℚ`,
    - `(|D|^k) 0 0 = 2^k` (exponential blowup) and `¬ CombZeroEntropy (matAbs D)`,
-   - Yet `(|DQinv|^k) i j ≤ 1` for all `k, i, j` (bounded powers, spectral radius `1`). -/
+   - Yet `(|DQinv|^k) i j ≤ 1` for all `k, i, j` (bounded powers). -/
 theorem rational_and_nonunimodular_failure_boundaries :
     let R : Matrix (Fin 2) (Fin 2) ℚ := !![(1 / 2 : ℚ), (1 / 2 : ℚ); -(1 / 2 : ℚ), (1 / 2 : ℚ)]
     let Rinv : Matrix (Fin 2) (Fin 2) ℚ := !![(1 : ℚ), -1; 1, 1]
@@ -2402,7 +2438,7 @@ theorem rational_and_nonunimodular_failure_boundaries :
       (∀ (k : ℕ) (i j : Fin 2), (matAbsRat R ^ (k + 1)) i j = 1 / 2) ∧
       (∀ (k : ℕ) (i j : Fin 2), (matAbsRat Rinv ^ (k + 1)) i j = (2 : ℚ) ^ k) ∧
       ¬ CombZeroEntropy (matAbs BInt)) ∧
-    (DQ * DQinv = 1 ∧ DQinv * DQ = 1 ∧
+    (DInt.det = 2 ∧ DQ * DQinv = 1 ∧ DQinv * DQ = 1 ∧
       (∀ k : ℕ, (matAbs DInt ^ k) 0 0 = 2 ^ k) ∧
       ¬ CombZeroEntropy (matAbs DInt) ∧
       (∀ (k : ℕ) (i j : Fin 2), (matAbsRat DQinv ^ k) i j ≤ 1)) := by
@@ -2484,8 +2520,9 @@ theorem rational_and_nonunimodular_failure_boundaries :
       · rw [pow_succ', Matrix.mul_apply, Fin.sum_univ_two, d00, d01, h01, h11]; ring
       · rw [pow_succ', Matrix.mul_apply, Fin.sum_univ_two, d10, d11, h00, h10]; ring
       · rw [pow_succ', Matrix.mul_apply, Fin.sum_univ_two, d10, d11, h01, h11]; ring
+  have hDInt_det : DInt.det = 2 := by simp [DInt, Matrix.det_fin_two]
   refine ⟨⟨hRR, hRR', hR_pow, hRinv_pow, by rw [← isCombZeroEntropy2_iff]; decide⟩,
-          ⟨hDQ, hDQ', fun k => (hDInt_pow k).1, by rw [← isCombZeroEntropy2_iff]; decide, ?_⟩⟩
+          ⟨hDInt_det, hDQ, hDQ', fun k => (hDInt_pow k).1, by rw [← isCombZeroEntropy2_iff]; decide, ?_⟩⟩
   intro k i j
   rcases hDQinv_pow k with ⟨h00, h01, h10, h11⟩
   have hpow_le1 : ((1 / 2 : ℚ) ^ k) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
@@ -2495,7 +2532,7 @@ theorem rational_and_nonunimodular_failure_boundaries :
   · change (matAbsRat DQinv ^ k) 1 0 ≤ 1; rw [h10]; norm_num
   · change (matAbsRat DQinv ^ k) 1 1 ≤ 1; rw [h11]
 
-/-! ## Section 8: Pattern-Containment Non-Closure vs Universal Layered-Permutation Rigidity (M9b) -/
+/-! ## Section 8: Pattern-Containment Non-Closure vs Universal Layered-Permutation Characterization (M9b) -/
 
 /-- Left endpoint `lo(x)` of the contiguous layer containing `x` under cut predicate
 `cuts : Fin m → Bool`. -/
@@ -2627,9 +2664,64 @@ lemma layeredPerm_invol {m : ℕ} (cuts : Fin m → Bool) (x : Fin (m + 1)) :
   rw [huniq.1, huniq.2, hy_val]
   omega
 
-/-- Every layered permutation has an explicit 2-level `IsBlockUpperSignedPerm` normal form. -/
-lemma layeredPerm_isBlockUpperSignedPerm {m : ℕ} (cuts : Fin m → Bool) :
-    IsBlockUpperSignedPerm (anRepMatrix (layeredPerm cuts)) := by
+/-- `layeredPerm` is injective on `Fin m → Bool`, so its image has all `2^m` distinct layered permutations. -/
+lemma layeredPerm_injective {m : ℕ} : Function.Injective (@layeredPerm m) := by
+  intro c₁ c₂ heq
+  have hascent : ∀ (cuts : Fin m → Bool) (i : Fin m),
+      cuts i = true ↔ (layeredPerm cuts i.castSucc).val < (layeredPerm cuts i.succ).val := by
+    intro cuts i
+    by_cases hci : cuts i = true
+    · constructor
+      · intro _
+        have hhi_i : layerHi cuts i.val (Nat.le_of_lt i.isLt) = i.val := by
+          rcases layerHi_spec cuts i.val (Nat.le_of_lt i.isLt) with ⟨hge, _, hno, _⟩
+          by_contra hne
+          have hf := hno i (Nat.le_refl _) (by omega)
+          rw [hci] at hf; exact Bool.noConfusion hf
+        have hlo_i1 : layerLo cuts (i.val + 1) i.isLt = i.val + 1 := by simp [layerLo, hci]
+        have hlo_le := (layerLo_spec cuts i.val (Nat.le_of_lt i.isLt)).1
+        have hhi1_ge := (layerHi_spec cuts (i.val + 1) i.isLt).1
+        change layerLo cuts i.val (Nat.le_of_lt i.isLt) + layerHi cuts i.val (Nat.le_of_lt i.isLt) - i.val <
+          layerLo cuts (i.val + 1) i.isLt + layerHi cuts (i.val + 1) i.isLt - (i.val + 1)
+        rw [hhi_i, hlo_i1]; omega
+      · intro _; exact hci
+    · have hcf : cuts i = false := Bool.eq_false_iff.mpr hci
+      constructor
+      · intro ht; rw [hcf] at ht; exact Bool.noConfusion ht
+      · intro hlt
+        rcases layerLo_spec cuts i.val (Nat.le_of_lt i.isLt) with ⟨hlo_le, hlo_no, hlo_cut⟩
+        rcases layerHi_spec cuts i.val (Nat.le_of_lt i.isLt) with ⟨hhi_ge, hhi_le, hhi_no, hhi_cut⟩
+        have hgt : i.val < layerHi cuts i.val (Nat.le_of_lt i.isLt) := by
+          by_contra hng
+          have heq' : layerHi cuts i.val (Nat.le_of_lt i.isLt) = i.val := by omega
+          have hlt' : layerHi cuts i.val (Nat.le_of_lt i.isLt) < m := by omega
+          have hc := hhi_cut hlt'
+          have hfin : (⟨layerHi cuts i.val (Nat.le_of_lt i.isLt), hlt'⟩ : Fin m) = i := Fin.ext heq'
+          rw [hfin, hcf] at hc; exact Bool.noConfusion hc
+        have hno : ∀ t : Fin m, layerLo cuts i.val (Nat.le_of_lt i.isLt) ≤ t.val →
+            t.val < layerHi cuts i.val (Nat.le_of_lt i.isLt) → cuts t = false := by
+          intro t ht1 ht2
+          by_cases hti : t.val < i.val
+          · exact hlo_no t ht1 hti
+          · exact hhi_no t (by omega) ht2
+        have hsame := layer_endpoints_unique cuts _ _ (i.val + 1) (by omega) (by omega) hhi_le hno hlo_cut hhi_cut
+        change layerLo cuts i.val (Nat.le_of_lt i.isLt) + layerHi cuts i.val (Nat.le_of_lt i.isLt) - i.val <
+          layerLo cuts (i.val + 1) i.isLt + layerHi cuts (i.val + 1) i.isLt - (i.val + 1) at hlt
+        rw [hsame.1, hsame.2] at hlt
+        omega
+  funext i
+  have hiff : c₁ i = true ↔ c₂ i = true := by
+    rw [hascent c₁ i, heq, ← hascent c₂ i]
+  cases h1 : c₁ i <;> cases h2 : c₂ i <;> simp [h1, h2] at hiff ⊢
+
+/-- Every layered permutation has an explicit 2-level (`∀ i, lvl i ≤ 1`) `IsBlockUpperSignedPerm` normal form. -/
+lemma layeredPerm_twoLevel_blockUpperSignedPerm {m : ℕ} (cuts : Fin m → Bool) :
+    ∃ (lvl : Fin m → ℕ) (σ : Equiv.Perm (Fin m)) (ε : Fin m → ℤ),
+      (∀ i, lvl i ≤ 1) ∧
+      (∀ i j, anRepMatrix (layeredPerm cuts) i j ≠ 0 → lvl i ≤ lvl j) ∧
+      (∀ i, lvl (σ i) = lvl i) ∧
+      (∀ i, ε i = 1 ∨ ε i = -1) ∧
+      (∀ i j, lvl i = lvl j → anRepMatrix (layeredPerm cuts) i j = if j = σ i then ε i else 0) := by
   let lvl : Fin m → ℕ := fun i => if cuts i then 0 else 1
   have hhi_gt_of_false : ∀ i : Fin m, cuts i = false → i.val < layerHi cuts i.val (Nat.le_of_lt i.isLt) := by
     intro i hcf
@@ -2767,7 +2859,8 @@ lemma layeredPerm_isBlockUpperSignedPerm {m : ℕ} (cuts : Fin m → Bool) :
         · have hf := hlo_no j h1 hlt; rw [hcj] at hf; exact Bool.noConfusion hf
         · have hf := hhi1_no j (by omega) h2; rw [hcj] at hf; exact Bool.noConfusion hf
       simp [hji, hcond]
-  refine ⟨lvl, σ, ε, ?_, fun i => by simp [lvl, σ, (hσ_cuts_and_invol i).1],
+  refine ⟨lvl, σ, ε, fun i => by dsimp [lvl]; cases cuts i <;> decide,
+          ?_, fun i => by simp [lvl, σ, (hσ_cuts_and_invol i).1],
           fun i => by dsimp [ε]; cases cuts i <;> simp, ?_⟩
   · intro i j hnz
     by_cases hci : cuts i = true
@@ -2792,13 +2885,20 @@ lemma layeredPerm_isBlockUpperSignedPerm {m : ℕ} (cuts : Fin m → Bool) :
       rw [hnoncut_row i j hcf]
       simp [ε, hcf]
 
+/-- Every layered permutation has an `IsBlockUpperSignedPerm` normal form (immediate from the 2-level form). -/
+lemma layeredPerm_isBlockUpperSignedPerm {m : ℕ} (cuts : Fin m → Bool) :
+    IsBlockUpperSignedPerm (anRepMatrix (layeredPerm cuts)) := by
+  rcases layeredPerm_twoLevel_blockUpperSignedPerm cuts with ⟨lvl, σ, ε, _, h1, h2, h3, h4⟩
+  exact ⟨lvl, σ, ε, h1, h2, h3, h4⟩
+
 /-- **Main Theorem 10 (`pattern_containment_nonclosure_and_layered_class`, M9b)**:
 1. **Non-hereditary counterexample**: `π = (3,4,1,2) ∈ Z_4` satisfies `CombZeroEntropy`, yet its
    restriction to `{0, 1, 2}` is order-isomorphic to `τ = (2,3,1)`, which fails `CombZeroEntropy`
-   and has native `Matrix.charpoly` `X^2 - X - 1` (golden ratio);
-2. **Universal Layered-Permutation Rigidity**: for every `m : ℕ` and every cut pattern
-   `cuts : Fin m → Bool` (all `2^m` layered permutations of size `m + 1`), `layeredPerm cuts`
-   is an involution with `IsBlockUpperSignedPerm (anRepMatrix (layeredPerm cuts))`,
+   and has native `Matrix.charpoly` `X^2 - X - 1`;
+2. **Universal 2-Level Layered-Permutation Characterization**: for every `m : ℕ`, `layeredPerm`
+   is injective on `Fin m → Bool` (`Fintype.card (Fin m → Bool) = 2 ^ m`), and for every cut pattern
+   `cuts : Fin m → Bool`, `layeredPerm cuts` is an involution admitting an explicit 2-level
+   (`lvl i ≤ 1`) `IsBlockUpperSignedPerm (anRepMatrix (layeredPerm cuts))`,
    `CombZeroEntropy (connectTheDotsMatrix (layeredPerm cuts))`, and
    `∀ k, Matrix.trace (connectTheDotsMatrix (layeredPerm cuts) ^ k) ≤ m`. -/
 theorem pattern_containment_nonclosure_and_layered_class :
@@ -2812,8 +2912,15 @@ theorem pattern_containment_nonclosure_and_layered_class :
       (matCastInt (connectTheDotsMatrix
           (fun a : Fin 3 => match a with | ⟨0,_⟩ => (1 : Fin 3) | ⟨1,_⟩ => 2 | ⟨2,_⟩ => 0))).charpoly =
         X ^ 2 - X - 1) ∧
+    (∀ m : ℕ, Function.Injective (@layeredPerm m) ∧ Fintype.card (Fin m → Bool) = 2 ^ m) ∧
     (∀ {m : ℕ} (cuts : Fin m → Bool),
       (∀ x : Fin (m + 1), layeredPerm cuts (layeredPerm cuts x) = x) ∧
+      (∃ (lvl : Fin m → ℕ) (σ : Equiv.Perm (Fin m)) (ε : Fin m → ℤ),
+        (∀ i, lvl i ≤ 1) ∧
+        (∀ i j, anRepMatrix (layeredPerm cuts) i j ≠ 0 → lvl i ≤ lvl j) ∧
+        (∀ i, lvl (σ i) = lvl i) ∧
+        (∀ i, ε i = 1 ∨ ε i = -1) ∧
+        (∀ i j, lvl i = lvl j → anRepMatrix (layeredPerm cuts) i j = if j = σ i then ε i else 0)) ∧
       IsBlockUpperSignedPerm (anRepMatrix (layeredPerm cuts)) ∧
       CombZeroEntropy (connectTheDotsMatrix (layeredPerm cuts)) ∧
       (∀ k : ℕ, Matrix.trace (connectTheDotsMatrix (layeredPerm cuts) ^ k) ≤ m)) := by
@@ -2828,10 +2935,12 @@ theorem pattern_containment_nonclosure_and_layered_class :
     simp only [Int.reduceAdd, Int.reduceSub, Int.reduceMul, map_one, map_neg]
     ring
   refine ⟨⟨(isCombZeroEntropy3_iff _).mp (by decide), by decide,
-           by rw [← isCombZeroEntropy2_iff]; decide, hcp231⟩, ?_⟩
+           by rw [← isCombZeroEntropy2_iff]; decide, hcp231⟩,
+          fun m => ⟨layeredPerm_injective, by simp [Fintype.card_bool, Fintype.card_fin]⟩, ?_⟩
   intro m cuts
   have hinvol := layeredPerm_invol cuts
   let e : Equiv.Perm (Fin (m + 1)) := ⟨layeredPerm cuts, layeredPerm cuts, hinvol, hinvol⟩
+  have h2lvl := layeredPerm_twoLevel_blockUpperSignedPerm cuts
   have hblock := layeredPerm_isBlockUpperSignedPerm cuts
   have hbridge := connect_the_dots_equals_abs_an_rep (m := m)
   have hmul := hbridge.2.2.2.1 e
@@ -2839,6 +2948,6 @@ theorem pattern_containment_nonclosure_and_layered_class :
     (gl_r_z_zero_entropy_rigidity _ _ hmul.1 hmul.2).1.mpr hblock
   have htr := (parabolic_permutation_normal_form_and_trace_bound _ _ hmul.1 hmul.2 hze).2.2
   rw [hbridge.2.2.2.2.2 (layeredPerm cuts)]
-  exact ⟨hinvol, hblock, hze, htr⟩
+  exact ⟨hinvol, h2lvl, hblock, hze, htr⟩
 
 end RootSystemZeroEntropy
